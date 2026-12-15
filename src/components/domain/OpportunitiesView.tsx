@@ -364,7 +364,7 @@ export function OpportunitiesView() {
                     paid employment, commissions &amp; crew calls
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                   {paidList.map(renderOpportunityCard)}
                 </div>
               </section>
@@ -383,7 +383,7 @@ export function OpportunitiesView() {
                     unpaid co-productions &amp; equal-credit teams
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                   {collabList.map(renderOpportunityCard)}
                 </div>
               </section>

@@ -105,7 +105,7 @@ export default async function ProjectDetailPage({
               height={600}
               priority
               unoptimized
-              className="aspect-[16/10] h-full w-full object-cover"
+              className="aspect-[16/10] h-full w-full lg:max-h-[34rem] object-cover"
             />
           </div>
 

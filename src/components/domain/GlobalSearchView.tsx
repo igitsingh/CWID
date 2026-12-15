@@ -77,7 +77,7 @@ export function GlobalSearchView() {
                   Full directory
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {results.people.map((person) => (
                   <Link
                     key={person.id}
@@ -121,7 +121,7 @@ export function GlobalSearchView() {
                   Full database
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                 {results.projects.map((project) => (
                   <Link
                     key={project.id}
@@ -169,7 +169,7 @@ export function GlobalSearchView() {
                   Full directory
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {results.organisations.map((org) => (
                   <Link
                     key={org.id}

@@ -47,7 +47,7 @@ export function ProfileWorkspacePreview() {
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-1">
         {/* LEFT PILLAR: Warm Espresso Anchor Card */}
-        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#261912] text-[#FAF7EF] shadow-[0_14px_34px_rgba(38,27,19,0.14)]">
+        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#261912] text-[#FAF7EF] shadow-[0_14px_34px_rgba(38,27,19,0.14)]">
           <div className="flex flex-1 flex-col min-h-0">
             {/* Seamless Portrait Bleed filling available height cleanly */}
             <div className="relative h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[210px] w-full overflow-hidden">
@@ -173,7 +173,7 @@ export function ProfileWorkspacePreview() {
         {/* RIGHT STAGE: Full-Bleed Visual Bento + In-Place Switcher */}
         <section
           aria-label="Work and credits bento"
-          className="lg:col-span-8 flex flex-col gap-3.5 min-h-0"
+          className="lg:col-span-8 xl:col-span-9 flex flex-col gap-3.5 min-h-0"
         >
           {/* Floating Segmented Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">

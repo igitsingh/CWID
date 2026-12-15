@@ -236,7 +236,7 @@ export function ProjectsDirectoryView() {
           </div>
         </Surface>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredProjects.map((project) => {
             const credits = getCreditsForProject(project.id);
             const commissioningOrg = project.commissioningOrganisationId

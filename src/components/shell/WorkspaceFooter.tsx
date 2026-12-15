@@ -4,9 +4,9 @@ import { WIP_SECTIONS } from "@/lib/navigation";
 
 export function WorkspaceFooter() {
   return (
-    <footer className="border-t border-rule bg-surface">
-      <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-10">
-        <div className="space-y-2.5 max-w-md">
+    <footer className="overflow-hidden rounded-[20px] border border-rule bg-surface shadow-[0_2px_12px_rgba(38,27,19,0.03)]">
+      <div className="flex w-full flex-col gap-6 px-6 py-8 sm:px-8 lg:flex-row lg:items-start lg:justify-between">
+        <div className="space-y-2.5 max-w-lg">
           <WipWordmark size="sm" showMeaning />
           <p className="text-sm leading-relaxed text-ink-secondary">
             Your work. Your people. Your story. A professional network built
@@ -28,7 +28,7 @@ export function WorkspaceFooter() {
         </nav>
       </div>
       <div className="border-t border-rule bg-canvas/60">
-        <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-2 px-4 py-3.5 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+        <div className="flex w-full flex-col gap-2 px-6 py-3.5 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span className="inline-flex items-center gap-2">
             <GlyphStamp glyph="trio" className="h-2.5" />
             <span>WIP — Work In Progress · Demonstration Environment</span>

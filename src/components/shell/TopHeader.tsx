@@ -26,7 +26,7 @@ export function TopHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 w-full max-w-[84rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Brand + Primary Navigation */}
         <div className="flex items-center gap-6 lg:gap-8 shrink-0">
           <Link

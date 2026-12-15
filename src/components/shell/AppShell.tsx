@@ -25,14 +25,14 @@ export function AppShell({ children }: AppShellProps) {
         <TopHeader />
       </div>
 
-      {/* Main Responsive Workspace Container */}
-      <div className="mx-auto flex w-full max-w-[104rem] gap-5 px-4 py-3 sm:px-6 lg:px-6 lg:py-4">
+      {/* Main Responsive Workspace Container — Full Viewport Width */}
+      <div className="flex w-full gap-5 px-4 py-3 sm:px-6 lg:px-7 lg:py-4">
         <SidebarNavRail />
 
         <div className="min-w-0 flex-1 flex flex-col">
           {/* Desktop Compact Search & Brand Strip */}
           <div className="hidden lg:flex items-center justify-between gap-4 pb-3">
-            <div className="w-full max-w-md">
+            <div className="w-full max-w-xl">
               <SearchField
                 compact
                 label="Search WIP"

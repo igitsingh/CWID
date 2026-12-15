@@ -127,7 +127,7 @@ export function OrganisationsDirectoryView() {
           </div>
         </Surface>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
           {filteredOrgs.map((org) => {
             const projects = getProjectsForOrganisation(org.id);
             const professionals = getProfessionalsForOrganisation(org.id);
