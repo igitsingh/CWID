@@ -94,12 +94,10 @@ export default function HomePage() {
                 tabIndex={-1}
                 className="type-display text-ink focus:outline-none"
               >
-                Your work. Your people. Your story.
+                Clients get the campaign. Creators get the views. You get the credit.
               </h1>
               <p className="type-lead">
-                A professional network built around work, not popularity.
-                Discover the people behind creative projects, document your
-                contributions and find your next opportunity.
+                Your work. Your people. Your story—on the record.
               </p>
             </div>
 
