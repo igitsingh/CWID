@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Crown, Palette, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Crown, Eye, Palette, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { buttonClasses } from "@/components/ui";
 
@@ -13,6 +13,18 @@ const FREE_FEATURES = [
 ] as const;
 
 const PRO_FEATURES = [
+  {
+    icon: Eye,
+    title: "See Who Viewed Your Profile",
+    description:
+      "Know which agencies, brands, directors, and producers are checking out your profile and credits.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Profile Views & Credit Reach",
+    description:
+      "Track total profile views, project card clicks, and which campaigns bring the most inquiries.",
+  },
   {
     icon: Palette,
     title: "18 Custom Profile Themes",
