@@ -27,6 +27,20 @@ export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
     ],
   },
   {
+    id: "org-classplus",
+    slug: "classplus",
+    name: "CLASSPLUS",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "classplusapp.com",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Education technology platform commissioning the Yours Sincerely brand film series.",
+    description:
+      "CLASSPLUS partnered with eCultify Advertising on the Yours Sincerely brand film series.",
+    team: [],
+  },
+  {
     id: "org-the-jewel-house",
     slug: "the-jewel-house",
     name: "THE JEWEL HOUSE",

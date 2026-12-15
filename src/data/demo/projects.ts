@@ -21,19 +21,19 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
     id: "proj-meridian-09",
     slug: "meridian-09",
-    title: "Meridian 09 — Field Notes",
+    title: "Yours Sincerely — CLASSPLUS",
     medium: "brand_film",
     releaseYear: 2026,
     releaseStatus: "released",
     logline:
-      "A 6-minute brand film and optical field study testing prime cinema lenses in alpine dusk conditions.",
+      "Brand Film Series for CLASSPLUS by eCultify Advertising.",
     description:
-      "Commissioned by Meridian Optics and art-directed by Atelier Sable, Meridian 09 pairs unscripted lens testing in mountain workshops with precision optical macro photography.",
+      "Brand Film Series produced by eCultify Advertising for CLASSPLUS. Sachin Singh edited Episode 01 only (remaining episodes edited by others).",
     artworkUrl: "/media/projects/meridian-09.jpg",
-    runtimeOrFormat: "6 min · Brand Film & Spot",
-    commissioningOrganisationId: "org-meridian-optics",
-    productionOrganisationId: "org-north-pier-unit",
-    associatedOrganisationIds: ["org-atelier-sable"],
+    runtimeOrFormat: "Brand Film Series",
+    commissioningOrganisationId: "org-classplus",
+    productionOrganisationId: "org-ecultify-advertising",
+    associatedOrganisationIds: [],
   },
   {
     id: "proj-afterlight",

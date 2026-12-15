@@ -51,34 +51,33 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     },
   },
 
-  // 2. Meridian 09 — Field Notes
+  // 2. Yours Sincerely — CLASSPLUS
   {
     id: "credit-m09-1",
     projectId: "proj-meridian-09",
-    contributorId: "person-claire-beaumont",
-    contributorHandle: "claire-beaumont",
-    contributorName: "Claire Beaumont",
-    roleTitle: "Creative Director",
-    department: "Direction",
+    contributorId: "person-sachin-singh",
+    contributorHandle: "sachin-singh",
+    contributorName: "Sachin Singh",
+    roleTitle: "Editor (Episode 01 only)",
+    department: "Editorial",
     contributionNote:
-      "Authored campaign visual language, alpine location brief, and optical monograph pacing.",
+      "Edited Episode 01 only of the CLASSPLUS Brand Film Series (remaining episodes not edited by Sachin Singh).",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
+      disclosed: false,
     },
   },
   {
     id: "credit-m09-2",
     projectId: "proj-meridian-09",
-    contributorId: "person-tomasz-kowalski",
-    contributorHandle: "tomasz-kowalski",
-    contributorName: "Tomasz Kowalski",
-    roleTitle: "Director of Photography",
-    department: "Camera & Lighting",
+    contributorId: "person-mayur",
+    contributorHandle: "mayur-ecultify",
+    contributorName: "Mayur",
+    roleTitle: "Co-Founder @ eCultify Advertising",
+    department: "Production",
     contributionNote:
-      "Executed dusk optical tests on prototype 35mm and 50mm primes under ambient alpine conditions.",
+      "Co-Founder @ eCultify Advertising overseeing production for the CLASSPLUS Brand Film Series.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
@@ -88,35 +87,17 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
   {
     id: "credit-m09-3",
     projectId: "proj-meridian-09",
-    contributorId: "person-kenji-takahashi",
-    contributorHandle: "kenji-takahashi",
-    contributorName: "Kenji Takahashi",
-    roleTitle: "Motion & Technical Title Designer",
-    department: "Design & Motion",
-    contributionNote:
-      "Created optical focal-plane overlays, lens calibration plates, and end-card typography.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
-    },
-  },
-  {
-    id: "credit-m09-4",
-    projectId: "proj-meridian-09",
-    contributorId: "person-mateo-silva",
-    contributorHandle: "mateo-silva",
-    contributorName: "Mateo Silva",
-    roleTitle: "Line Producer",
+    contributorId: "person-vivek",
+    contributorHandle: "vivek-ecultify",
+    contributorName: "Vivek",
+    roleTitle: "Co-Founder @ eCultify Advertising",
     department: "Production",
     contributionNote:
-      "Managed cross-border Swiss/French equipment carnets, alpine permits, and crew scheduling.",
+      "Co-Founder @ eCultify Advertising overseeing campaign delivery for the CLASSPLUS Brand Film Series.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
-      disclosed: true,
-      arrangement: "salaried_staff",
+      disclosed: false,
     },
   },
 
