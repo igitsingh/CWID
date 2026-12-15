@@ -26,11 +26,16 @@ export type ClientProfileSummary = Pick<
   | "avatar_storage_path"
 >;
 
+export type WipPlan = "free" | "pro";
+
 export interface AuthSessionContextValue {
   readonly isConfigured: boolean;
   readonly loading: boolean;
   readonly user: User | null;
   readonly profile: ClientProfileSummary | null;
+  readonly plan: WipPlan;
+  readonly isPro: boolean;
+  readonly upgradeToPro: () => void;
   readonly signOut: () => Promise<void>;
 }
 
@@ -39,6 +44,9 @@ const AuthSessionContext = createContext<AuthSessionContextValue>({
   loading: false,
   user: null,
   profile: null,
+  plan: "free",
+  isPro: false,
+  upgradeToPro: () => {},
   signOut: async () => {},
 });
 
@@ -49,6 +57,27 @@ export function AuthSessionProvider({ children }: { readonly children: ReactNode
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<ClientProfileSummary | null>(null);
+  const [plan, setPlan] = useState<WipPlan>("free");
+
+  useEffect(() => {
+    const handle = profile?.handle ?? (user ? null : "isachinsingh");
+    if (handle === "isachinsingh") {
+      setPlan("pro");
+      return;
+    }
+    if (handle) {
+      const saved = window.localStorage.getItem(`wip_plan_${handle}`);
+      setPlan(saved === "pro" ? "pro" : "free");
+    } else {
+      setPlan("free");
+    }
+  }, [profile?.handle, user]);
+
+  const upgradeToPro = useCallback(() => {
+    const handle = profile?.handle ?? "guest";
+    window.localStorage.setItem(`wip_plan_${handle}`, "pro");
+    setPlan("pro");
+  }, [profile?.handle]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -116,9 +145,12 @@ export function AuthSessionProvider({ children }: { readonly children: ReactNode
       loading,
       user,
       profile,
+      plan,
+      isPro: plan === "pro",
+      upgradeToPro,
       signOut,
     }),
-    [isSupabaseConfigured, loading, user, profile, signOut],
+    [isSupabaseConfigured, loading, user, profile, plan, upgradeToPro, signOut],
   );
 
   return (

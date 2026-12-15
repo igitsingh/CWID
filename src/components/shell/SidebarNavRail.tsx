@@ -65,7 +65,7 @@ function isActive(pathname: string, href: string): boolean {
  */
 export function SidebarNavRail() {
   const pathname = usePathname();
-  const { isConfigured, user, profile, signOut } = useAuthSession();
+  const { isConfigured, user, profile, isPro, upgradeToPro, signOut } = useAuthSession();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -368,14 +368,19 @@ export function SidebarNavRail() {
             <span className="rounded-full bg-surface-muted px-2 py-0.5 font-medium text-ink-secondary">
               {workspaceStatusLabel}
             </span>
-            {isSignedIn && !profile ? (
-              <Link
-                href="/onboarding"
+            {isPro ? (
+              <span className="rounded-full bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                Pro
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={upgradeToPro}
                 className="font-medium text-accent hover:underline"
               >
-                onboarding
-              </Link>
-            ) : null}
+                upgrade to pro
+              </button>
+            )}
           </div>
         ) : null}
 

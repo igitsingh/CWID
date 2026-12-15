@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Palette, X } from "lucide-react";
+import { Crown, Lock, Palette, X } from "lucide-react";
+import { useAuthSession } from "@/components/auth/AuthSessionProvider";
+import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 export interface WipPalette {
@@ -379,6 +381,7 @@ function applyPalette(palette: WipPalette) {
 }
 
 export function ThemePaletteSwitcher() {
+  const { isPro, upgradeToPro } = useAuthSession();
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState("buttercream");
 
@@ -422,45 +425,70 @@ export function ThemePaletteSwitcher() {
           </div>
 
           <div className="max-h-[60dvh] overflow-y-auto space-y-1.5 pr-1">
-            {WIP_PALETTES.map((palette) => {
-              const selected = palette.id === activeId;
-              return (
+            {!isPro ? (
+              <div className="rounded-[12px] border border-rule bg-surface-muted p-3 space-y-2.5 text-xs">
+                <div className="flex items-center gap-1.5 font-semibold text-ink">
+                  <Lock aria-hidden="true" className="size-3.5 text-accent" />
+                  <span>WIP Pro Feature</span>
+                </div>
+                <p className="text-ink-secondary leading-relaxed">
+                  Custom profile themes are available on <strong>WIP Pro</strong>. Upgrade your
+                  account to unlock all 18 editorial &amp; studio color palettes.
+                </p>
                 <button
-                  key={palette.id}
                   type="button"
-                  onClick={() => selectPalette(palette)}
-                  className={cn(
-                    "flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors",
-                    selected
-                      ? "border-ink bg-surface-muted"
-                      : "border-transparent hover:bg-surface-muted/70",
-                  )}
+                  onClick={upgradeToPro}
+                  className={buttonClasses({
+                    variant: "primary",
+                    size: "sm",
+                    className: "w-full justify-center gap-1.5",
+                  })}
                 >
-                  <span className="flex shrink-0 items-center -space-x-1">
-                    <span
-                      className="size-4 rounded-full border border-black/15"
-                      style={{ backgroundColor: palette.vars["--bg-canvas"] }}
-                    />
-                    <span
-                      className="size-4 rounded-full border border-black/15"
-                      style={{ backgroundColor: palette.vars["--text-primary"] }}
-                    />
-                    <span
-                      className="size-4 rounded-full border border-black/15"
-                      style={{ backgroundColor: palette.vars["--accent-primary"] }}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-ink">
-                      {palette.name}
-                    </span>
-                    <span className="block truncate text-[10px] text-ink-secondary">
-                      {palette.vibe}
-                    </span>
-                  </span>
+                  <Crown aria-hidden="true" className="size-3.5" />
+                  <span>Upgrade to WIP Pro</span>
                 </button>
-              );
-            })}
+              </div>
+            ) : (
+              WIP_PALETTES.map((palette) => {
+                const selected = palette.id === activeId;
+                return (
+                  <button
+                    key={palette.id}
+                    type="button"
+                    onClick={() => selectPalette(palette)}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors",
+                      selected
+                        ? "border-ink bg-surface-muted"
+                        : "border-transparent hover:bg-surface-muted/70",
+                    )}
+                  >
+                    <span className="flex shrink-0 items-center -space-x-1">
+                      <span
+                        className="size-4 rounded-full border border-black/15"
+                        style={{ backgroundColor: palette.vars["--bg-canvas"] }}
+                      />
+                      <span
+                        className="size-4 rounded-full border border-black/15"
+                        style={{ backgroundColor: palette.vars["--text-primary"] }}
+                      />
+                      <span
+                        className="size-4 rounded-full border border-black/15"
+                        style={{ backgroundColor: palette.vars["--accent-primary"] }}
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-semibold text-ink">
+                        {palette.name}
+                      </span>
+                      <span className="block truncate text-[10px] text-ink-secondary">
+                        {palette.vibe}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
         </div>
       ) : null}
