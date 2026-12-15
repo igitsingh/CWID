@@ -310,7 +310,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Edits employer branding films, narrative commercials, and founder documentaries with crisp rhythm and story-first structure.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/sachin-singh.svg",
+    avatarUrl: "/media/people/sachin-singh.png",
     skills: [
       "Narrative Offline Editing",
       "Commercial Pacing",
@@ -341,7 +341,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Cinematographer capturing documentary-style brand films and founder stories.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/sachin-singh.svg",
+    avatarUrl: "/media/people/sachin-singh.png",
     skills: ["Cinematography", "Documentary Lighting", "Field Camera"],
     experience: [
       {
@@ -367,7 +367,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Co-Founder at eCultify Advertising leading brand film campaigns and commercial productions.",
     availability: "selective",
-    avatarUrl: "/media/people/sachin-singh.svg",
+    avatarUrl: "/media/people/sachin-singh.png",
     skills: ["Campaign Strategy", "Brand Film Production"],
     experience: [
       {
@@ -393,7 +393,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Co-Founder at eCultify Advertising driving commercial storytelling and multi-reel ad campaigns.",
     availability: "selective",
-    avatarUrl: "/media/people/sachin-singh.svg",
+    avatarUrl: "/media/people/sachin-singh.png",
     skills: ["Ad Campaign Execution", "Client Partnerships"],
     experience: [
       {

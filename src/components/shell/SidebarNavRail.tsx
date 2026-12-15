@@ -402,7 +402,7 @@ export function SidebarNavRail() {
             </span>
           ) : (
             <Image
-              src="/media/people/sachin-singh.svg"
+              src="/media/people/sachin-singh.png"
               alt="Sachin Singh"
               width={34}
               height={34}

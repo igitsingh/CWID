@@ -75,7 +75,7 @@ export function ProfileMenu() {
           </span>
         ) : (
           <Image
-            src="/media/people/sachin-singh.svg"
+            src="/media/people/sachin-singh.png"
             alt="Sachin Singh"
             width={26}
             height={26}
