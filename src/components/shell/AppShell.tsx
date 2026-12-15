@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WorkspaceModeBadge } from "@/components/auth/WorkspaceModeBadge";
 import { SearchField } from "@/components/ui";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { ShellFrame } from "./ShellFrame";
@@ -40,9 +41,7 @@ export function AppShell({ children }: AppShellProps) {
               />
             </div>
             <div className="flex items-center gap-3 text-xs text-ink-secondary shrink-0">
-              <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
-                demo workspace
-              </span>
+              <WorkspaceModeBadge />
               <span>your work. your people. your story.</span>
             </div>
           </div>

@@ -9,6 +9,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 MIGRATIONS_DIR="${PROJECT_ROOT}/supabase/migrations"
+TAXONOMY_SEED_FILE="${PROJECT_ROOT}/supabase/seed_taxonomies.sql"
 SEED_FILE="${PROJECT_ROOT}/supabase/seed.sql"
 TEST_SQL="${SCRIPT_DIR}/rls_security_tests.sql"
 
@@ -106,7 +107,8 @@ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 SQL
 
-echo "4. Loading local demonstration seed data..."
+echo "4. Loading production-safe taxonomy seed + local demonstration seed data..."
+"${PSQL[@]}" -d "${TEST_DB}" -f "${TAXONOMY_SEED_FILE}" >/dev/null
 "${PSQL[@]}" -d "${TEST_DB}" -f "${SEED_FILE}" >/dev/null
 
 echo "5. Running PostgreSQL RLS & governance security test suite..."

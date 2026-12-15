@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, type ToggleEvent } from "react";
-import { ChevronDown, UserCheck } from "lucide-react";
-import { AuthActionButton } from "@/components/ui";
+import { ChevronDown, LogOut, UserCheck } from "lucide-react";
+import { initialsFromName, useAuthSession } from "@/components/auth/AuthSessionProvider";
+import { buttonClasses } from "@/components/ui";
 
 /**
  * Desktop Profile / Avatar menu using native Popover API + CSS Anchor Positioning
@@ -13,9 +14,23 @@ import { AuthActionButton } from "@/components/ui";
  */
 export function ProfileMenu() {
   const pathname = usePathname();
+  const { user, profile, signOut } = useAuthSession();
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  const isSignedIn = Boolean(user);
+  const displayName = isSignedIn
+    ? profile?.display_name ||
+      (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
+      user?.email?.split("@")[0] ||
+      "WIP Member"
+    : "Tomasz Kowalski";
+  const publicHref = isSignedIn
+    ? profile
+      ? `/people/${profile.handle}`
+      : "/onboarding"
+    : "/people/tomasz-kowalski";
 
   function closeMenu() {
     const popover = popoverRef.current;
@@ -51,17 +66,26 @@ export function ProfileMenu() {
         className="wip-profile-trigger touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
         aria-label="Open profile menu"
       >
-        <Image
-          src="/media/people/tomasz-kowalski.jpg"
-          alt="Demo profile avatar"
-          width={26}
-          height={26}
-          priority
-          unoptimized
-          className="size-6.5 rounded-[4px] bg-surface-muted object-cover"
-        />
+        {isSignedIn ? (
+          <span
+            aria-hidden="true"
+            className="inline-flex size-6.5 items-center justify-center rounded-[4px] bg-rail-ink text-[10px] font-semibold text-surface"
+          >
+            {initialsFromName(displayName)}
+          </span>
+        ) : (
+          <Image
+            src="/media/people/tomasz-kowalski.jpg"
+            alt="Demo profile avatar"
+            width={26}
+            height={26}
+            priority
+            unoptimized
+            className="size-6.5 rounded-[4px] bg-surface-muted object-cover"
+          />
+        )}
         <span className="hidden xl:inline text-xs font-medium text-ink">
-          Profile
+          {isSignedIn ? displayName : "Profile"}
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -81,31 +105,35 @@ export function ProfileMenu() {
           <div className="flex items-center gap-2">
             <UserCheck aria-hidden="true" className="size-3.5 text-accent" />
             <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-              Demonstration Preview
+              {isSignedIn ? "Active WIP Account" : "Demonstration Preview"}
             </span>
           </div>
-          <p className="mt-1 text-sm font-semibold text-ink">
-            Tomasz Kowalski
+          <p className="mt-1 text-sm font-semibold text-ink truncate">
+            {displayName}
           </p>
-          <p className="text-xs text-ink-secondary">
-            Director of Photography · Demo session
+          <p className="text-xs text-ink-secondary truncate">
+            {isSignedIn
+              ? profile
+                ? `@${profile.handle}`
+                : "Profile setup pending"
+              : "Director of Photography · Demo session"}
           </p>
         </div>
 
         <nav aria-label="Account menu" className="p-2 space-y-0.5 text-sm">
           <Link
-            href="/profile"
+            href={isSignedIn && !profile ? "/onboarding" : "/profile"}
             onClick={closeMenu}
             className="block rounded-[4px] px-3 py-2 font-medium text-ink transition-colors hover:bg-surface-muted"
           >
-            My Profile &amp; Credit Controls
+            {isSignedIn && !profile ? "Finish Onboarding" : "My Profile & Credit Controls"}
           </Link>
           <Link
-            href="/people/tomasz-kowalski"
+            href={publicHref}
             onClick={closeMenu}
             className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
           >
-            View Public Profile
+            {isSignedIn && !profile ? "Claim Handle" : "View Public Profile"}
           </Link>
           <Link
             href="/messages"
@@ -124,14 +152,48 @@ export function ProfileMenu() {
         </nav>
 
         <div className="border-t border-rule p-3">
-          <AuthActionButton
-            label="Sign in / Create Identity"
-            variant="primary"
-            size="sm"
-            className="w-full"
-            actionTitle="Sign In or Build Your WIP Profile"
-            actionSummary="Authentication and personal WIP Profile workspaces launch with Supabase Auth next. Use the Profile workspace to preview contributor credit controls."
-          />
+          {isSignedIn ? (
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                void signOut();
+              }}
+              className={buttonClasses({
+                variant: "secondary",
+                size: "sm",
+                className: "w-full justify-center gap-1.5",
+              })}
+            >
+              <LogOut aria-hidden="true" className="size-3.5" />
+              <span>Sign out</span>
+            </button>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className={buttonClasses({
+                  variant: "secondary",
+                  size: "sm",
+                  className: "justify-center",
+                })}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                onClick={closeMenu}
+                className={buttonClasses({
+                  variant: "primary",
+                  size: "sm",
+                  className: "justify-center",
+                })}
+              >
+                Create ID
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

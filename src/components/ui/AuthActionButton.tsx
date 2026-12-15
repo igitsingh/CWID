@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { Lock, X } from "lucide-react";
+import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { Badge } from "./Badge";
 import { buttonClasses, type ButtonSize, type ButtonVariant } from "./Button";
 
@@ -27,6 +28,7 @@ export function AuthActionButton({
   size = "md",
   className,
 }: AuthActionButtonProps) {
+  const { isConfigured, user, profile } = useAuthSession();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
 
@@ -71,7 +73,15 @@ export function AuthActionButton({
         <div className="border-b border-rule bg-surface-muted px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Lock aria-hidden="true" className="size-4 text-accent" strokeWidth={1.7} />
-            <Badge tone="editorial">Authentication Required Later</Badge>
+            <Badge tone="editorial">
+              {user
+                ? profile
+                  ? `@${profile.handle}`
+                  : "Onboarding Needed"
+                : isConfigured
+                  ? "WIP Account Required"
+                  : "Authentication Setup"}
+            </Badge>
           </div>
           <button
             type="button"
@@ -91,28 +101,70 @@ export function AuthActionButton({
             {actionSummary}
           </p>
           <div className="rounded-[6px] border border-rule bg-canvas p-4 text-xs leading-relaxed text-ink-secondary">
-            WIP is currently running in <strong>demonstration mode</strong>.
-            Account sessions and live writes will activate once authentication
-            is connected—public exploration across WIP Profile, WIP Projects,
-            WIP Network, and WIP Opportunities is open now.
+            {user ? (
+              profile ? (
+                <>
+                  You are signed in as <strong className="text-ink">@{profile.handle}</strong>. Live
+                  database actions for credits, messaging, and opportunity applications roll out in
+                  Stage 3 and Stage 4.
+                </>
+              ) : (
+                <>
+                  Your account is authenticated, but your <strong className="text-ink">@handle</strong>{" "}
+                  has not been claimed yet. Complete onboarding to activate your WIP Profile.
+                </>
+              )
+            ) : isConfigured ? (
+              <>
+                Sign in or create a WIP identity to claim your handle, verify project credits, and
+                collaborate across WIP.
+              </>
+            ) : (
+              <>
+                WIP is running in <strong>demonstration mode</strong> until{" "}
+                <code className="font-mono text-ink">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                <code className="font-mono text-ink">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> are
+                connected. You can still inspect the sign-in flow or preview the demo profile.
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <Link
-              href="/profile"
-              onClick={closeModal}
-              className={buttonClasses({ variant: "ghost", size: "sm" })}
-            >
-              Preview My Profile Demo
-            </Link>
-            <button
-              type="button"
-              autoFocus
-              onClick={closeModal}
-              className={buttonClasses({ variant: "primary", size: "sm" })}
-            >
-              Understood
-            </button>
+            {user && !profile ? (
+              <Link
+                href="/onboarding"
+                onClick={closeModal}
+                className={buttonClasses({ variant: "primary", size: "sm" })}
+              >
+                Complete onboarding
+              </Link>
+            ) : !user ? (
+              <>
+                <Link
+                  href="/login"
+                  onClick={closeModal}
+                  className={buttonClasses({ variant: "secondary", size: "sm" })}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={closeModal}
+                  className={buttonClasses({ variant: "primary", size: "sm" })}
+                >
+                  Create WIP profile
+                </Link>
+              </>
+            ) : (
+              <button
+                type="button"
+                autoFocus
+                onClick={closeModal}
+                className={buttonClasses({ variant: "primary", size: "sm" })}
+              >
+                Got it
+              </button>
+            )}
           </div>
         </div>
       </dialog>
