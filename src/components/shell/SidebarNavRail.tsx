@@ -413,8 +413,8 @@ export function SidebarNavRail() {
           {!collapsed ? (
             <>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] text-ink-secondary">
-                  {isSignedIn ? "signed in" : "account"}
+                <p className="truncate font-mono text-[11px] text-ink-secondary">
+                  {handleSlug ? `@${handleSlug}` : "account"}
                 </p>
                 <p className="truncate text-xs font-semibold text-ink">
                   {displayName}
