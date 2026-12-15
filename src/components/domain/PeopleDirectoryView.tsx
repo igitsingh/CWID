@@ -10,9 +10,40 @@ import {
   getCreditsForPerson,
   getProjectById,
 } from "@/data/demo";
+import type { PeopleDirectoryRecord } from "@/modules/people/queries";
 import { Badge, Button, SelectField, Surface } from "@/components/ui";
 
-export function PeopleDirectoryView() {
+function buildDefaultRecords(): readonly PeopleDirectoryRecord[] {
+  return DEMO_PEOPLE.map((person) => ({
+    person,
+    credits: getCreditsForPerson(person.id)
+      .map((credit) => {
+        const project = getProjectById(credit.projectId);
+        if (!project) return null;
+        return {
+          id: credit.id,
+          projectSlug: project.slug,
+          projectTitle: project.title,
+          roleTitle: credit.roleTitle,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null),
+  }));
+}
+
+interface PeopleDirectoryViewProps {
+  readonly initialRecords?: readonly PeopleDirectoryRecord[];
+  readonly dataSource?: "supabase" | "demo";
+}
+
+export function PeopleDirectoryView({
+  initialRecords,
+  dataSource = "demo",
+}: PeopleDirectoryViewProps) {
+  const records = useMemo(
+    () => initialRecords ?? buildDefaultRecords(),
+    [initialRecords],
+  );
   const [query, setQuery] = useState("");
   const [disciplineFilter, setDisciplineFilter] = useState("all");
   const [skillFilter, setSkillFilter] = useState("all");
@@ -24,29 +55,29 @@ export function PeopleDirectoryView() {
     () =>
       Array.from(
         new Set(
-          DEMO_PEOPLE.flatMap((p) => [
-            p.primaryDiscipline,
-            ...p.secondaryDisciplines,
+          records.flatMap(({ person }) => [
+            person.primaryDiscipline,
+            ...person.secondaryDisciplines,
           ]),
         ),
       ).sort(),
-    [],
+    [records],
   );
 
   const skills = useMemo(
-    () => Array.from(new Set(DEMO_PEOPLE.flatMap((p) => p.skills))).sort(),
-    [],
+    () => Array.from(new Set(records.flatMap(({ person }) => person.skills))).sort(),
+    [records],
   );
 
   const locations = useMemo(
-    () => Array.from(new Set(DEMO_PEOPLE.map((p) => p.locationLabel))).sort(),
-    [],
+    () => Array.from(new Set(records.map(({ person }) => person.locationLabel))).sort(),
+    [records],
   );
 
-  const filteredPeople = useMemo(() => {
+  const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const list = DEMO_PEOPLE.filter((person) => {
+    const list = records.filter(({ person }) => {
       if (q) {
         const haystack = [
           person.displayName,
@@ -92,17 +123,17 @@ export function PeopleDirectoryView() {
 
     return [...list].sort((a, b) => {
       if (sortBy === "credits_desc") {
-        const diff =
-          getCreditsForPerson(b.id).length - getCreditsForPerson(a.id).length;
+        const diff = b.credits.length - a.credits.length;
         if (diff !== 0) return diff;
       }
-      return a.displayName.localeCompare(b.displayName);
+      return a.person.displayName.localeCompare(b.person.displayName);
     });
   }, [
     availabilityFilter,
     disciplineFilter,
     locationFilter,
     query,
+    records,
     skillFilter,
     sortBy,
   ]);
@@ -191,8 +222,9 @@ export function PeopleDirectoryView() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
           <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
-            Showing <strong className="text-ink">{filteredPeople.length}</strong>{" "}
-            of {DEMO_PEOPLE.length} demonstration professionals
+            Showing <strong className="text-ink">{filteredRecords.length}</strong>{" "}
+            of {records.length}{" "}
+            {dataSource === "supabase" ? "public profiles" : "demonstration professionals"}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -226,7 +258,7 @@ export function PeopleDirectoryView() {
         </div>
       </Surface>
 
-      {filteredPeople.length === 0 ? (
+      {filteredRecords.length === 0 ? (
         <Surface className="p-10 text-center space-y-3">
           <h2 className="type-h3 text-ink">No professionals match these filters</h2>
           <p className="text-sm text-ink-secondary">
@@ -240,9 +272,7 @@ export function PeopleDirectoryView() {
         </Surface>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {filteredPeople.map((person) => {
-            const credits = getCreditsForPerson(person.id);
-
+          {filteredRecords.map(({ person, credits }) => {
             return (
               <article
                 key={person.id}
@@ -315,24 +345,20 @@ export function PeopleDirectoryView() {
                       Selected Project Credits ({credits.length})
                     </p>
                     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                      {credits.slice(0, 3).map((credit) => {
-                        const project = getProjectById(credit.projectId);
-                        if (!project) return null;
-                        return (
-                          <li key={credit.id}>
-                            <Link
-                              href={`/projects/${project.slug}`}
-                              className="font-medium text-ink hover:text-accent hover:underline"
-                            >
-                              {project.title}
-                            </Link>
-                            <span className="text-ink-secondary">
-                              {" "}
-                              · {credit.roleTitle}
-                            </span>
-                          </li>
-                        );
-                      })}
+                      {credits.slice(0, 3).map((credit) => (
+                        <li key={credit.id}>
+                          <Link
+                            href={`/projects/${credit.projectSlug}`}
+                            className="font-medium text-ink hover:text-accent hover:underline"
+                          >
+                            {credit.projectTitle}
+                          </Link>
+                          <span className="text-ink-secondary">
+                            {" "}
+                            · {credit.roleTitle}
+                          </span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
 

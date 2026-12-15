@@ -18,3 +18,16 @@ export function getPublicEnvConfig(): PublicEnvConfig {
     isSupabaseConfigured: Boolean(supabaseUrl && supabaseAnonKey),
   };
 }
+
+export function requirePublicSupabaseEnv(): {
+  readonly supabaseUrl: string;
+  readonly supabaseAnonKey: string;
+} {
+  const { supabaseUrl, supabaseAnonKey } = getPublicEnvConfig();
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      "Supabase public environment variables (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY) are not configured.",
+    );
+  }
+  return { supabaseUrl, supabaseAnonKey };
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PeopleDirectoryView } from "@/components/domain/PeopleDirectoryView";
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader, Surface } from "@/components/ui";
+import { getPublicPeopleDirectory } from "@/modules/people/queries";
 
 export const metadata: Metadata = {
   title: "People",
@@ -8,16 +10,39 @@ export const metadata: Metadata = {
     "Discover creators, filmmakers, editors, cinematographers, designers, writers, and producers by credited work.",
 };
 
-export default function PeoplePage() {
+async function PeopleDirectoryContent() {
+  const { source, records } = await getPublicPeopleDirectory();
+
   return (
     <div className="space-y-8">
       <SectionHeader
         indexCode="People Directory"
         title="People"
         lead="Independent practitioners across creative, editorial, technical, and production disciplines—searchable by craft, tools, location, and availability."
-        statusLabel="Demonstration Records"
+        statusLabel={source === "supabase" ? "Live Database (RLS)" : "Demonstration Records"}
       />
-      <PeopleDirectoryView />
+      <PeopleDirectoryView initialRecords={records} dataSource={source} />
     </div>
+  );
+}
+
+export default function PeoplePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-8">
+          <SectionHeader
+            indexCode="People Directory"
+            title="People"
+            lead="Independent practitioners across creative, editorial, technical, and production disciplines—searchable by craft, tools, location, and availability."
+          />
+          <Surface className="p-8 text-sm text-ink-secondary">
+            Loading people directory…
+          </Surface>
+        </div>
+      }
+    >
+      <PeopleDirectoryContent />
+    </Suspense>
   );
 }

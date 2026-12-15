@@ -1,13 +1,12 @@
 import { getPublicEnvConfig } from "@/lib/env";
 
 export interface SupabaseReadiness {
-  readonly status: "unconfigured" | "configured-inactive";
+  readonly status: "unconfigured" | "configured";
   readonly message: string;
 }
 
 /**
- * Milestone 1 boundary for Supabase integration.
- * Database migrations, RLS policies, and Auth sessions are deferred to Milestone 2+.
+ * Runtime readiness state for Supabase integration (Milestone 3+).
  */
 export function getSupabaseReadiness(): SupabaseReadiness {
   const { isSupabaseConfigured } = getPublicEnvConfig();
@@ -16,13 +15,13 @@ export function getSupabaseReadiness(): SupabaseReadiness {
     return {
       status: "unconfigured",
       message:
-        "Supabase environment variables are not set yet. Milestone 1 runs as a structural application shell without active backend persistence.",
+        "Supabase environment variables are not configured in this environment. Public discovery routes serve demonstration records cleanly until connected.",
     };
   }
 
   return {
-    status: "configured-inactive",
+    status: "configured",
     message:
-      "Supabase public environment keys are present, and auth/database integration is deferred to the next milestone.",
+      "Supabase public environment keys are configured and database-backed queries are active.",
   };
 }
