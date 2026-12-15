@@ -12,8 +12,8 @@ export default function SignupPage() {
   return (
     <AuthScreenLayout
       eyebrow="New WIP Identity"
-      title="Build your identity around actual work."
-      subtitle="Every contributor—directors, editors, cinematographers, writers, designers, crew, and studios—owns their own verified record."
+      title="Work in progress hamesha rahega, lekin credit kab milega?"
+      subtitle="Every contributor—editors, directors, cinematographers, writers, designers, crew, and studios—owns their own verified record on WIP."
     >
       <Suspense
         fallback={

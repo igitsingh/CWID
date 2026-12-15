@@ -119,9 +119,9 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="text-xs text-ink-secondary">
-              Built equally for creators, film &amp; video crew, editors,
-              designers, studios, agencies, and brands.
+            <p className="text-xs font-medium text-ink">
+              Film Credits on IMDb.{" "}
+              <span className="text-accent">Video Credits on WIP.</span>
             </p>
           </div>
 
@@ -534,7 +534,7 @@ export default function HomePage() {
               Your work. Your people. Your story.
             </p>
             <h2 className="type-h2 text-ink">
-              Build a professional record that belongs to you—not an algorithm.
+              Doing too much work? And getting no credits?
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
               Every accepted credit on WIP stays under contributor control,
