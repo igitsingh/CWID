@@ -48,7 +48,7 @@ export function SearchField({
         <div className="relative flex-1">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 inset-inline-start-3.5 my-auto size-4 text-ink-secondary"
+            className="pointer-events-none absolute inset-y-0 left-3.5 my-auto size-4 text-ink-secondary"
             strokeWidth={1.6}
           />
           <input
@@ -62,7 +62,7 @@ export function SearchField({
             autoCapitalize="none"
             spellCheck={false}
             className={cn(
-              "w-full rounded-[6px] border border-rule bg-surface ps-10 pe-3.5 text-sm text-ink placeholder:text-ink-secondary transition-colors hover:border-rule-strong focus:border-accent",
+              "w-full rounded-[6px] border border-rule bg-surface pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-secondary transition-colors hover:border-rule-strong focus:border-accent",
               compact
                 ? "min-block-size-[2.375rem] py-1.5 bg-canvas focus:bg-surface"
                 : "min-block-size-[2.75rem] py-2.5",

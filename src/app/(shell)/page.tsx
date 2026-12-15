@@ -128,38 +128,6 @@ export default function HomePage() {
             <HeroProjectMarquee projects={DEMO_PROJECTS} />
           </div>
         </div>
-
-        {/* B. Global Search */}
-        <Surface className="p-5 sm:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-1">
-              <h2 className="text-sm font-semibold text-ink">
-                Search WIP
-              </h2>
-              <p className="text-xs text-ink-secondary">
-                Find people by craft or skill, projects by medium, studios, or
-                scoped opportunities.
-              </p>
-            </div>
-            <div className="w-full lg:max-w-xl space-y-2">
-              <SearchField placeholder="Search people, projects, organisations, or opportunities…" />
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
-                <span>Try:</span>
-                {["16mm", "Editor", "Documentary", "Paris", "Podcast"].map(
-                  (term) => (
-                    <Link
-                      key={term}
-                      href={`/search?q=${encodeURIComponent(term)}`}
-                      className="font-medium text-ink hover:text-accent hover:underline"
-                    >
-                      {term}
-                    </Link>
-                  ),
-                )}
-              </div>
-            </div>
-          </div>
-        </Surface>
       </section>
 
       {/* C. Featured Professionals */}
