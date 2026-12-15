@@ -45,43 +45,43 @@ export function ProfileWorkspacePreview() {
   const afterlightProject = getProjectById("proj-afterlight");
 
   return (
-    <div className="lg:-mt-6">
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
+    <div className="flex flex-1 flex-col lg:h-[calc(100dvh-7.75rem)] lg:min-h-[580px]">
+      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-1">
         {/* LEFT PILLAR: High-Contrast Obsidian Identity Card */}
-        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] bg-[#171717] text-[#F7F6F2] shadow-[0_14px_34px_rgba(23,23,23,0.14)]">
-          <div>
-            {/* Seamless Portrait Bleed */}
-            <div className="relative h-52 sm:h-60 lg:h-52 w-full overflow-hidden">
+        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#171717] text-[#F7F6F2] shadow-[0_16px_40px_rgba(23,23,23,0.16)]">
+          <div className="flex flex-1 flex-col min-h-0">
+            {/* Seamless Portrait Bleed filling available height cleanly */}
+            <div className="relative h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[210px] w-full overflow-hidden">
               <Image
                 src={person.avatarUrl}
                 alt={person.displayName}
-                width={480}
-                height={360}
+                width={560}
+                height={520}
                 priority
                 unoptimized
                 className="h-full w-full object-cover object-top"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/20 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/15 to-transparent"
               />
 
-              <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+              <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-emerald-400"
                   />
                   <span>{AVAILABILITY_LABELS[person.availability]}</span>
                 </span>
-                <span className="rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] text-white backdrop-blur-md">
+                <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
                   @{person.handle}
                 </span>
               </div>
             </div>
 
             {/* Identity Copy */}
-            <div className="px-5 pt-1 pb-4 space-y-3">
+            <div className="shrink-0 px-6 pt-1 pb-4 space-y-3">
               <div>
                 <h1
                   id="main-heading"
@@ -180,7 +180,7 @@ export function ProfileWorkspacePreview() {
         {/* RIGHT STAGE: Full-Bleed Visual Bento + In-Place Switcher */}
         <section
           aria-label="Work and credits bento"
-          className="lg:col-span-8 flex flex-col justify-between gap-3.5"
+          className="lg:col-span-8 flex flex-col gap-3.5 min-h-0"
         >
           {/* Floating Segmented Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -229,15 +229,15 @@ export function ProfileWorkspacePreview() {
             </div>
           </div>
 
-          {/* TAB 1: WORK (Full-bleed visual tiles, zero scroll needed) */}
+          {/* TAB 1: WORK (Full-bleed visual tiles, fills 100% viewport height) */}
           {activeTab === "work" ? (
-            <div className="flex-1 flex flex-col justify-between gap-3.5">
+            <div className="flex-1 grid grid-cols-1 gap-4 lg:grid-rows-[minmax(0,1.45fr)_minmax(0,1fr)] min-h-0">
               {/* Top Row: Two Full-Bleed Cinema Posters */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 min-h-0">
                 {kilnProject ? (
                   <Link
                     href={`/projects/${kilnProject.slug}`}
-                    className="group relative sm:col-span-7 h-56 sm:h-64 lg:h-[17.5rem] overflow-hidden rounded-[20px] bg-ink"
+                    className="group relative sm:col-span-7 h-64 sm:h-72 lg:h-full overflow-hidden rounded-[22px] bg-ink"
                   >
                     <Image
                       src={kilnProject.artworkUrl}
@@ -274,7 +274,7 @@ export function ProfileWorkspacePreview() {
                 {meridianProject ? (
                   <Link
                     href={`/projects/${meridianProject.slug}`}
-                    className="group relative sm:col-span-5 h-56 sm:h-64 lg:h-[17.5rem] overflow-hidden rounded-[20px] bg-ink"
+                    className="group relative sm:col-span-5 h-64 sm:h-72 lg:h-full overflow-hidden rounded-[22px] bg-ink"
                   >
                     <Image
                       src={meridianProject.artworkUrl}
@@ -310,11 +310,11 @@ export function ProfileWorkspacePreview() {
               </div>
 
               {/* Bottom Row: 3rd Cinema Tile + Numbered Filmography + Terracotta Studio Card */}
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 min-h-0">
                 {afterlightProject ? (
                   <Link
                     href={`/projects/${afterlightProject.slug}`}
-                    className="group relative sm:col-span-4 h-40 lg:h-[10.75rem] overflow-hidden rounded-[20px] bg-ink"
+                    className="group relative sm:col-span-4 h-48 lg:h-full overflow-hidden rounded-[22px] bg-ink"
                   >
                     <Image
                       src={afterlightProject.artworkUrl}
@@ -349,7 +349,7 @@ export function ProfileWorkspacePreview() {
                 ) : null}
 
                 {/* Sleek Numbered Credits Card */}
-                <div className="sm:col-span-5 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-4">
+                <div className="sm:col-span-5 flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
                       Credits · 03
@@ -395,7 +395,7 @@ export function ProfileWorkspacePreview() {
                 </div>
 
                 {/* Tactile Terracotta Accent Tile: Stills & Studio */}
-                <div className="sm:col-span-3 flex flex-col justify-between rounded-[20px] bg-accent-tint border border-[#E6CEC7] p-4">
+                <div className="sm:col-span-3 flex flex-col justify-between rounded-[22px] bg-accent-tint border border-[#E6CEC7] p-5">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-white">
                       <Camera aria-hidden="true" className="size-3.5" />
