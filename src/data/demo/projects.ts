@@ -114,7 +114,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "An independent narrative short film following an acoustic archivist mapping disappearing rainwater cisterns.",
     description:
       "Shot on location during monsoon onset with a compact six-person crew and full theatrical 5.1 sound post-production.",
-    artworkUrl: "/media/projects/monsoon-soundings.svg",
+    artworkUrl: "/media/projects/monsoon-soundings.jpg",
     runtimeOrFormat: "19 min · Narrative Short Film",
     commissioningOrganisationId: "org-north-pier-unit",
     productionOrganisationId: "org-north-pier-unit",
