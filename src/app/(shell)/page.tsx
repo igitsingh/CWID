@@ -131,7 +131,7 @@ export default function HomePage() {
                   height={540}
                   priority
                   unoptimized
-                  className="aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  className="aspect-[16/9] w-full bg-surface-muted object-cover transition-transform duration-300 group-hover:scale-[1.015]"
                 />
                 <div className="flex items-center justify-between gap-4 border-t border-rule bg-surface px-4 py-3">
                   <div>
@@ -164,8 +164,9 @@ export default function HomePage() {
                     alt={`${item.title} production frame`}
                     width={640}
                     height={360}
+                    priority
                     unoptimized
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="aspect-[16/10] w-full bg-surface-muted object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   <div className="border-t border-rule bg-surface px-3.5 py-2.5">
                     <p className="truncate font-display text-base font-medium text-ink group-hover:text-accent">

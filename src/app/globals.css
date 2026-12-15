@@ -206,7 +206,27 @@ dialog::backdrop {
   overflow-y: auto;
 }
 
-/* Popover styling fallback */
+/* Popover styling & profile menu anchoring */
+.cwid-profile-trigger {
+  anchor-name: --cwid-profile-trigger;
+}
+
+.cwid-profile-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  margin-block-start: 0.5rem;
+  position-anchor: --cwid-profile-trigger;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-inline;
+}
+
+@supports not (position-area: block-end) {
+  .cwid-profile-popover {
+    margin-block-start: 0;
+  }
+}
+
 @supports not selector(:popover-open) {
   [popover]:not(.\:popover-open) {
     display: none;
