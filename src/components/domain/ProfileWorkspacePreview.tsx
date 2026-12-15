@@ -18,6 +18,7 @@ import {
   getProjectById,
 } from "@/data/demo";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
+import { EditProfileModal } from "@/components/domain/EditProfileModal";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
 
@@ -164,14 +165,23 @@ export function ProfileWorkspacePreview() {
                 actionTitle={`Contact ${person.displayName}`}
                 actionSummary="Direct production bookings and creative briefs open once your WIP session is authenticated."
               />
-              <AuthActionButton
-                label="Edit Profile"
-                variant="secondary"
-                size="sm"
-                className="w-full justify-center rounded-full border-white/20 bg-white/10 text-white hover:border-white/35 hover:bg-white/15 hover:text-white"
-                actionTitle="Edit Your WIP Profile"
-                actionSummary="Sign in to customize your showcase stills, reel links, and private credit controls."
-              />
+              {user && liveProfile ? (
+                <EditProfileModal
+                  initialDisplayName={liveProfile.display_name}
+                  initialHeadline={liveProfile.headline}
+                  initialStatement={person.statement}
+                  initialAvailability={liveProfile.availability}
+                />
+              ) : (
+                <AuthActionButton
+                  label="Edit Profile"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full justify-center rounded-full border-white/20 bg-white/10 text-white hover:border-white/35 hover:bg-white/15 hover:text-white"
+                  actionTitle="Edit Your WIP Profile"
+                  actionSummary="Sign in to customize your showcase stills, reel links, and private credit controls."
+                />
+              )}
             </div>
           </div>
         </aside>

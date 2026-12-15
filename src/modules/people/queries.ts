@@ -215,9 +215,14 @@ export async function getPublicPeopleDirectory(): Promise<PeopleDirectoryResult>
       };
     });
 
+    const liveHandles = new Set(records.map((r) => r.person.handle));
+    const demoFallback = getDemoDirectoryRecords().filter(
+      (d) => !liveHandles.has(d.person.handle),
+    );
+
     return {
       source: "supabase",
-      records,
+      records: [...records, ...demoFallback],
     };
   } catch {
     return {
