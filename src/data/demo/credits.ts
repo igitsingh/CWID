@@ -306,22 +306,6 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
 
   // 7. Monsoon Soundings
   {
-    id: "credit-ms-1",
-    projectId: "proj-monsoon-soundings",
-    contributorId: "person-ananya-deshmukh",
-    contributorHandle: "ananya-deshmukh",
-    contributorName: "Ananya Deshmukh",
-    roleTitle: "Writer & Director",
-    department: "Direction",
-    contributionNote:
-      "Wrote screenplay and directed 12-day monsoon location shoot across western coastal cisterns.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: false,
-    },
-  },
-  {
     id: "credit-ms-2",
     projectId: "proj-monsoon-soundings",
     contributorId: "person-devon-alverez",

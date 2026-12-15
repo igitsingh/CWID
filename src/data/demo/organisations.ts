@@ -145,11 +145,6 @@ export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
         department: "Production",
       },
       {
-        personId: "person-ananya-deshmukh",
-        roleTitle: "Associate Director",
-        department: "Direction",
-      },
-      {
         personId: "person-tomasz-kowalski",
         roleTitle: "Principal Cinematographer",
         department: "Camera & Lighting",

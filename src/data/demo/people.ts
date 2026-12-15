@@ -2,49 +2,6 @@ import type { PersonProfile } from "@/modules/people";
 
 export const DEMO_PEOPLE: readonly PersonProfile[] = [
   {
-    id: "person-ananya-deshmukh",
-    handle: "ananya-deshmukh",
-    displayName: "Ananya Deshmukh",
-    headline: "Documentary & Narrative Director focusing on labour, craft, and coastal ecologies",
-    primaryDiscipline: "Director",
-    secondaryDisciplines: ["Field Producer", "Archival Researcher"],
-    craftCategories: ["direction", "production", "writing"],
-    locationLabel: "Mumbai / Lisbon",
-    statement:
-      "Works across observational documentary and independent short narrative cinema, partnering closely with location sound recordists and natural-light cinematographers.",
-    availability: "open_to_work",
-    avatarUrl: "/media/people/ananya-deshmukh.jpg",
-    skills: [
-      "Observational Direction",
-      "Archival Research",
-      "Documentary Story Structure",
-      "16mm Production Planning",
-      "Field Interviewing",
-    ],
-    experience: [
-      {
-        id: "exp-ad-1",
-        roleTitle: "Associate Director (Commissioned Shorts)",
-        organisationName: "North Pier Documentary Unit",
-        organisationSlug: "north-pier-unit",
-        periodLabel: "2023 – Present",
-        summary: "Directs non-fiction field units across South Asia and Atlantic port cities.",
-      },
-      {
-        id: "exp-ad-2",
-        roleTitle: "Independent Documentary Fellow",
-        organisationName: "Independent Practice",
-        organisationSlug: null,
-        periodLabel: "2020 – 2023",
-        summary: "Produced and directed two theatrical short documentaries screened at regional festivals.",
-      },
-    ],
-    portfolioLinks: [
-      { label: "Director's Reel & Dossier (Demo)", urlLabel: "demo.wip.example/ananya-deshmukh" },
-      { label: "Field Notes Archive (Demo)", urlLabel: "archive.demo.example/deshmukh" },
-    ],
-  },
-  {
     id: "person-tomasz-kowalski",
     handle: "tomasz-kowalski",
     displayName: "Tomasz Kowalski",

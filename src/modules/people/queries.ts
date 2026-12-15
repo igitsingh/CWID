@@ -176,7 +176,7 @@ export async function getPublicPeopleDirectory(): Promise<PeopleDirectoryResult>
       const avatarUrl =
         row.avatar_storage_path && row.avatar_storage_path.startsWith("/")
           ? row.avatar_storage_path
-          : "/media/people/ananya-deshmukh.jpg";
+          : "/media/people/sachin-singh.png";
 
       const personCredits: PersonDirectoryCreditSummary[] = (creditsRes.data ?? [])
         .filter((c) => c.contributor_id === row.id)

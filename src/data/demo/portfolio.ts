@@ -40,17 +40,6 @@ export const DEMO_PORTFOLIO_ENTRIES: readonly PortfolioEntry[] = [
     isVisibleOnProfile: true,
   },
   {
-    id: "port-ad-2",
-    ownerPersonId: "person-ananya-deshmukh",
-    projectId: "proj-monsoon-soundings",
-    creditId: "credit-ms-1",
-    customHeading: "Monsoon Soundings — Acoustic Narrative Short",
-    curatorCommentary:
-      "Scripted around location acoustics first and visual blocking second.",
-    displayOrder: 2,
-    isVisibleOnProfile: true,
-  },
-  {
     id: "port-mt-1",
     ownerPersonId: "person-meiling-tan",
     projectId: "proj-the-quiet-economy",

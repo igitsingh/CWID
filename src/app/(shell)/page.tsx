@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 const FEATURED_PERSON_HANDLES = [
-  "ananya-deshmukh",
+  "isachinsingh",
   "tomasz-kowalski",
   "meiling-tan",
   "nia-okafor",
