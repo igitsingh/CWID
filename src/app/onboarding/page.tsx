@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AlertCircle } from "lucide-react";
 import { AuthScreenLayout } from "@/components/auth/AuthScreenLayout";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 async function OnboardingContent() {
+  await connection();
   const session = await getCurrentUserSession();
 
   if (!session.isConfigured) {
