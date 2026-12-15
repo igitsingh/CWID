@@ -21,6 +21,8 @@ import {
   AuthActionButton,
   Badge,
   buttonClasses,
+  GlyphDivider,
+  GlyphPosterArt,
   SearchField,
   Surface,
   WipWordmark,
@@ -74,8 +76,9 @@ export default function HomePage() {
     <div className="space-y-16">
       {/* A. Editorial Hero Section */}
       <section aria-labelledby="main-heading" className="space-y-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-6 lg:col-span-6">
+        <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="relative space-y-6 lg:col-span-6">
+            <GlyphPosterArt className="pointer-events-none absolute -top-8 -left-4 -z-10 w-64 opacity-25" />
             <div className="inline-flex items-center gap-2.5 rounded-full border border-rule bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(38,27,19,0.04)]">
               <WipWordmark size="xs" />
               <span aria-hidden="true" className="text-rule-strong">
@@ -220,6 +223,7 @@ export default function HomePage() {
       </section>
 
       {/* C. Featured Professionals */}
+      <GlyphDivider />
       <section aria-labelledby="featured-people-heading" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
@@ -332,6 +336,7 @@ export default function HomePage() {
       </section>
 
       {/* D. Featured Projects */}
+      <GlyphDivider />
       <section aria-labelledby="featured-projects-heading" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
@@ -432,6 +437,7 @@ export default function HomePage() {
       </section>
 
       {/* E. Organisations */}
+      <GlyphDivider />
       <section aria-labelledby="featured-orgs-heading" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
@@ -579,9 +585,9 @@ export default function HomePage() {
       </section>
 
       {/* G. Final Registration Section */}
-      <Surface className="p-8 sm:p-10">
+      <Surface className="relative overflow-hidden rounded-[20px] p-8 sm:p-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-3 max-w-2xl">
+          <div className="space-y-3 max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">
               Your work. Your people. Your story.
             </p>
@@ -593,21 +599,22 @@ export default function HomePage() {
               with private compensation preferences and independent portfolio
               curation across your entire creative career.
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <AuthActionButton
+                label="Build your profile"
+                variant="primary"
+                actionTitle="Join WIP"
+                actionSummary="WIP Profile registration and live WIP Credits workflows launch next with Supabase Auth. Preview how your profile and credit controls work in the demo workspace."
+              />
+              <Link
+                href="/profile"
+                className={buttonClasses({ variant: "secondary" })}
+              >
+                Preview WIP Profile
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <AuthActionButton
-              label="Build your profile"
-              variant="primary"
-              actionTitle="Join WIP"
-              actionSummary="WIP Profile registration and live WIP Credits workflows launch next with Supabase Auth. Preview how your profile and credit controls work in the demo workspace."
-            />
-            <Link
-              href="/profile"
-              className={buttonClasses({ variant: "secondary" })}
-            >
-              Preview WIP Profile
-            </Link>
-          </div>
+          <GlyphPosterArt className="hidden lg:block w-72 shrink-0" />
         </div>
       </Surface>
     </div>

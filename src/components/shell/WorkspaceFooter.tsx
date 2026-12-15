@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WipWordmark } from "@/components/ui";
+import { GlyphStamp, WipWordmark } from "@/components/ui";
 import { WIP_SECTIONS } from "@/lib/navigation";
 
 export function WorkspaceFooter() {
@@ -29,7 +29,10 @@ export function WorkspaceFooter() {
       </div>
       <div className="border-t border-rule bg-canvas/60">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-2 px-4 py-3.5 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-          <span>WIP — Work In Progress · Demonstration Environment</span>
+          <span className="inline-flex items-center gap-2">
+            <GlyphStamp glyph="trio" className="h-2.5" />
+            <span>WIP — Work In Progress · Demonstration Environment</span>
+          </span>
           <span>Work over followers · Equal recognition for every craft</span>
         </div>
       </div>

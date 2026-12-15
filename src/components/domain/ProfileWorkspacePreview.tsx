@@ -18,7 +18,7 @@ import {
   getProjectById,
 } from "@/data/demo";
 import { cn } from "@/lib/cn";
-import { AuthActionButton } from "@/components/ui";
+import { AuthActionButton, GlyphStamp } from "@/components/ui";
 
 type ProfileTab = "work" | "credits" | "about";
 
@@ -344,8 +344,9 @@ export function ProfileWorkspacePreview() {
                 {/* Sleek Numbered Credits Card */}
                 <div className="sm:col-span-5 flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
-                      Credits · 03
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
+                      <GlyphStamp glyph="w" className="h-2.5 text-accent" />
+                      <span>Credits · 03</span>
                     </span>
                     <button
                       type="button"
@@ -387,9 +388,17 @@ export function ProfileWorkspacePreview() {
                   </div>
                 </div>
 
-                {/* Tactile Terracotta Accent Tile: Stills & Studio */}
-                <div className="sm:col-span-3 flex flex-col justify-between rounded-[22px] bg-accent-tint border border-[#E6CEC7] p-5">
-                  <div className="flex items-center justify-between">
+                {/* Tactile Terracotta Accent Tile with Oversized Flegrei P-Arch Watermark */}
+                <div className="relative overflow-hidden sm:col-span-3 flex flex-col justify-between rounded-[22px] bg-accent-tint border border-[#E6CEC7] p-5">
+                  <svg
+                    viewBox="0 0 79 101"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-auto fill-[#EDD0C6]/75"
+                  >
+                    <path d="M0 0 H42 C66 0 79 14 79 36 C79 56 64 70 34 71 V101 H0 Z" />
+                  </svg>
+
+                  <div className="relative flex items-center justify-between">
                     <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-white">
                       <Camera aria-hidden="true" className="size-3.5" />
                     </span>
@@ -402,7 +411,7 @@ export function ProfileWorkspacePreview() {
                     </button>
                   </div>
 
-                  <div className="space-y-1">
+                  <div className="relative space-y-1">
                     <p className="font-display text-lg font-medium leading-tight text-ink">
                       Stills &amp; Lookbook
                     </p>

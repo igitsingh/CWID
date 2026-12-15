@@ -10,7 +10,6 @@ import {
   Check,
   MapPin,
   RotateCcw,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import {
@@ -28,6 +27,7 @@ import {
   AuthActionButton,
   Badge,
   Button,
+  GlyphStamp,
   Surface,
 } from "@/components/ui";
 
@@ -243,8 +243,8 @@ export function OpportunitiesView() {
             </span>
           </h1>
 
-          <div className="inline-flex items-center gap-2 rounded-[10px] border border-rule bg-surface-muted px-3.5 py-2 text-xs text-ink">
-            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
+          <div className="inline-flex items-center gap-2.5 rounded-[10px] border border-rule bg-surface-muted px-3.5 py-2 text-xs text-ink">
+            <GlyphStamp glyph="trio" className="h-2.5" />
             <span>
               clear compensation terms &amp; contributor-owned wip credits on every brief.
             </span>
@@ -406,7 +406,7 @@ export function OpportunitiesView() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-[16px] border border-rule bg-surface shadow-[0_3px_14px_rgba(38,27,19,0.03)]">
+        <div className="relative overflow-hidden rounded-[16px] border border-rule bg-surface shadow-[0_3px_14px_rgba(38,27,19,0.03)]">
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
             <Image
               src="/media/projects/kiln-and-harbour.jpg"
@@ -420,6 +420,9 @@ export function OpportunitiesView() {
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
             />
+            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 backdrop-blur-md">
+              <GlyphStamp glyph="w" className="h-2.5 text-white" />
+            </span>
             <p className="absolute inset-x-3.5 bottom-3 font-display text-base font-medium text-white">
               how wip opportunities work
             </p>

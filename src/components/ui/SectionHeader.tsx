@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "./Badge";
+import { GlyphStamp } from "./GlyphMotif";
 
 export interface SectionHeaderProps {
   readonly indexCode?: string;
@@ -24,8 +25,9 @@ export function SectionHeader({
       {indexCode || statusLabel ? (
         <div className="mb-3 flex flex-wrap items-center gap-2.5">
           {indexCode ? (
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
-              {indexCode}
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
+              <GlyphStamp glyph="w" className="h-2.5 text-accent" />
+              <span>{indexCode}</span>
             </span>
           ) : null}
           {statusLabel ? <Badge tone="editorial">{statusLabel}</Badge> : null}

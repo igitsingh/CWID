@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { buttonClasses, Surface, WipWordmark } from "@/components/ui";
+import { buttonClasses, GlyphPosterArt, Surface, WipWordmark } from "@/components/ui";
 
 export default function NotFoundPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink flex items-center justify-center px-4 py-16">
-      <Surface className="max-w-lg w-full p-8 sm:p-10 space-y-5">
-        <WipWordmark size="md" showMeaning />
+      <Surface className="max-w-lg w-full overflow-hidden rounded-[20px] p-8 sm:p-10 space-y-5 relative">
+        <div className="flex items-center justify-between gap-4">
+          <WipWordmark size="md" showMeaning />
+        </div>
+        <GlyphPosterArt className="w-44 opacity-80" />
         <div className="space-y-2">
           <p className="font-mono text-xs uppercase tracking-wider text-accent">
             404 · Record Not Found
