@@ -1,26 +1,267 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * CWID Design System — Editorial Archive & Production Ledger
+ * Tier 1: Literal palette & typography tokens
+ * Tier 2: Semantic surface, ink, border & accent tokens (light + dark + forced-colors)
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  color-scheme: light dark;
+
+  /* Tier 1: Literal Palette */
+  --cwid-paper-50: #f7f6f2;
+  --cwid-paper-0: #ffffff;
+  --cwid-paper-100: #efece6;
+  --cwid-paper-200: #e5e1d8;
+
+  --cwid-ink-950: #141413;
+  --cwid-ink-700: #4a4945;
+  --cwid-ink-600: #66645e;
+
+  --cwid-rule-200: #dedad1;
+  --cwid-rule-400: #bdb7ab;
+
+  --cwid-pine-800: #1e3a34;
+  --cwid-pine-900: #152a25;
+  --cwid-pine-100: #e7eeec;
+
+  --cwid-terracotta-700: #8c3b2b;
+  --cwid-terracotta-100: #f6ebe8;
+
+  /* Tier 2: Semantic Tokens (Light Mode Default) */
+  --bg-canvas: var(--cwid-paper-50);
+  --bg-surface: var(--cwid-paper-0);
+  --bg-surface-muted: var(--cwid-paper-100);
+  --bg-surface-subtle: var(--cwid-paper-200);
+
+  --text-primary: var(--cwid-ink-950);
+  --text-secondary: var(--cwid-ink-700);
+  --text-muted: var(--cwid-ink-600);
+
+  --border-subtle: var(--cwid-rule-200);
+  --border-strong: var(--cwid-rule-400);
+
+  --accent-primary: var(--cwid-pine-800);
+  --accent-primary-hover: var(--cwid-pine-900);
+  --accent-primary-tint: var(--cwid-pine-100);
+  --accent-primary-ink: #ffffff;
+
+  --accent-editorial: var(--cwid-terracotta-700);
+  --accent-editorial-tint: var(--cwid-terracotta-100);
+
+  --focus-ring-color: var(--cwid-pine-800);
+  --backdrop-scrim: rgba(20, 20, 19, 0.52);
+
+  /* Typography Scale (clamp with font-relative bounds, max <= 2.5 * min) */
+  --text-display: clamp(2rem, 1.45rem + 2.2vw, 3.35rem);
+  --text-h2: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  --text-lead: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg-canvas: #111110;
+    --bg-surface: #191917;
+    --bg-surface-muted: #21201d;
+    --bg-surface-subtle: #2a2925;
+
+    --text-primary: #f2f0ea;
+    --text-secondary: #c2beb4;
+    --text-muted: #9e9a90;
+
+    --border-subtle: #2e2d28;
+    --border-strong: #4a4840;
+
+    --accent-primary: #8ab5aa;
+    --accent-primary-hover: #a2c8be;
+    --accent-primary-tint: #1d2c28;
+    --accent-primary-ink: #111110;
+
+    --accent-editorial: #e08e7d;
+    --accent-editorial-tint: #321f1b;
+
+    --focus-ring-color: #a2c8be;
+    --backdrop-scrim: rgba(0, 0, 0, 0.72);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-surface-subtle: var(--bg-surface-subtle);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-rule: var(--border-subtle);
+  --color-rule-strong: var(--border-strong);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-tint: var(--accent-primary-tint);
+  --color-accent-ink: var(--accent-primary-ink);
+
+  --color-editorial: var(--accent-editorial);
+  --color-editorial-tint: var(--accent-editorial-tint);
+
+  --font-display: var(--font-cwid-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-cwid-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-cwid-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    text-align: start;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  [inert],
+  [inert] * {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+/* Accessible visually-hidden utility (reveals on focus for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible skip link when focused */
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 2px;
+  text-decoration: none;
+}
+
+/* Editorial typography helpers */
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+.type-h3 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.type-lead {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-inline-size: 64ch;
+}
+
+/* Coarse pointer touch target compliance (WCAG 2.5.8) */
+@media (pointer: coarse) {
+  .touch-target {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+}
+
+/* Native <dialog> navigation drawer reset & backdrop */
+.cwid-drawer {
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.cwid-drawer::backdrop {
+  background: var(--backdrop-scrim);
+}
+
+.cwid-drawer-panel {
+  inline-size: min(22rem, 88dvw);
+  block-size: 100svh;
+  margin-inline-start: auto;
+  background-color: var(--bg-surface);
+  border-inline-start: 1px solid var(--border-subtle);
+  overflow-y: auto;
+}
+
+/* Forced Colors Mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  :root {
+    --border-subtle: CanvasText;
+    --border-strong: CanvasText;
+    --focus-ring-color: Highlight;
+  }
+
+  .nav-link-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
