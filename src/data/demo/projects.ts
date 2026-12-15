@@ -9,9 +9,9 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
     releaseYear: 2026,
     releaseStatus: "released",
     logline:
-      "Employer branding video by Naukri.com (InfoEdge), produced with TRING APPS.",
+      "Employer branding video by Naukri.com (InfoEdge), produced for TRING APPS.",
     description:
-      "Employer branding film commissioned by Naukri.com (InfoEdge) and produced by TRING APPS featuring Sachin Singh (Editor), Sarthak Modi (Director), and Shiv (Creative Director). Additional contributor credits are currently unknown.",
+      "Employer branding film by Naukri.com (InfoEdge), produced for TRING APPS featuring Sachin Singh (Editor), Sarthak Modi (Director), and Shiv (Creative Director). Additional contributor credits are currently unknown.",
     artworkUrl: "/media/projects/kiln-and-harbour.jpg",
     runtimeOrFormat: "Employer Branding Video · TRING APPS",
     commissioningOrganisationId: "org-naukri-infoedge",

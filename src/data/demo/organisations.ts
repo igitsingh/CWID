@@ -42,7 +42,7 @@ export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
     focusSummary:
       "InfoEdge brand commissioning employer branding films and purpose-led engineering culture stories.",
     description:
-      "Naukri.com (InfoEdge) commissioned the Build with Purpose employer branding video with production studio TRING APPS.",
+      "Naukri.com (InfoEdge) employer branding video, produced for TRING APPS.",
     team: [],
   },
   {

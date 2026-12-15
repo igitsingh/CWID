@@ -43,7 +43,7 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     roleTitle: "Creative Director",
     department: "Creative Direction",
     contributionNote:
-      "Creative direction for the Naukri.com (InfoEdge) campaign film produced with TRING APPS.",
+      "Creative direction for the Naukri.com (InfoEdge) campaign film produced for TRING APPS.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
