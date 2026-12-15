@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   Camera,
   CheckCircle2,
-  MapPin,
 } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
@@ -45,10 +44,10 @@ export function ProfileWorkspacePreview() {
   const afterlightProject = getProjectById("proj-afterlight");
 
   return (
-    <div className="flex flex-1 flex-col lg:h-[calc(100dvh-7.75rem)] lg:min-h-[580px]">
+    <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-1">
-        {/* LEFT PILLAR: High-Contrast Obsidian Identity Card */}
-        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#171717] text-[#F7F6F2] shadow-[0_16px_40px_rgba(23,23,23,0.16)]">
+        {/* LEFT PILLAR: Warm Espresso Anchor Card */}
+        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#261912] text-[#FAF7EF] shadow-[0_14px_34px_rgba(38,27,19,0.14)]">
           <div className="flex flex-1 flex-col min-h-0">
             {/* Seamless Portrait Bleed filling available height cleanly */}
             <div className="relative h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[210px] w-full overflow-hidden">
@@ -63,42 +62,36 @@ export function ProfileWorkspacePreview() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/15 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#261912] via-[#261912]/15 to-transparent"
               />
 
               <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-emerald-400"
                   />
-                  <span>{AVAILABILITY_LABELS[person.availability]}</span>
+                  <span>{AVAILABILITY_LABELS[person.availability].toLowerCase()}</span>
                 </span>
-                <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
+                <span className="rounded-full bg-black/65 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
                   @{person.handle}
                 </span>
               </div>
             </div>
 
             {/* Identity Copy */}
-            <div className="shrink-0 px-6 pt-1 pb-4 space-y-3">
+            <div className="shrink-0 px-6 pt-1 pb-4 space-y-2.5">
               <div>
                 <h1
                   id="main-heading"
                   tabIndex={-1}
-                  className="font-display text-[1.9rem] leading-[1.08] font-medium tracking-tight text-white focus:outline-none"
+                  className="text-[1.85rem] leading-[1.08] font-semibold tracking-tight text-[#FAF7EF] focus:outline-none"
                 >
-                  {person.displayName}
+                  {person.displayName.toLowerCase()}
                 </h1>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                    {person.primaryDiscipline}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-white/70">
-                    <MapPin aria-hidden="true" className="size-3" />
-                    <span>{person.locationLabel}</span>
-                  </span>
-                </div>
+                <p className="font-display italic text-[1.15rem] leading-snug text-[#F0D3C6]">
+                  director of photography · {person.locationLabel.toLowerCase()}
+                </p>
               </div>
 
               <p className="text-[13px] leading-snug text-white/80">
@@ -191,9 +184,9 @@ export function ProfileWorkspacePreview() {
             >
               {(
                 [
-                  { id: "work", label: "Work" },
-                  { id: "credits", label: `Credits · ${credits.length}` },
-                  { id: "about", label: "Crew & Gear" },
+                  { id: "work", label: "work" },
+                  { id: "credits", label: `credits · ${credits.length}` },
+                  { id: "about", label: "crew & gear" },
                 ] as const
               ).map((tab) => {
                 const selected = activeTab === tab.id;
@@ -207,7 +200,7 @@ export function ProfileWorkspacePreview() {
                     className={cn(
                       "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
                       selected
-                        ? "bg-ink text-white shadow-sm"
+                        ? "bg-[#3B2213] text-[#FDFBF6] shadow-sm"
                         : "text-ink-secondary hover:text-ink",
                     )}
                   >

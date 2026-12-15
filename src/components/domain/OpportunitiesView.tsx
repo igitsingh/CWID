@@ -1,9 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Calendar, MapPin, RotateCcw, X } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  MapPin,
+  RotateCcw,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import {
   DEMO_OPPORTUNITIES,
   ENGAGEMENT_FORMAT_LABELS,
@@ -14,11 +23,11 @@ import type {
   EngagementFormat,
   OpportunityRecord,
 } from "@/modules/opportunities";
+import { cn } from "@/lib/cn";
 import {
   AuthActionButton,
   Badge,
   Button,
-  SelectField,
   Surface,
 } from "@/components/ui";
 
@@ -38,8 +47,12 @@ export function OpportunitiesView() {
 
   const [query, setQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<"all" | EngagementFormat>("all");
-  const [compensationFilter, setCompensationFilter] = useState<"all" | CompensationKind>("all");
-  const [arrangementFilter, setArrangementFilter] = useState<"all" | "on_site" | "hybrid" | "remote">("all");
+  const [compensationFilter, setCompensationFilter] = useState<
+    "all" | CompensationKind
+  >("all");
+  const [arrangementFilter, setArrangementFilter] = useState<
+    "all" | "on_site" | "hybrid" | "remote"
+  >("all");
   const [sortBy, setSortBy] = useState<"deadline_asc" | "title_asc">("deadline_asc");
   const [modalOpp, setModalOpp] = useState<OpportunityRecord | null>(null);
 
@@ -118,10 +131,10 @@ export function OpportunitiesView() {
   }, [arrangementFilter, compensationFilter, formatFilter, query, sortBy]);
 
   const paidList = filteredOpportunities.filter(
-    (o) => o.compensationKind === "paid",
+    (opp) => opp.compensationKind === "paid",
   );
   const collabList = filteredOpportunities.filter(
-    (o) => o.compensationKind === "unpaid_collaboration",
+    (opp) => opp.compensationKind === "unpaid_collaboration",
   );
 
   const hasFilters =
@@ -138,253 +151,294 @@ export function OpportunitiesView() {
     setSortBy("deadline_asc");
   }
 
-  function renderOpportunityRow(opp: OpportunityRecord) {
-    const issuerHref =
-      opp.issuerKind === "organisation"
-        ? `/organisations/${opp.issuerSlug}`
-        : `/people/${opp.issuerSlug}`;
+  function renderOpportunityCard(opp: OpportunityRecord) {
+    const isPaid = opp.compensationKind === "paid";
 
     return (
       <article
         key={opp.id}
-        className="flex flex-col gap-5 rounded-[6px] border border-rule bg-surface p-6 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-rule-strong lg:flex-row lg:items-start lg:justify-between"
+        className="flex flex-col justify-between rounded-[16px] border border-rule bg-surface p-5 shadow-[0_3px_14px_rgba(38,27,19,0.03)] transition-all hover:border-rule-strong hover:shadow-[0_8px_22px_rgba(38,27,19,0.06)]"
       >
-        <div className="space-y-3 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              tone={opp.compensationKind === "paid" ? "accent" : "editorial"}
-            >
-              {opp.compensationKind === "paid"
-                ? "Paid Engagement"
-                : "Unpaid Creative Collaboration"}
-            </Badge>
-            <Badge tone="outline">
-              {ENGAGEMENT_FORMAT_LABELS[opp.engagementFormat]}
-            </Badge>
-            <Badge tone="neutral">
-              {opp.locationModel.replace("_", "-")}
-            </Badge>
+        <div className="space-y-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-[15px] font-semibold leading-snug text-ink">
+              <button
+                type="button"
+                onClick={() => openOpportunity(opp)}
+                className="text-left transition-colors hover:text-accent"
+              >
+                {opp.title}
+              </button>
+            </h3>
           </div>
 
-          <h3 className="font-display text-2xl font-medium text-ink">
-            <button
-              type="button"
-              onClick={() => openOpportunity(opp)}
-              className="text-start hover:text-accent"
-            >
-              {opp.title}
-            </button>
-          </h3>
+          <p className="text-xs text-ink-secondary">
+            {ENGAGEMENT_FORMAT_LABELS[opp.engagementFormat].toLowerCase()} ·{" "}
+            {opp.locationModel.replace("_", "-")} · {opp.locationLabel}
+          </p>
 
-          <p className="text-sm leading-relaxed text-ink-secondary">
+          <p className="line-clamp-2 text-[13px] leading-relaxed text-ink-secondary">
             {opp.scopeSummary}
           </p>
 
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 pt-1 text-xs sm:grid-cols-3">
-            <div>
-              <dt className="font-medium text-ink-secondary">Issued by</dt>
-              <dd className="mt-0.5 font-semibold text-ink">
-                <Link href={issuerHref} className="text-accent hover:underline">
-                  {opp.issuerName}
-                </Link>
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-ink-secondary">
-                Location &amp; Arrangement
-              </dt>
-              <dd className="mt-0.5 text-ink">
-                {opp.locationLabel} ({opp.locationModel.replace("_", "-")})
-              </dd>
-            </div>
-            <div>
-              <dt className="font-medium text-ink-secondary">
-                Compensation Disclosure
-              </dt>
-              <dd className="mt-0.5 font-medium text-ink">
-                {opp.compensationSummary}
-              </dd>
-            </div>
-          </dl>
+          <div>
+            <button
+              type="button"
+              onClick={() => openOpportunity(opp)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+            >
+              <span>read more</span>
+              <ArrowRight aria-hidden="true" className="size-3" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-col items-start gap-3 shrink-0 lg:items-end">
-          <div className="text-xs text-ink-secondary lg:text-end">
-            <p className="font-medium">Application Deadline</p>
-            <p className="mt-0.5 font-mono text-sm font-medium text-ink">
-              {opp.deadlineLabel}
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-rule/70 pt-3.5">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-ink">
+              {opp.compensationSummary}
             </p>
-            <p className="mt-0.5">{opp.timelineWindow}</p>
+            <p className="text-[11px] text-ink-secondary">
+              {opp.issuerName} · due {opp.deadlineLabel}
+            </p>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => openOpportunity(opp)}
-          >
-            <span>View brief</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5" />
-          </Button>
+          {isPaid ? (
+            <button
+              type="button"
+              onClick={() => openOpportunity(opp)}
+              className="shrink-0 rounded-[9px] bg-[#3B2213] px-4 py-1.5 text-xs font-medium text-[#FDFBF6] transition-colors hover:bg-[#26150D]"
+            >
+              apply
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openOpportunity(opp)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[9px] bg-positive-tint px-3 py-1.5 text-xs font-medium text-positive transition-colors hover:brightness-95"
+            >
+              <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
+              <span>collaborate</span>
+            </button>
+          )}
         </div>
       </article>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <Surface className="p-5 sm:p-6 space-y-5">
-        <search>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-            <div className="flex flex-col gap-1.5 lg:col-span-2">
-              <label
-                htmlFor="opps-search"
-                className="text-xs font-medium text-ink-secondary"
-              >
-                Search roles, organisations, or scope
-              </label>
-              <input
-                id="opps-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. Colorist, Retainer, Bristol, YouTube…"
-                className="min-block-size-[2.5rem] w-full rounded-[6px] border border-rule bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-secondary hover:border-rule-strong focus:border-accent"
-              />
-            </div>
+    <div className="grid grid-cols-1 gap-7 xl:grid-cols-12 xl:items-start">
+      {/* Main Left Feed */}
+      <div className="xl:col-span-9 space-y-6">
+        {/* Sunlit Warm Editorial Hero Header */}
+        <header className="space-y-3">
+          <h1
+            id="main-heading"
+            tabIndex={-1}
+            className="text-[1.85rem] sm:text-[2.25rem] font-semibold leading-[1.12] tracking-tight text-ink focus:outline-none"
+          >
+            apply to briefs &amp; grow your wip record
+            <span className="block font-display italic font-normal text-ink/85">
+              doing work that gets credited
+            </span>
+          </h1>
 
-            <SelectField
-              label="Engagement Format"
+          <div className="inline-flex items-center gap-2 rounded-[10px] border border-rule bg-surface-muted px-3.5 py-2 text-xs text-ink">
+            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
+            <span>
+              clear compensation terms &amp; contributor-owned wip credits on every brief.
+            </span>
+          </div>
+        </header>
+
+        {/* Clean Compact Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="group"
+            aria-label="Filter by compensation type"
+            className="inline-flex items-center gap-1 rounded-full bg-surface-subtle p-1"
+          >
+            {(
+              [
+                { value: "all", label: `all briefs (${DEMO_OPPORTUNITIES.length})` },
+                { value: "paid", label: "paid briefs" },
+                { value: "unpaid_collaboration", label: "collaborations" },
+              ] as const
+            ).map((pill) => {
+              const active = compensationFilter === pill.value;
+              return (
+                <button
+                  key={pill.value}
+                  type="button"
+                  onClick={() => setCompensationFilter(pill.value)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1 text-xs font-medium transition-all",
+                    active
+                      ? "bg-[#3B2213] text-[#FDFBF6] shadow-sm"
+                      : "text-ink-secondary hover:text-ink",
+                  )}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id="opps-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="filter by role or city…"
+              className="rounded-full border border-rule bg-surface px-3.5 py-1.5 text-xs text-ink placeholder:text-ink-secondary focus:border-accent"
+            />
+            <select
+              aria-label="Engagement format"
               value={formatFilter}
               onChange={(e) =>
                 setFormatFilter(e.target.value as "all" | EngagementFormat)
               }
-              options={[
-                { value: "all", label: "All formats" },
-                ...ENGAGEMENT_FORMATS,
-              ]}
-            />
-
-            <SelectField
-              label="Compensation Model"
-              value={compensationFilter}
-              onChange={(e) =>
-                setCompensationFilter(e.target.value as "all" | CompensationKind)
-              }
-              options={[
-                { value: "all", label: "Paid & Collaborations" },
-                { value: "paid", label: "Paid Employment & Commissions" },
-                {
-                  value: "unpaid_collaboration",
-                  label: "Unpaid Creative Collaborations",
-                },
-              ]}
-            />
-
-            <SelectField
-              label="Work Arrangement"
+              className="rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+            >
+              <option value="all">all formats</option>
+              {ENGAGEMENT_FORMATS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label.toLowerCase()}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Work arrangement"
               value={arrangementFilter}
               onChange={(e) =>
                 setArrangementFilter(
                   e.target.value as "all" | "on_site" | "hybrid" | "remote",
                 )
               }
-              options={[
-                { value: "all", label: "Any arrangement" },
-                { value: "on_site", label: "On-site" },
-                { value: "hybrid", label: "Hybrid" },
-                { value: "remote", label: "Remote" },
-              ]}
-            />
-          </div>
-        </search>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-          <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
-            Showing{" "}
-            <strong className="text-ink">{filteredOpportunities.length}</strong>{" "}
-            of {DEMO_OPPORTUNITIES.length} demonstration opportunities
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="opps-sort"
-                className="text-xs font-medium text-ink-secondary"
-              >
-                Sort by
-              </label>
-              <select
-                id="opps-sort"
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value as "deadline_asc" | "title_asc")
-                }
-                className="rounded-[6px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink"
-              >
-                <option value="deadline_asc">Deadline (Soonest)</option>
-                <option value="title_asc">Title (A–Z)</option>
-              </select>
-            </div>
-
+              className="rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+            >
+              <option value="all">any location</option>
+              <option value="on_site">on-site</option>
+              <option value="hybrid">hybrid</option>
+              <option value="remote">remote</option>
+            </select>
             {hasFilters ? (
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
-                <RotateCcw aria-hidden="true" className="size-3.5" />
-                <span>Reset</span>
-              </Button>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-surface-muted"
+              >
+                <RotateCcw aria-hidden="true" className="size-3" />
+                <span>reset</span>
+              </button>
             ) : null}
           </div>
         </div>
-      </Surface>
 
-      {filteredOpportunities.length === 0 ? (
-        <Surface className="p-10 text-center space-y-3">
-          <h2 className="type-h3 text-ink">No matching opportunities</h2>
-          <p className="text-sm text-ink-secondary">
-            Try resetting the format, compensation, or work-arrangement filters.
-          </p>
-          <div>
-            <Button variant="secondary" size="sm" onClick={resetFilters}>
-              Show all opportunities
-            </Button>
+        {/* 2-Column Spacious Grid */}
+        {filteredOpportunities.length === 0 ? (
+          <Surface className="rounded-[16px] p-10 text-center space-y-3">
+            <h2 className="type-h3 text-ink">no matching briefs</h2>
+            <p className="text-sm text-ink-secondary">
+              try resetting one of your filters above.
+            </p>
+            <div>
+              <Button variant="secondary" size="sm" onClick={resetFilters}>
+                show all opportunities
+              </Button>
+            </div>
+          </Surface>
+        ) : (
+          <div className="space-y-8">
+            {paidList.length > 0 ? (
+              <section aria-labelledby="paid-opps-heading" className="space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <h2
+                    id="paid-opps-heading"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    open briefs ({paidList.length})
+                  </h2>
+                  <span className="text-xs text-ink-secondary">
+                    paid employment, commissions &amp; crew calls
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {paidList.map(renderOpportunityCard)}
+                </div>
+              </section>
+            ) : null}
+
+            {collabList.length > 0 ? (
+              <section aria-labelledby="collab-opps-heading" className="space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <h2
+                    id="collab-opps-heading"
+                    className="text-xs font-semibold uppercase tracking-wider text-ink-secondary"
+                  >
+                    creative collaborations ({collabList.length})
+                  </h2>
+                  <span className="text-xs text-ink-secondary">
+                    unpaid co-productions &amp; equal-credit teams
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {collabList.map(renderOpportunityCard)}
+                </div>
+              </section>
+            ) : null}
           </div>
-        </Surface>
-      ) : (
-        <div className="space-y-10">
-          {paidList.length > 0 ? (
-            <section aria-labelledby="paid-opps-heading" className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
-                <div>
-                  <h2 id="paid-opps-heading" className="type-h2 text-ink">
-                    Paid Employment, Commissions &amp; Crew Calls ({paidList.length})
-                  </h2>
-                  <p className="mt-0.5 text-sm text-ink-secondary">
-                    Scoped roles with explicit day rates, salaries, retainers, or commissioning budgets.
-                  </p>
-                </div>
-                <Badge tone="accent">Paid</Badge>
-              </div>
-              <div className="space-y-4">{paidList.map(renderOpportunityRow)}</div>
-            </section>
-          ) : null}
+        )}
+      </div>
 
-          {collabList.length > 0 ? (
-            <section aria-labelledby="collab-opps-heading" className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
-                <div>
-                  <h2 id="collab-opps-heading" className="type-h2 text-ink">
-                    Unpaid Creative Collaborations ({collabList.length})
-                  </h2>
-                  <p className="mt-0.5 text-sm text-ink-secondary">
-                    Kept strictly separate from paid employment: co-productions and equal-credit / revenue-share collaborations.
-                  </p>
-                </div>
-                <Badge tone="editorial">Unpaid / Co-Owned</Badge>
-              </div>
-              <div className="space-y-4">{collabList.map(renderOpportunityRow)}</div>
-            </section>
-          ) : null}
+      {/* Right Contextual Status Rail (Matches bb.bio sidebar rhythm) */}
+      <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-6">
+        <div className="flex items-center gap-3 rounded-[16px] border border-rule bg-surface p-4 shadow-[0_3px_14px_rgba(38,27,19,0.03)]">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-positive-tint text-positive">
+            <Check aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-ink">you&apos;re ready to apply</p>
+            <p className="text-[11px] text-ink-secondary">
+              {filteredOpportunities.length} open briefs matching view
+            </p>
+          </div>
         </div>
-      )}
+
+        <div className="overflow-hidden rounded-[16px] border border-rule bg-surface shadow-[0_3px_14px_rgba(38,27,19,0.03)]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
+            <Image
+              src="/media/projects/kiln-and-harbour.jpg"
+              alt="How WIP briefs work"
+              width={480}
+              height={300}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+            />
+            <p className="absolute inset-x-3.5 bottom-3 font-display text-base font-medium text-white">
+              how wip opportunities work
+            </p>
+          </div>
+          <div className="p-4 space-y-2 text-xs text-ink-secondary">
+            <p className="leading-relaxed">
+              Every brief separates paid engagements from unpaid collaborations up
+              front and anchors accepted roles directly to your WIP Credits record.
+            </p>
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
+              <span>preview your wip profile</span>
+              <ArrowRight aria-hidden="true" className="size-3" />
+            </Link>
+          </div>
+        </div>
+      </aside>
 
       {/* Opportunity Detail Modal (<dialog>) */}
       <dialog
@@ -406,7 +460,7 @@ export function OpportunitiesView() {
             event.clientY > rect.bottom;
           if (outside) closeOpportunity();
         }}
-        className="m-auto w-[min(42rem,calc(100dvw-2rem))] rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_20px_50px_rgba(23,23,23,0.18)]"
+        className="m-auto w-[min(42rem,calc(100dvw-2rem))] rounded-[18px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_24px_60px_rgba(38,27,19,0.2)]"
       >
         {activeOpp ? (
           <div>
@@ -430,7 +484,7 @@ export function OpportunitiesView() {
                 autoFocus
                 onClick={closeOpportunity}
                 aria-label="Close opportunity detail"
-                className="touch-target inline-flex items-center justify-center rounded-[6px] border border-rule bg-surface p-1.5 text-ink-secondary hover:text-ink"
+                className="touch-target inline-flex items-center justify-center rounded-full border border-rule bg-surface p-1.5 text-ink-secondary hover:text-ink"
               >
                 <X aria-hidden="true" className="size-4" strokeWidth={1.7} />
               </button>
@@ -523,10 +577,10 @@ export function OpportunitiesView() {
                 </span>
                 <div className="flex items-center gap-2.5">
                   <Button variant="ghost" size="sm" onClick={closeOpportunity}>
-                    Close
+                    close
                   </Button>
                   <AuthActionButton
-                    label="Apply / Express Interest"
+                    label="apply / express interest"
                     variant="primary"
                     size="sm"
                     actionTitle={`Apply for "${activeOpp.title}"`}

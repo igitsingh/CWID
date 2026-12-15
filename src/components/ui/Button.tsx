@@ -6,7 +6,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-accent-ink border border-accent hover:bg-accent-hover hover:border-accent-hover shadow-[0_1px_2px_rgba(23,23,23,0.06)]",
+    "bg-[#3B2213] text-[#FDFBF6] border border-[#3B2213] hover:bg-[#26150D] hover:border-[#26150D] shadow-[0_2px_6px_rgba(38,27,19,0.12)]",
   secondary:
     "bg-surface text-ink border border-rule-strong hover:bg-surface-muted hover:border-ink/30",
   ghost:

@@ -10,18 +10,16 @@ export function ShellFrame({ children }: { readonly children: ReactNode }) {
 
   if (isFullViewportProfile) {
     return (
-      <main className="mx-auto flex w-full max-w-[96rem] flex-1 flex-col px-4 py-3 sm:px-6 lg:px-8 lg:py-4">
-        {children}
-      </main>
+      <main className="flex w-full flex-1 flex-col py-1">{children}</main>
     );
   }
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[84rem] flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12">
-        {children}
-      </main>
-      <WorkspaceFooter />
+      <main className="w-full flex-1 py-4 sm:py-5">{children}</main>
+      <div className="pt-8">
+        <WorkspaceFooter />
+      </div>
     </>
   );
 }

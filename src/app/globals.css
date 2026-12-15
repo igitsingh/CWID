@@ -8,28 +8,28 @@
 :root {
   color-scheme: light;
 
-  /* Core Brand & Surface Palette */
-  --bg-canvas: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #f0eee8;
-  --bg-surface-subtle: #e9e6de;
+  /* Core Brand & Surface Palette — Warm Buttercream & Espresso */
+  --bg-canvas: #faf7ef;
+  --bg-surface: #fdfbf6;
+  --bg-surface-muted: #f4efe4;
+  --bg-surface-subtle: #ebe3d3;
 
-  --text-primary: #171717;
-  --text-secondary: #6b6b67;
-  --text-muted: #6b6b67;
+  --text-primary: #261b13;
+  --text-secondary: #75685c;
+  --text-muted: #75685c;
 
-  --border-subtle: #e5e3dd;
-  --border-strong: #cfcbc2;
+  --border-subtle: #e9e2d3;
+  --border-strong: #d8cebb;
 
-  /* Terracotta Accent (used sparingly) */
+  /* Espresso + Terracotta Accents */
   --accent-primary: #b64a35;
   --accent-primary-hover: #9a3b28;
-  --accent-primary-tint: #faf0ed;
+  --accent-primary-tint: #f9ede8;
   --accent-primary-ink: #ffffff;
 
-  /* Quiet Sage Semantic Status (Open / Paid) */
-  --status-positive: #225942;
-  --status-positive-tint: #ebf4ef;
+  /* Quiet Sage Semantic Status (Open / Applied / Confirmed) */
+  --status-positive: #3b592d;
+  --status-positive-tint: #eef3df;
 
   --focus-ring-color: #b64a35;
   --backdrop-scrim: rgba(23, 23, 23, 0.45);
