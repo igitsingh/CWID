@@ -368,12 +368,14 @@ export function SidebarNavRail() {
             <span className="rounded-full bg-surface-muted px-2 py-0.5 font-medium text-ink-secondary">
               {workspaceStatusLabel}
             </span>
-            <Link
-              href={isSignedIn && !profile ? "/onboarding" : "/profile"}
-              className="font-medium text-accent hover:underline"
-            >
-              {isSignedIn && !profile ? "onboarding" : "wip profile"}
-            </Link>
+            {isSignedIn && !profile ? (
+              <Link
+                href="/onboarding"
+                className="font-medium text-accent hover:underline"
+              >
+                onboarding
+              </Link>
+            ) : null}
           </div>
         ) : null}
 
