@@ -393,7 +393,7 @@ export function SidebarNavRail() {
               : "hover:bg-surface-muted/70",
           )}
         >
-          {isSignedIn ? (
+          {isSignedIn && profile?.handle !== "isachinsingh" ? (
             <span
               aria-hidden="true"
               className="inline-flex size-8.5 shrink-0 items-center justify-center rounded-[9px] border border-rule bg-rail-ink text-[11px] font-semibold text-surface"
@@ -403,7 +403,7 @@ export function SidebarNavRail() {
           ) : (
             <Image
               src="/media/people/sachin-singh.png"
-              alt="Sachin Singh"
+              alt={displayName}
               width={34}
               height={34}
               unoptimized

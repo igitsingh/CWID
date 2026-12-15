@@ -66,7 +66,7 @@ export function ProfileMenu() {
         className="wip-profile-trigger touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
         aria-label="Open profile menu"
       >
-        {isSignedIn ? (
+        {isSignedIn && profile?.handle !== "isachinsingh" ? (
           <span
             aria-hidden="true"
             className="inline-flex size-6.5 items-center justify-center rounded-[4px] bg-rail-ink text-[10px] font-semibold text-surface"
@@ -76,7 +76,7 @@ export function ProfileMenu() {
         ) : (
           <Image
             src="/media/people/sachin-singh.png"
-            alt="Sachin Singh"
+            alt={displayName}
             width={26}
             height={26}
             priority
