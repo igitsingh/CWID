@@ -41,45 +41,53 @@ export function AuthScreenLayout({
         </Link>
       </header>
 
-      <main className="flex-1 w-full px-5 py-8 sm:px-8 lg:py-12 flex items-center justify-center">
-        <div className="w-full max-w-6xl grid gap-6 lg:grid-cols-12 items-stretch">
+      <main className="flex-1 w-full px-5 py-8 sm:px-8 lg:px-12 lg:py-12 flex items-center justify-center">
+        <div className="w-full max-w-[78rem] grid gap-6 lg:grid-cols-12 items-stretch">
           {/* Left Editorial Identity Column */}
-          <aside className="lg:col-span-5 rounded-[20px] bg-rail-ink text-surface p-7 sm:p-9 flex flex-col justify-between gap-8">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-surface/10 px-3 py-1 text-[11px] font-medium text-surface/85">
-                <GlyphStamp glyph="w" className="h-2.5 text-accent" />
+          <aside className="relative overflow-hidden lg:col-span-5 rounded-[22px] bg-[#261B13] text-[#FAF7EF] p-8 sm:p-10 flex flex-col justify-between gap-10 shadow-[0_20px_50px_rgba(38,27,19,0.16)]">
+            {/* Subtle Flegrei Geometric Watermark */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-8 -bottom-8 opacity-[0.06] text-[#FAF7EF]"
+            >
+              <WipWordmark size="lg" className="h-28 w-auto text-[#FAF7EF]" />
+            </div>
+
+            <div className="relative z-10 space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FAF7EF]/15 bg-[#FAF7EF]/10 px-3.5 py-1 text-[11px] font-medium text-[#FAF7EF]/90">
+                <GlyphStamp glyph="w" className="h-2.5 text-[#B64A35]" />
                 <span>{eyebrow}</span>
               </div>
 
-              <div className="space-y-3">
-                <h1 className="font-serif text-3xl sm:text-4xl leading-[1.1] tracking-tight text-surface">
+              <div className="space-y-3.5">
+                <h1 className="font-serif text-3xl sm:text-[2.35rem] leading-[1.08] tracking-tight text-[#FAF7EF]">
                   {title}
                 </h1>
-                <p className="text-sm leading-relaxed text-surface/75">
+                <p className="text-sm leading-relaxed text-[#FAF7EF]/80">
                   {subtitle}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-surface/15 pt-6 text-xs text-surface/75">
-              <div className="flex items-start gap-2.5">
-                <GlyphStamp glyph="w" className="mt-0.5 h-2.5 text-accent" />
+            <div className="relative z-10 space-y-3.5 border-t border-[#FAF7EF]/15 pt-6 text-xs text-[#FAF7EF]/80">
+              <div className="flex items-start gap-3">
+                <GlyphStamp glyph="w" className="mt-0.5 h-2.5 shrink-0 text-[#B64A35]" />
                 <p>
-                  <strong className="font-semibold text-surface">Work over popularity.</strong>{" "}
+                  <strong className="font-semibold text-[#FAF7EF]">Work over popularity.</strong>{" "}
                   No follower counters or vanity metrics.
                 </p>
               </div>
-              <div className="flex items-start gap-2.5">
-                <GlyphStamp glyph="i" className="mt-0.5 h-2.5 text-surface/65" />
+              <div className="flex items-start gap-3">
+                <GlyphStamp glyph="i" className="mt-0.5 h-2.5 shrink-0 text-[#FAF7EF]/70" />
                 <p>
-                  <strong className="font-semibold text-surface">You control your credits.</strong>{" "}
+                  <strong className="font-semibold text-[#FAF7EF]">You control your credits.</strong>{" "}
                   Project creators cannot silently alter accepted contributions.
                 </p>
               </div>
-              <div className="flex items-start gap-2.5">
-                <GlyphStamp glyph="p" className="mt-0.5 h-2.5 text-accent" />
+              <div className="flex items-start gap-3">
+                <GlyphStamp glyph="p" className="mt-0.5 h-2.5 shrink-0 text-[#B64A35]" />
                 <p>
-                  <strong className="font-semibold text-surface">Built for every craft.</strong>{" "}
+                  <strong className="font-semibold text-[#FAF7EF]">Built for every craft.</strong>{" "}
                   Creators, crew, editors, studios, agencies, and brands.
                 </p>
               </div>
@@ -87,7 +95,7 @@ export function AuthScreenLayout({
           </aside>
 
           {/* Right Form Surface */}
-          <section className="lg:col-span-7 rounded-[20px] border border-rule bg-surface p-6 sm:p-9 flex flex-col justify-center">
+          <section className="lg:col-span-7 rounded-[22px] border border-rule bg-surface p-7 sm:p-10 flex flex-col justify-center shadow-[0_12px_36px_rgba(38,27,19,0.04)]">
             {children}
           </section>
         </div>
