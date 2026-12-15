@@ -2,6 +2,45 @@ import type { OrganisationRecord } from "@/modules/organisations";
 
 export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
   {
+    id: "org-ecultify-advertising",
+    slug: "ecultify-advertising",
+    name: "eCultify Advertising",
+    organisationType: "agency",
+    headquartersLabel: "India",
+    websiteLabel: "ecultify.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Creative & advertising agency producing brand films and high-impact social campaigns.",
+    description:
+      "eCultify Advertising produces brand films and social-first ad campaigns, including the Valentine's Day campaign for THE JEWEL HOUSE.",
+    team: [
+      {
+        personId: "person-mayur",
+        roleTitle: "Co-Founder",
+        department: "Leadership",
+      },
+      {
+        personId: "person-vivek",
+        roleTitle: "Co-Founder",
+        department: "Leadership",
+      },
+    ],
+  },
+  {
+    id: "org-the-jewel-house",
+    slug: "the-jewel-house",
+    name: "THE JEWEL HOUSE",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "thejewelhouse.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Fine jewellery brand commissioning the Valentine's Day brand film and Instagram reel campaign.",
+    description:
+      "THE JEWEL HOUSE collaborated with eCultify Advertising on a Valentine's Day brand film and 10-reel social campaign.",
+    team: [],
+  },
+  {
     id: "org-tring-apps",
     slug: "tring-apps",
     name: "TRING APPS",

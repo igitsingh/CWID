@@ -89,18 +89,18 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
     id: "proj-loom-and-mineral",
     slug: "loom-and-mineral",
-    title: "Loom & Mineral AW26",
-    medium: "photography_campaign",
+    title: "Valentine's Day Campaign — THE JEWEL HOUSE",
+    medium: "brand_film",
     releaseYear: 2026,
     releaseStatus: "released",
     logline:
-      "Medium-format still photography campaign examining dyed raw textiles alongside precision optical glass.",
+      "Brand Film and 10 Instagram Reels for THE JEWEL HOUSE Valentine's Day ad campaign, by eCultify Advertising.",
     description:
-      "Art-directed in Paris and shot on location, bridging print lookbooks, gallery exhibition plates, and digital campaign assets.",
+      "Valentine's Day ad campaign produced by eCultify Advertising for THE JEWEL HOUSE, comprising a flagship brand film and 10 Instagram reels. Additional crew credits open for confirmation.",
     artworkUrl: "/media/projects/loom-and-mineral.jpg",
-    runtimeOrFormat: "28 Plates · Print & Digital Campaign",
-    commissioningOrganisationId: "org-meridian-optics",
-    productionOrganisationId: "org-atelier-sable",
+    runtimeOrFormat: "Brand Film + 10 Instagram Reels",
+    commissioningOrganisationId: "org-the-jewel-house",
+    productionOrganisationId: "org-ecultify-advertising",
     associatedOrganisationIds: [],
   },
   {
