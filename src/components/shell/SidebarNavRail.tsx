@@ -78,8 +78,8 @@ export function SidebarNavRail() {
       (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
       user?.email?.split("@")[0] ||
       "WIP Member"
-    : "Sachin Singh";
-  const handleSlug = isSignedIn ? profile?.handle ?? null : "isachinsingh";
+    : "Guest";
+  const handleSlug = isSignedIn ? profile?.handle ?? null : null;
   const publicHref = handleSlug ? `/people/${handleSlug}` : "/onboarding";
   const workspaceStatusLabel = isSignedIn ? "signed in" : isConfigured ? "guest" : "demo";
 
@@ -400,14 +400,7 @@ export function SidebarNavRail() {
               : "hover:bg-surface-muted/70",
           )}
         >
-          {isSignedIn && profile?.handle !== "isachinsingh" ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex size-8.5 shrink-0 items-center justify-center rounded-[9px] border border-rule bg-rail-ink text-[11px] font-semibold text-surface"
-            >
-              {initialsFromName(displayName)}
-            </span>
-          ) : (
+          {isSignedIn && profile?.handle === "isachinsingh" ? (
             <Image
               src="/media/people/sachin-singh.png"
               alt={displayName}
@@ -416,6 +409,13 @@ export function SidebarNavRail() {
               unoptimized
               className="size-8.5 shrink-0 rounded-[9px] border border-rule object-cover object-top"
             />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="inline-flex size-8.5 shrink-0 items-center justify-center rounded-[9px] border border-rule bg-rail-ink text-[11px] font-semibold text-surface"
+            >
+              {isSignedIn ? initialsFromName(displayName) : "G"}
+            </span>
           )}
           {!collapsed ? (
             <>

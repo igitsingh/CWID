@@ -25,12 +25,12 @@ export function ProfileMenu() {
       (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
       user?.email?.split("@")[0] ||
       "WIP Member"
-    : "Sachin Singh";
+    : "Guest";
   const publicHref = isSignedIn
     ? profile
       ? `/people/${profile.handle}`
       : "/onboarding"
-    : "/people/isachinsingh";
+    : "/login";
 
   function closeMenu() {
     const popover = popoverRef.current;
@@ -66,14 +66,7 @@ export function ProfileMenu() {
         className="wip-profile-trigger touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
         aria-label="Open profile menu"
       >
-        {isSignedIn && profile?.handle !== "isachinsingh" ? (
-          <span
-            aria-hidden="true"
-            className="inline-flex size-6.5 items-center justify-center rounded-[4px] bg-rail-ink text-[10px] font-semibold text-surface"
-          >
-            {initialsFromName(displayName)}
-          </span>
-        ) : (
+        {isSignedIn && profile?.handle === "isachinsingh" ? (
           <Image
             src="/media/people/sachin-singh.png"
             alt={displayName}
@@ -83,6 +76,13 @@ export function ProfileMenu() {
             unoptimized
             className="size-6.5 rounded-[4px] bg-surface-muted object-cover"
           />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="inline-flex size-6.5 items-center justify-center rounded-[4px] bg-rail-ink text-[10px] font-semibold text-surface"
+          >
+            {isSignedIn ? initialsFromName(displayName) : "G"}
+          </span>
         )}
         <span className="hidden xl:inline text-xs font-medium text-ink">
           {isSignedIn ? displayName : "Profile"}

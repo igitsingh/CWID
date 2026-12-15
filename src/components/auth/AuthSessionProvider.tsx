@@ -60,7 +60,7 @@ export function AuthSessionProvider({ children }: { readonly children: ReactNode
   const [plan, setPlan] = useState<WipPlan>("free");
 
   useEffect(() => {
-    const handle = profile?.handle ?? (user ? null : "isachinsingh");
+    const handle = profile?.handle ?? null;
     if (handle === "isachinsingh") {
       setPlan("pro");
       return;
@@ -71,7 +71,7 @@ export function AuthSessionProvider({ children }: { readonly children: ReactNode
     } else {
       setPlan("free");
     }
-  }, [profile?.handle, user]);
+  }, [profile?.handle]);
 
   const upgradeToPro = useCallback(() => {
     const handle = profile?.handle ?? "guest";
