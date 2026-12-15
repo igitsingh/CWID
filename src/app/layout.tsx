@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { AuthSessionProvider } from "@/components/auth/AuthSessionProvider";
+import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import "./globals.css";
 
 const wipSerif = Newsreader({
@@ -64,7 +65,10 @@ export default function RootLayout({
       className={`${wipSerif.variable} ${wipSans.variable} ${wipMono.variable}`}
     >
       <body>
-        <AuthSessionProvider>{children}</AuthSessionProvider>
+        <AuthSessionProvider>
+          {children}
+          <ThemePaletteSwitcher />
+        </AuthSessionProvider>
       </body>
     </html>
   );
