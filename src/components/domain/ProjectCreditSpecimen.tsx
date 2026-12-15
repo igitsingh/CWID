@@ -1,100 +1,13 @@
 import { Lock, ShieldCheck } from "lucide-react";
+import {
+  getCreditsForProject,
+  getOrganisationById,
+  getPersonById,
+  getPortfolioForProject,
+  getProjectBySlug,
+} from "@/data/demo";
+import type { CreditRecord } from "@/modules/projects";
 import { Badge, Surface } from "@/components/ui";
-import type {
-  CreditRecord,
-  PortfolioEntry,
-  ProjectRecord,
-} from "@/modules/projects";
-
-const DEMO_PROJECT: ProjectRecord = {
-  id: "demo-proj-kiln-harbour",
-  slug: "kiln-and-harbour",
-  title: "Kiln & Harbour",
-  medium: "documentary",
-  releaseYear: 2026,
-  releaseStatus: "released",
-  logline:
-    "A 24-minute observational documentary following coastal ceramicists and boatwrights adapting traditional workshops to tidal shifts.",
-  commissioningOrganisationName: "North Pier Documentary Unit (Demo)",
-};
-
-const DEMO_CREDITS: readonly CreditRecord[] = [
-  {
-    id: "demo-credit-1",
-    projectId: DEMO_PROJECT.id,
-    contributorId: "demo-person-1",
-    contributorName: "Ananya Deshmukh",
-    roleTitle: "Director & Field Producer",
-    department: "Direction",
-    contributionNote:
-      "Directed principal documentary photography across three coastal workshops and led archival research.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
-    },
-  },
-  {
-    id: "demo-credit-2",
-    projectId: DEMO_PROJECT.id,
-    contributorId: "demo-person-2",
-    contributorName: "Tomasz Kowalski",
-    roleTitle: "Director of Photography",
-    department: "Camera & Lighting",
-    contributionNote:
-      "16mm & digital capture on location; designed natural-light interior setups inside active kilns.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: false,
-    },
-  },
-  {
-    id: "demo-credit-3",
-    projectId: DEMO_PROJECT.id,
-    contributorId: "demo-person-3",
-    contributorName: "Mei-Ling Tan",
-    roleTitle: "Lead Picture Editor",
-    department: "Editorial",
-    contributionNote:
-      "Assembled narrative structure from 48 hours of observational rushes; supervised conform.",
-    acceptanceState: "accepted",
-    visibility: "network_only",
-    compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
-      note: "Day-rate buyout",
-    },
-  },
-  {
-    id: "demo-credit-4",
-    projectId: DEMO_PROJECT.id,
-    contributorId: "demo-person-4",
-    contributorName: "Devon Alverez",
-    roleTitle: "Location Sound & Re-Recording Mixer",
-    department: "Sound",
-    contributionNote:
-      "Captured harbour ambiences and mixed final theatrical 5.1 stem deliverables.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: false,
-    },
-  },
-];
-
-const DEMO_PORTFOLIO_ENTRY: PortfolioEntry = {
-  id: "demo-portfolio-1",
-  ownerPersonId: "demo-person-2",
-  projectId: DEMO_PROJECT.id,
-  creditId: "demo-credit-2",
-  customHeading: "Kiln & Harbour — Natural-Light 16mm Case Study",
-  curatorCommentary:
-    "Selected for Tomasz Kowalski's cinematography portfolio to highlight mixed-daylight kiln interiors without artificial rigging.",
-  displayOrder: 1,
-  isVisibleOnProfile: true,
-};
 
 function formatVisibilityLabel(visibility: CreditRecord["visibility"]): string {
   switch (visibility) {
@@ -140,13 +53,26 @@ export interface ProjectCreditSpecimenProps {
 export function ProjectCreditSpecimen({
   includePortfolioExample = true,
 }: ProjectCreditSpecimenProps) {
+  const project = getProjectBySlug("kiln-and-harbour");
+  if (!project) return null;
+
+  const credits = getCreditsForProject(project.id);
+  const portfolioEntries = getPortfolioForProject(project.id);
+  const firstPortfolio = portfolioEntries[0];
+  const firstPortfolioOwner = firstPortfolio
+    ? getPersonById(firstPortfolio.ownerPersonId)
+    : null;
+  const commissioningOrg = project.commissioningOrganisationId
+    ? getOrganisationById(project.commissioningOrganisationId)
+    : null;
+
   return (
     <Surface className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-surface-muted px-6 py-3.5">
         <div className="flex items-center gap-2.5">
           <Badge tone="editorial">Demonstration Data · Structural Specimen</Badge>
           <span className="font-mono text-xs text-ink-muted">
-            Static model illustrating Project ↔ Credit ↔ Portfolio Entry
+            Model illustrating Project ↔ Credit ↔ Portfolio Entry
           </span>
         </div>
         <span className="font-mono text-[0.75rem] text-ink-muted">
@@ -155,41 +81,39 @@ export function ProjectCreditSpecimen({
       </div>
 
       <div className="p-6 sm:p-8 space-y-8">
-        {/* 1. Shared Project Record */}
         <div className="border-b border-rule pb-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
               1 · Shared Project Record
             </span>
-            <Badge tone="outline">Documentary · {DEMO_PROJECT.releaseYear}</Badge>
+            <Badge tone="outline">Documentary · {project.releaseYear}</Badge>
             <Badge tone="neutral">Released</Badge>
           </div>
-          <h3 className="type-h2 mt-3 text-ink">{DEMO_PROJECT.title}</h3>
+          <h3 className="type-h2 mt-3 text-ink">{project.title}</h3>
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
-            {DEMO_PROJECT.logline}
+            {project.logline}
           </p>
-          <p className="mt-3 font-mono text-xs text-ink-muted">
-            Commissioned with: {DEMO_PROJECT.commissioningOrganisationName}
-          </p>
+          {commissioningOrg ? (
+            <p className="mt-3 font-mono text-xs text-ink-muted">
+              Commissioned with: {commissioningOrg.name}
+            </p>
+          ) : null}
         </div>
 
-        {/* 2. Independent Contributor Credits */}
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
-                2 · Independent Contributor Credits ({DEMO_CREDITS.length} linked)
-              </span>
-              <p className="mt-1 text-xs text-ink-secondary">
-                Each contributor controls their own role description, visibility,
-                and compensation disclosure. Accepted credits cannot be silently
-                altered by the project creator.
-              </p>
-            </div>
+          <div>
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
+              2 · Independent Contributor Credits ({credits.length} linked)
+            </span>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Each contributor controls their own role description, visibility,
+              and compensation disclosure. Accepted credits cannot be silently
+              altered by the project creator.
+            </p>
           </div>
 
           <div className="divide-y divide-rule border border-rule">
-            {DEMO_CREDITS.map((credit) => (
+            {credits.map((credit) => (
               <article
                 key={credit.id}
                 className="grid grid-cols-1 gap-4 bg-surface p-4 sm:p-5 lg:grid-cols-12 lg:items-start"
@@ -198,7 +122,7 @@ export function ProjectCreditSpecimen({
                   <p className="text-sm font-semibold text-ink">
                     {credit.contributorName}
                   </p>
-                  <p className="mt-0.5 text-sm text-accent font-medium">
+                  <p className="mt-0.5 text-sm font-medium text-accent">
                     {credit.roleTitle}
                   </p>
                   <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-wider text-ink-muted">
@@ -232,8 +156,7 @@ export function ProjectCreditSpecimen({
           </div>
         </div>
 
-        {/* 3. Personal Portfolio Entry */}
-        {includePortfolioExample ? (
+        {includePortfolioExample && firstPortfolio && firstPortfolioOwner ? (
           <div className="border-t border-rule pt-6">
             <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
               3 · Individual Portfolio Entry (Personal Curation Layer)
@@ -241,17 +164,14 @@ export function ProjectCreditSpecimen({
             <Surface tone="muted" className="mt-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-ink">
-                  {DEMO_PORTFOLIO_ENTRY.customHeading}
+                  {firstPortfolio.customHeading}
                 </p>
-                <Badge tone="outline">Curated by Tomasz Kowalski</Badge>
+                <Badge tone="outline">
+                  Curated by {firstPortfolioOwner.displayName}
+                </Badge>
               </div>
               <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
-                {DEMO_PORTFOLIO_ENTRY.curatorCommentary}
-              </p>
-              <p className="mt-3 font-mono text-[0.72rem] text-ink-muted">
-                Linked to Project #{DEMO_PROJECT.slug} via Credit #
-                {DEMO_PORTFOLIO_ENTRY.creditId} · Independent of other
-                contributors&apos; portfolio framing.
+                {firstPortfolio.curatorCommentary}
               </p>
             </Surface>
           </div>

@@ -1,4 +1,4 @@
-# CWID — System Architecture & Decisions (Milestone 1)
+# CWID — System Architecture & Decisions
 
 **Brand:** CWID (Creative Work & Identity Database)  
 **Tagline:** Your work. Your identity.  
@@ -17,37 +17,42 @@ cwid/
 ├── .env.example                    # Safe public env contract (no secrets)
 ├── docs/
 │   └── architecture.md             # System architecture & ADR log
+├── public/
+│   └── media/                      # Local SVG editorial artwork, portraits & emblems
 └── src/
     ├── app/
     │   ├── (shell)/                # Route group sharing the CWID AppShell
     │   │   ├── layout.tsx
-    │   │   ├── page.tsx            # 1. Home (/)
-    │   │   ├── people/page.tsx     # 2. People (/people)
-    │   │   ├── projects/page.tsx   # 3. Projects (/projects)
-    │   │   ├── organisations/page.tsx # 4. Organisations (/organisations)
-    │   │   ├── opportunities/page.tsx # 5. Opportunities (/opportunities)
-    │   │   ├── messages/page.tsx   # 6. Messages (/messages)
-    │   │   ├── notifications/page.tsx # 7. Notifications (/notifications)
-    │   │   └── profile/page.tsx    # 8. My Profile (/profile)
+    │   │   ├── page.tsx            # Homepage (editorial showcase & discovery)
+    │   │   ├── search/page.tsx     # Global cross-entity search (/search)
+    │   │   ├── people/
+    │   │   │   ├── page.tsx        # People directory (search & filters)
+    │   │   │   └── [handle]/page.tsx # Professional profile
+    │   │   ├── projects/
+    │   │   │   ├── page.tsx        # Projects database (category, year, search)
+    │   │   │   └── [slug]/page.tsx # Project detail ledger
+    │   │   ├── organisations/
+    │   │   │   ├── page.tsx        # Organisations directory
+    │   │   │   └── [slug]/page.tsx # Organisation profile & team
+    │   │   ├── opportunities/page.tsx # Opportunities hub & detail modal
+    │   │   ├── messages/page.tsx   # Context-anchored messaging preview
+    │   │   ├── notifications/page.tsx # Operational signals preview
+    │   │   └── profile/page.tsx    # Contributor credit-governance preview
     │   ├── globals.css             # CWID design tokens, typography, forced-colors
     │   └── layout.tsx              # Root layout, fonts, document metadata
     ├── components/
-    │   ├── domain/                 # Section blueprints & static structural specimen
+    │   ├── domain/                 # Directory views, previews & structural specimen
     │   ├── shell/                  # AppShell, TopHeader, MobileNavDrawer, Footer, SkipLink
-    │   └── ui/                     # Reusable design system primitives
+    │   └── ui/                     # Design system primitives & AuthActionButton
+    ├── data/
+    │   └── demo/                   # Single coherent relational demonstration graph
     ├── lib/
     │   ├── cn.ts                   # Class merging helper
     │   ├── env.ts                  # Typed public environment accessor
-    │   ├── navigation.ts           # Single source of truth for the 8 main sections
+    │   ├── navigation.ts           # Single source of truth for primary navigation
     │   └── supabase/
-    │       └── config.ts           # Milestone 1 Supabase readiness boundary
+    │       └── config.ts           # Supabase readiness boundary
     └── modules/                    # Domain module contracts (types & invariants)
-        ├── messaging/
-        ├── notifications/
-        ├── opportunities/
-        ├── organisations/
-        ├── people/
-        └── projects/
 ```
 
 ---
@@ -59,29 +64,20 @@ CWID models five foundational entities (`People`, `Organisations`, `Projects`, `
 ### The Project ↔ Credit ↔ Portfolio Entry Triad
 
 1. **`ProjectRecord` (`src/modules/projects/types.ts`):**
-   - Represents a **shared canonical record of creative work** (title, medium, release year, release status, logline, commissioning organisation).
+   - Represents a **shared canonical record of creative work** (title, medium, release year, release status, logline, description, commissioning/production/associated organisations).
    - One project connects to **multiple independent contributors** across disciplines and departments.
 2. **`CreditRecord` (`src/modules/projects/types.ts`):**
    - Represents **one individual's contribution** to a `ProjectRecord`.
    - **Contributor Control:** Each contributor owns their `contributionNote`, `visibility` (`public`, `network_only`, `private`), and optional `compensation` disclosure (`disclosed: false` by default).
-   - **Immutability Guarantee:** Once a credit's `acceptanceState` is `accepted`, project creators cannot silently modify or overwrite that contributor's credit. Future backend mutations must enforce consent-based amendment proposals via PostgreSQL RLS and audit logs.
+   - **Immutability Guarantee:** Once accepted, project creators and organisations cannot silently modify or overwrite that contributor's credit.
 3. **`PortfolioEntry` (`src/modules/projects/types.ts`):**
    - Represents **how an individual chooses to showcase** a credited project on their personal profile (`customHeading`, `curatorCommentary`, `displayOrder`, `isVisibleOnProfile`).
    - Framing a project in one person's portfolio never alters the shared `ProjectRecord` or another contributor's `CreditRecord`.
 
 ---
 
-## 3. Design System Decisions ("Editorial Archive & Production Ledger")
+## 3. Milestone 2 Product Experience & Demonstration Graph
 
-- **Restrained Institutional Palette:** Warm archival off-white canvas (`#F7F6F2`), pure paper sheets (`#FFFFFF`), carbon ink (`#141413`), deep archival slate-pine accent (`#1E3A34`), and terracotta (`#8C3B2B`) reserved for deliberate editorial flags. Full `prefers-color-scheme: dark` and `@media (forced-colors: active)` support is built into `src/app/globals.css`.
-- **Typography:** `Newsreader` (serif display), `Plus Jakarta Sans` (UI & long-form readability), and `IBM Plex Mono` (ledger identifiers and metadata), using `clamp()` fluid sizing, `text-wrap: balance` / `pretty`, and `min-block-size` rather than fixed heights on text controls.
-- **Navigation & Accessibility:** Single navigation registry (`src/lib/navigation.ts`) shared across the desktop header bar and a native `<dialog>` (`showModal()`) mobile drawer (`MobileNavDrawer.tsx`), paired with a `#main-heading` skip link, semantic `<search>` landmark, and `aria-current="page"` indicators.
-
----
-
-## 4. Architectural Decision Records (ADRs)
-
-- **ADR-001 — Modular Monolith over Microservices:** Domain logic lives in `src/modules/<domain>` inside one Next.js codebase to maximize type safety across App Router server/client boundaries and avoid premature distributed complexity.
-- **ADR-002 — Route Group `(shell)` for Unified Chrome:** Grouping the eight main routes inside `src/app/(shell)/` lets future unauthenticated routes (e.g., `/login`, `/onboarding`) opt out cleanly without refactoring page routes.
-- **ADR-003 — Strict Separation of `Project`, `Credit`, and `PortfolioEntry`:** Modeled explicitly in `src/modules/projects/types.ts` ahead of database schema authoring so UI, API, and RLS policies inherit the exact same ownership boundaries.
-- **ADR-004 — No Auth, Migrations, or Mock Metrics in Milestone 1:** Supabase dependencies (`@supabase/supabase-js`, `@supabase/ssr`) and `src/lib/supabase/config.ts` establish the dependency boundary without inventing backend behavior or synthetic analytics.
+- **Single Relational Demo Graph (`src/data/demo/`):** 8 professionals, 5 organisations, 8 projects across all core media categories, canonical credits, personal portfolio entries, and 6 opportunities (strictly separating paid employment/commissions from unpaid creative collaborations).
+- **Bidirectional Consistency:** Clicking any project on a person's profile resolves to the canonical `/projects/[slug]` record; clicking any contributor on a project resolves to `/people/[handle]`; clicking any organisation resolves to `/organisations/[slug]`.
+- **Honest Auth Boundaries:** Actions requiring authentication or persistence (creating an identity, messaging, applying to opportunities, saving visibility edits, proposing credits) open a native `<dialog>` explaining that Supabase Auth & PostgreSQL arrive in Milestone 3—never simulating fake submissions.

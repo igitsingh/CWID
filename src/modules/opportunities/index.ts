@@ -1,1 +1,5 @@
-export type { EngagementFormat, OpportunityRecord } from "./types";
+export type {
+  CompensationKind,
+  EngagementFormat,
+  OpportunityRecord,
+} from "./types";

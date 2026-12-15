@@ -1,3 +1,7 @@
+export {
+  AuthActionButton,
+  type AuthActionButtonProps,
+} from "./AuthActionButton";
 export { Badge, type BadgeProps, type BadgeTone } from "./Badge";
 export {
   Button,
@@ -13,5 +17,10 @@ export {
 } from "./DefinitionList";
 export { SearchField, type SearchFieldProps } from "./SearchField";
 export { SectionHeader, type SectionHeaderProps } from "./SectionHeader";
+export {
+  SelectField,
+  type SelectFieldProps,
+  type SelectOption,
+} from "./SelectField";
 export { StatusNotice, type StatusNoticeProps } from "./StatusNotice";
 export { Surface, type SurfaceProps, type SurfaceTone } from "./Surface";

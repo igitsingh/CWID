@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="KP">
+  <rect width="200" height="200" fill="#191917"/>
+  <polygon points="100,36 164,100 100,164 36,100" fill="none" stroke="#8AB5AA" stroke-width="1.5"/>
+  <text x="100" y="109" text-anchor="middle" fill="#F2F0EA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="28" font-weight="600" letter-spacing="3">KP</text>
+</svg>

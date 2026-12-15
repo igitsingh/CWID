@@ -1,1 +1,5 @@
-export type { OrganisationRecord, OrganisationType } from "./types";
+export type {
+  OrganisationRecord,
+  OrganisationTeamMember,
+  OrganisationType,
+} from "./types";

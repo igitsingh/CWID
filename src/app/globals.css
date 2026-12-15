@@ -225,7 +225,17 @@
   }
 }
 
-/* Native <dialog> navigation drawer reset & backdrop */
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--backdrop-scrim);
+}
+
 .cwid-drawer {
   inset: 0;
   width: 100dvw;
@@ -237,10 +247,6 @@
   border: 0;
   background: transparent;
   color: var(--text-primary);
-}
-
-.cwid-drawer::backdrop {
-  background: var(--backdrop-scrim);
 }
 
 .cwid-drawer-panel {

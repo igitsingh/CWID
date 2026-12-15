@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -7,44 +8,44 @@ import { cn } from "@/lib/cn";
 export interface SearchFieldProps {
   readonly label?: string;
   readonly placeholder?: string;
+  readonly initialQuery?: string;
   readonly className?: string;
   readonly compact?: boolean;
+  readonly onQuerySubmit?: (query: string) => void;
 }
 
 /**
- * Accessible <search> landmark component for Milestone 1 shell.
- * Displays an honest structural notice rather than fabricating search results.
+ * Accessible <search> landmark component wired to CWID's /search route.
+ * Accepts optional onQuerySubmit for in-page filtering or defaults to routing to /search?q=...
  */
 export function SearchField({
   label = "Search CWID index",
   placeholder = "Search people, projects, credits, organisations…",
+  initialQuery = "",
   className,
   compact = false,
+  onQuerySubmit,
 }: SearchFieldProps) {
+  const router = useRouter();
   const inputId = useId();
-  const statusId = useId();
-  const [query, setQuery] = useState("");
-  const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialQuery);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
-    if (!trimmed) {
-      setSubmittedNotice("Enter a person, project, or organisation name to inspect search wiring.");
+    if (onQuerySubmit) {
+      onQuerySubmit(trimmed);
       return;
     }
-    setSubmittedNotice(
-      `Global index search for "${trimmed}" is wired as a UI shell only in Milestone 1.`,
-    );
+    const target = trimmed
+      ? `/search?q=${encodeURIComponent(trimmed)}`
+      : "/search";
+    router.push(target);
   }
 
   return (
     <search className={cn("relative", className)}>
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2"
-        aria-describedby={submittedNotice ? statusId : undefined}
-      >
+      <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <label htmlFor={inputId} className="visually-hidden">
           {label}
         </label>
@@ -56,44 +57,35 @@ export function SearchField({
           />
           <input
             id={inputId}
+            name="q"
             type="search"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              if (submittedNotice) setSubmittedNotice(null);
-            }}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder={placeholder}
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             className={cn(
               "w-full rounded-[2px] border border-rule bg-surface ps-9 pe-3 text-sm text-ink placeholder:text-ink-muted transition-colors hover:border-rule-strong focus:border-accent",
-              compact ? "min-block-size-[2.25rem] py-1.5" : "min-block-size-[2.5rem] py-2",
+              compact
+                ? "min-block-size-[2.25rem] py-1.5"
+                : "min-block-size-[2.625rem] py-2",
             )}
           />
         </div>
         {!compact ? (
           <button
             type="submit"
-            className="touch-target min-block-size-[2.5rem] rounded-[2px] border border-rule-strong bg-surface-muted px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
+            className="touch-target min-block-size-[2.625rem] rounded-[2px] border border-rule-strong bg-surface-muted px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-subtle"
           >
             Search
           </button>
-        ) : null}
+        ) : (
+          <button type="submit" className="visually-hidden">
+            Submit search
+          </button>
+        )}
       </form>
-
-      {submittedNotice ? (
-        <p
-          id={statusId}
-          role="status"
-          aria-live="polite"
-          className={cn(
-            "text-xs text-ink-secondary",
-            compact
-              ? "mt-1.5 border border-rule bg-surface px-2.5 py-1.5 rounded-[2px] lg:absolute lg:inset-inline-end-0 lg:top-full lg:z-30 lg:w-80"
-              : "mt-2",
-          )}
-        >
-          {submittedNotice}
-        </p>
-      ) : null}
     </search>
   );
 }

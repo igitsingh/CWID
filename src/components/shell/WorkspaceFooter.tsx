@@ -39,7 +39,7 @@ export function WorkspaceFooter() {
       </div>
       <div className="border-t border-rule">
         <div className="mx-auto flex w-full max-w-[82rem] flex-col gap-2 px-4 py-3 text-[0.75rem] text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-          <span>Milestone 1 · Modular Monolith Foundation Shell</span>
+          <span>Milestone 2 · Product Prototype (Demonstration Environment)</span>
           <span>Work over followers · Equal recognition for every craft</span>
         </div>
       </div>
