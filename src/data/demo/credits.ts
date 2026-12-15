@@ -152,40 +152,69 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     },
   },
 
-  // 4. The Quiet Economy
+  // 4. TVARAN — VILLGRO & CISCO
   {
     id: "credit-qe-1",
     projectId: "proj-the-quiet-economy",
-    contributorId: "person-nia-okafor",
-    contributorHandle: "nia-okafor",
-    contributorName: "Nia Okafor",
-    roleTitle: "Writer, Presenter & Executive Producer",
-    department: "Creator & Editorial",
+    contributorId: "person-sachin-singh",
+    contributorHandle: "sachin-singh",
+    contributorName: "Sachin Singh",
+    roleTitle: "Editor",
+    department: "Editorial",
     contributionNote:
-      "Conducted primary financial interviews across seven workshops, wrote script, and hosted on-camera segments.",
+      "Edited the introductory brand film for the TVARAN Program by VILLGRO & CISCO (Sep–Oct 2023).",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
-      disclosed: true,
-      arrangement: "revenue_share",
-      note: "Creator-owned IP",
+      disclosed: false,
     },
   },
   {
     id: "credit-qe-2",
     projectId: "proj-the-quiet-economy",
-    contributorId: "person-meiling-tan",
-    contributorHandle: "meiling-tan",
-    contributorName: "Mei-Ling Tan",
-    roleTitle: "Lead Documentary Essay Editor",
-    department: "Editorial",
+    contributorId: "person-vaibhav-ramchandani",
+    contributorHandle: "vaibhav-ramchandani",
+    contributorName: "Vaibhav Ramchandani",
+    roleTitle: "Cinematographer",
+    department: "Camera & Lighting",
     contributionNote:
-      "Edited 38-minute YouTube feature essay integrating studio A-roll, factory B-roll, and archival documents.",
+      "Cinematographer for the TVARAN Program introductory brand film.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
+      disclosed: false,
+    },
+  },
+  {
+    id: "credit-qe-3",
+    projectId: "proj-the-quiet-economy",
+    contributorId: "person-mayur",
+    contributorHandle: "mayur-ecultify",
+    contributorName: "Mayur",
+    roleTitle: "Co-Founder @ eCultify Advertising",
+    department: "Production",
+    contributionNote:
+      "Co-Founder @ eCultify Advertising overseeing production for the TVARAN Program film.",
+    acceptanceState: "accepted",
+    visibility: "public",
+    compensation: {
+      disclosed: false,
+    },
+  },
+  {
+    id: "credit-qe-4",
+    projectId: "proj-the-quiet-economy",
+    contributorId: "person-vivek",
+    contributorHandle: "vivek-ecultify",
+    contributorName: "Vivek",
+    roleTitle: "Co-Founder @ eCultify Advertising",
+    department: "Production",
+    contributionNote:
+      "Co-Founder @ eCultify Advertising overseeing campaign delivery for VILLGRO & CISCO.",
+    acceptanceState: "accepted",
+    visibility: "public",
+    compensation: {
+      disclosed: false,
     },
   },
 

@@ -330,6 +330,32 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     portfolioLinks: [],
   },
   {
+    id: "person-vaibhav-ramchandani",
+    handle: "vaibhav-ramchandani",
+    displayName: "Vaibhav Ramchandani",
+    headline: "Cinematographer working across documentary and brand film productions",
+    primaryDiscipline: "Cinematographer",
+    secondaryDisciplines: ["Camera Operator"],
+    craftCategories: ["cinematography"],
+    locationLabel: "India",
+    statement:
+      "Cinematographer capturing documentary-style brand films and founder stories.",
+    availability: "open_to_work",
+    avatarUrl: "/media/people/sachin-singh.svg",
+    skills: ["Cinematography", "Documentary Lighting", "Field Camera"],
+    experience: [
+      {
+        id: "exp-vr-1",
+        roleTitle: "Cinematographer",
+        organisationName: "eCultify Advertising",
+        organisationSlug: "ecultify-advertising",
+        periodLabel: "2023",
+        summary: "Cinematographer on TVARAN — Introductory Brand Film for VILLGRO & CISCO.",
+      },
+    ],
+    portfolioLinks: [],
+  },
+  {
     id: "person-mayur",
     handle: "mayur-ecultify",
     displayName: "Mayur",

@@ -27,6 +27,34 @@ export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
     ],
   },
   {
+    id: "org-villgro",
+    slug: "villgro",
+    name: "VILLGRO",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "villgro.org",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Social enterprise incubator co-leading the TVARAN Program for environmental & nature-friendly women-led businesses.",
+    description:
+      "VILLGRO partnered with CISCO and eCultify Advertising on the introductory brand film for the TVARAN Program.",
+    team: [],
+  },
+  {
+    id: "org-cisco",
+    slug: "cisco",
+    name: "CISCO",
+    organisationType: "brand",
+    headquartersLabel: "Global / India",
+    websiteLabel: "cisco.com",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Technology leader supporting the TVARAN Program for environmental & nature-friendly businesses by women entrepreneurs.",
+    description:
+      "CISCO Corporate Social Responsibility partnered with VILLGRO on the TVARAN Program introductory brand film by eCultify Advertising.",
+    team: [],
+  },
+  {
     id: "org-classplus",
     slug: "classplus",
     name: "CLASSPLUS",

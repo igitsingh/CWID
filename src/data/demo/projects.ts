@@ -55,19 +55,19 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
     id: "proj-the-quiet-economy",
     slug: "the-quiet-economy",
-    title: "The Quiet Economy: How Independent Workshops Scale",
-    medium: "youtube_production",
-    releaseYear: 2026,
+    title: "TVARAN — VILLGRO & CISCO",
+    medium: "brand_film",
+    releaseYear: 2023,
     releaseStatus: "released",
     logline:
-      "A 38-minute investigative YouTube documentary examining how small design and manufacturing studios stay independent.",
+      "Introductory brand film for the TVARAN Program, an initiative by VILLGRO & CISCO for environmental and nature-friendly businesses by women entrepreneurs.",
     description:
-      "Written and hosted by Nia Okafor for Quiet Economy Press, combining on-location factory interviews, archival balance sheets, and paced narrative editing.",
+      "Produced Sep 2023 – Oct 2023 by eCultify Advertising for VILLGRO and CISCO. Additional crew credits open for confirmation.",
     artworkUrl: "/media/projects/the-quiet-economy.jpg",
-    runtimeOrFormat: "38 min · YouTube Documentary",
-    commissioningOrganisationId: "org-quiet-press",
-    productionOrganisationId: "org-quiet-press",
-    associatedOrganisationIds: ["org-kestrel-post"],
+    runtimeOrFormat: "Sep 2023 – Oct 2023 · Brand Film",
+    commissioningOrganisationId: "org-villgro",
+    productionOrganisationId: "org-ecultify-advertising",
+    associatedOrganisationIds: ["org-cisco"],
   },
   {
     id: "proj-signal-and-salt",
