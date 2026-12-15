@@ -30,11 +30,11 @@ const DEMO_NOTICES: readonly DemoNotice[] = [
     id: "notif-2",
     category: "credit",
     badge: "Governance Rule · Demo",
-    title: "Accepted credits remain locked on Kiln & Harbour",
+    title: "Accepted credits remain locked on Build with Purpose",
     detail:
-      "All four contributor credits on Kiln & Harbour are accepted. Any future role edit requires explicit contributor consent.",
-    actionHref: "/projects/kiln-and-harbour",
-    actionLabel: "View Kiln & Harbour ledger",
+      "Contributor credits for Sachin Singh, Sarthak Modi, and Shiv are accepted on Build with Purpose. Future role edits require explicit contributor consent.",
+    actionHref: "/projects/build-with-purpose",
+    actionLabel: "View Build with Purpose ledger",
   },
   {
     id: "notif-3",

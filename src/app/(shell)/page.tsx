@@ -44,7 +44,7 @@ const FEATURED_PERSON_HANDLES = [
 ] as const;
 
 const FEATURED_PROJECT_SLUGS = [
-  "kiln-and-harbour",
+  "build-with-purpose",
   "meridian-09",
   "the-quiet-economy",
 ] as const;

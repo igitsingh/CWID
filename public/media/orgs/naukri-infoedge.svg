@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Naukri.com (InfoEdge)">
+  <rect width="200" height="200" fill="#FAF7EF"/>
+  <rect x="16" y="16" width="168" height="168" rx="12" fill="#FFFFFF" stroke="#E9E2D3" stroke-width="1.5"/>
+  <text x="100" y="106" text-anchor="middle" fill="#261B13" font-family="system-ui, sans-serif" font-size="32" font-weight="700" letter-spacing="2">IE</text>
+  <text x="100" y="136" text-anchor="middle" fill="#B64A35" font-family="ui-monospace, monospace" font-size="10" font-weight="600" letter-spacing="1.5">NAUKRI.COM</text>
+</svg>

@@ -2,21 +2,21 @@ import type { ProjectRecord } from "@/modules/projects";
 
 export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
-    id: "proj-kiln-and-harbour",
-    slug: "kiln-and-harbour",
-    title: "Kiln & Harbour",
-    medium: "documentary",
+    id: "proj-build-with-purpose",
+    slug: "build-with-purpose",
+    title: "Build with Purpose — Naukri.com (InfoEdge)",
+    medium: "brand_film",
     releaseYear: 2026,
     releaseStatus: "released",
     logline:
-      "A 24-minute observational documentary following coastal ceramicists and boatwrights adapting traditional workshops to tidal shifts.",
+      "Employer branding video by Naukri.com (InfoEdge), produced with TRING APPS.",
     description:
-      "Filmed over two winter seasons on 16mm and large-format digital, Kiln & Harbour documents four independent workshops navigating rising harbour tides without losing generational craft processes.",
+      "Employer branding film commissioned by Naukri.com (InfoEdge) and produced by TRING APPS featuring Sachin Singh (Editor), Sarthak Modi (Director), and Shiv (Creative Director). Additional contributor credits are currently unknown.",
     artworkUrl: "/media/projects/kiln-and-harbour.jpg",
-    runtimeOrFormat: "24 min · 16mm / Digital",
-    commissioningOrganisationId: "org-north-pier-unit",
-    productionOrganisationId: "org-north-pier-unit",
-    associatedOrganisationIds: ["org-kestrel-post"],
+    runtimeOrFormat: "Employer Branding Video · TRING APPS",
+    commissioningOrganisationId: "org-naukri-infoedge",
+    productionOrganisationId: "org-tring-apps",
+    associatedOrganisationIds: [],
   },
   {
     id: "proj-meridian-09",

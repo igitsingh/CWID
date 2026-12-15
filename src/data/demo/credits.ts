@@ -1,34 +1,17 @@
 import type { CreditRecord } from "@/modules/projects";
 
 export const DEMO_CREDITS: readonly CreditRecord[] = [
-  // 1. Kiln & Harbour
+  // 1. Build with Purpose — Naukri.com (InfoEdge)
   {
-    id: "credit-kh-1",
-    projectId: "proj-kiln-and-harbour",
-    contributorId: "person-ananya-deshmukh",
-    contributorHandle: "ananya-deshmukh",
-    contributorName: "Ananya Deshmukh",
-    roleTitle: "Director & Field Producer",
-    department: "Direction",
+    id: "credit-bwp-1",
+    projectId: "proj-build-with-purpose",
+    contributorId: "person-sachin-singh",
+    contributorHandle: "sachin-singh",
+    contributorName: "Sachin Singh",
+    roleTitle: "Editor",
+    department: "Editorial",
     contributionNote:
-      "Directed principal documentary photography across three coastal workshops and led archival research.",
-    acceptanceState: "accepted",
-    visibility: "public",
-    compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
-    },
-  },
-  {
-    id: "credit-kh-2",
-    projectId: "proj-kiln-and-harbour",
-    contributorId: "person-tomasz-kowalski",
-    contributorHandle: "tomasz-kowalski",
-    contributorName: "Tomasz Kowalski",
-    roleTitle: "Director of Photography",
-    department: "Camera & Lighting",
-    contributionNote:
-      "16mm & digital capture on location; designed natural-light interior setups inside active kilns.",
+      "Edited the Naukri.com (InfoEdge) Build with Purpose employer branding video for TRING APPS.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
@@ -36,33 +19,31 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     },
   },
   {
-    id: "credit-kh-3",
-    projectId: "proj-kiln-and-harbour",
-    contributorId: "person-meiling-tan",
-    contributorHandle: "meiling-tan",
-    contributorName: "Mei-Ling Tan",
-    roleTitle: "Lead Picture Editor",
-    department: "Editorial",
+    id: "credit-bwp-2",
+    projectId: "proj-build-with-purpose",
+    contributorId: "person-sarthak-modi",
+    contributorHandle: "sarthak-modi",
+    contributorName: "Sarthak Modi",
+    roleTitle: "Director",
+    department: "Direction",
     contributionNote:
-      "Assembled narrative structure from 48 hours of observational rushes; supervised online conform.",
+      "Directed the Build with Purpose employer branding film for Naukri.com (InfoEdge).",
     acceptanceState: "accepted",
-    visibility: "network_only",
+    visibility: "public",
     compensation: {
-      disclosed: true,
-      arrangement: "paid_commission",
-      note: "Day-rate buyout",
+      disclosed: false,
     },
   },
   {
-    id: "credit-kh-4",
-    projectId: "proj-kiln-and-harbour",
-    contributorId: "person-devon-alverez",
-    contributorHandle: "devon-alverez",
-    contributorName: "Devon Alverez",
-    roleTitle: "Location Sound & Re-Recording Mixer",
-    department: "Sound",
+    id: "credit-bwp-3",
+    projectId: "proj-build-with-purpose",
+    contributorId: "person-shiv",
+    contributorHandle: "shiv",
+    contributorName: "Shiv",
+    roleTitle: "Creative Director",
+    department: "Creative Direction",
     contributionNote:
-      "Captured harbour ambiences and mixed final theatrical 5.1 stem deliverables.",
+      "Creative direction for the Naukri.com (InfoEdge) campaign film produced with TRING APPS.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {

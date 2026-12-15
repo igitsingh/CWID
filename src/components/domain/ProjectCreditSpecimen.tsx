@@ -53,7 +53,7 @@ export interface ProjectCreditSpecimenProps {
 export function ProjectCreditSpecimen({
   includePortfolioExample = true,
 }: ProjectCreditSpecimenProps) {
-  const project = getProjectBySlug("kiln-and-harbour");
+  const project = getProjectBySlug("build-with-purpose");
   if (!project) return null;
 
   const credits = getCreditsForProject(project.id);
@@ -86,7 +86,7 @@ export function ProjectCreditSpecimen({
             <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
               1 · Shared Project Record
             </span>
-            <Badge tone="outline">Documentary · {project.releaseYear}</Badge>
+            <Badge tone="outline">Brand Film · {project.releaseYear}</Badge>
             <Badge tone="neutral">Released</Badge>
           </div>
           <h3 className="type-h2 mt-3 text-ink">{project.title}</h3>

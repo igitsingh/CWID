@@ -2,6 +2,50 @@ import type { OrganisationRecord } from "@/modules/organisations";
 
 export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
   {
+    id: "org-tring-apps",
+    slug: "tring-apps",
+    name: "TRING APPS",
+    organisationType: "studio",
+    headquartersLabel: "India",
+    websiteLabel: "tringapps.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Production and creative studio behind the Naukri.com (InfoEdge) employer branding film.",
+    description:
+      "TRING APPS partners with technology enterprises and consumer brands on employer branding films, commercial campaigns, and documentary-led storytelling.",
+    team: [
+      {
+        personId: "person-sarthak-modi",
+        roleTitle: "Director",
+        department: "Direction",
+      },
+      {
+        personId: "person-shiv",
+        roleTitle: "Creative Director",
+        department: "Creative Direction",
+      },
+      {
+        personId: "person-sachin-singh",
+        roleTitle: "Editor",
+        department: "Editorial",
+      },
+    ],
+  },
+  {
+    id: "org-naukri-infoedge",
+    slug: "naukri-infoedge",
+    name: "Naukri.com (InfoEdge)",
+    organisationType: "brand",
+    headquartersLabel: "Noida, India",
+    websiteLabel: "naukri.com",
+    logoUrl: "/media/orgs/naukri-infoedge.svg",
+    focusSummary:
+      "InfoEdge brand commissioning employer branding films and purpose-led engineering culture stories.",
+    description:
+      "Naukri.com (InfoEdge) commissioned the Build with Purpose employer branding video with production studio TRING APPS.",
+    team: [],
+  },
+  {
     id: "org-north-pier-unit",
     slug: "north-pier-unit",
     name: "North Pier Documentary Unit",

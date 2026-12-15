@@ -39,9 +39,9 @@ export function ProfileWorkspacePreview() {
   const collaborators = getCollaboratorsForPerson(person.id);
   const organisations = getOrganisationsForPerson(person.id);
 
-  const kilnProject = getProjectById("proj-kiln-and-harbour");
-  const meridianProject = getProjectById("proj-meridian-09");
-  const afterlightProject = getProjectById("proj-afterlight");
+  const primaryProject = getProjectById("proj-meridian-09");
+  const secondaryProject = getProjectById("proj-afterlight");
+  const thirdProject = getProjectById("proj-monsoon-soundings");
 
   return (
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
@@ -227,15 +227,15 @@ export function ProfileWorkspacePreview() {
             <div className="flex-1 flex flex-col justify-between gap-3.5 min-h-0">
               {/* Top Row: Two Uncropped 16:9 Cinema Posters */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
-                {kilnProject ? (
+                {primaryProject ? (
                   <Link
-                    href={`/projects/${kilnProject.slug}`}
+                    href={`/projects/${primaryProject.slug}`}
                     className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     <div className="relative w-full overflow-hidden bg-black">
                       <Image
-                        src={kilnProject.artworkUrl}
-                        alt={kilnProject.title}
+                        src={primaryProject.artworkUrl}
+                        alt={primaryProject.title}
                         width={1920}
                         height={1080}
                         priority
@@ -246,10 +246,10 @@ export function ProfileWorkspacePreview() {
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          {PROJECT_MEDIUM_LABELS[kilnProject.medium]} · {kilnProject.releaseYear}
+                          {PROJECT_MEDIUM_LABELS[primaryProject.medium]} · {primaryProject.releaseYear}
                         </p>
                         <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
-                          {kilnProject.title}
+                          {primaryProject.title}
                         </h2>
                       </div>
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
@@ -259,17 +259,17 @@ export function ProfileWorkspacePreview() {
                   </Link>
                 ) : null}
 
-                {meridianProject ? (
+                {secondaryProject ? (
                   <Link
-                    href={`/projects/${meridianProject.slug}`}
+                    href={`/projects/${secondaryProject.slug}`}
                     className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     <div className="relative w-full overflow-hidden bg-black">
                       <Image
-                        src={meridianProject.artworkUrl}
-                        alt={meridianProject.title}
+                        src={secondaryProject.artworkUrl}
+                        alt={secondaryProject.title}
                         width={1920}
-                        height={1080}
+                        height={1012}
                         priority
                         unoptimized
                         className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
@@ -278,10 +278,10 @@ export function ProfileWorkspacePreview() {
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          {PROJECT_MEDIUM_LABELS[meridianProject.medium]} · {meridianProject.releaseYear}
+                          {PROJECT_MEDIUM_LABELS[secondaryProject.medium]} · {secondaryProject.releaseYear}
                         </p>
                         <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
-                          {meridianProject.title}
+                          {secondaryProject.title}
                         </h2>
                       </div>
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
@@ -294,17 +294,17 @@ export function ProfileWorkspacePreview() {
 
               {/* Bottom Row: Uncropped 3rd Project Card + Numbered Filmography + Terracotta Studio Card */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
-                {afterlightProject ? (
+                {thirdProject ? (
                   <Link
-                    href={`/projects/${afterlightProject.slug}`}
+                    href={`/projects/${thirdProject.slug}`}
                     className="group sm:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)]"
                   >
                     <div className="w-full overflow-hidden bg-black">
                       <Image
-                        src={afterlightProject.artworkUrl}
-                        alt={afterlightProject.title}
+                        src={thirdProject.artworkUrl}
+                        alt={thirdProject.title}
                         width={1920}
-                        height={1012}
+                        height={1080}
                         unoptimized
                         className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
                       />
@@ -312,10 +312,10 @@ export function ProfileWorkspacePreview() {
                     <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
                       <div className="min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          Series · 2025
+                          {PROJECT_MEDIUM_LABELS[thirdProject.medium]} · {thirdProject.releaseYear}
                         </p>
                         <h3 className="truncate font-display text-base font-medium text-white">
-                          Afterlight (S1)
+                          {thirdProject.title}
                         </h3>
                       </div>
                       <ArrowUpRight
@@ -331,7 +331,7 @@ export function ProfileWorkspacePreview() {
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
                       <GlyphStamp glyph="w" className="h-2.5 text-accent" />
-                      <span>Credits · 03</span>
+                      <span>Credits · 0{credits.length}</span>
                     </span>
                     <button
                       type="button"
@@ -343,33 +343,33 @@ export function ProfileWorkspacePreview() {
                   </div>
 
                   <div className="divide-y divide-rule">
-                    {[
-                      { num: "01", title: "Kiln & Harbour", role: "DP", slug: "kiln-and-harbour" },
-                      { num: "02", title: "Meridian 09", role: "DP", slug: "meridian-09" },
-                      { num: "03", title: "Afterlight (S1)", role: "DP (Ep 1–4)", slug: "afterlight" },
-                    ].map((row) => (
-                      <Link
-                        key={row.num}
-                        href={`/projects/${row.slug}`}
-                        className="group flex items-center justify-between py-2 text-xs"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[10px] text-ink-secondary">
-                            {row.num}
+                    {credits.slice(0, 3).map((credit, idx) => {
+                      const project = getProjectById(credit.projectId);
+                      if (!project) return null;
+                      return (
+                        <Link
+                          key={credit.id}
+                          href={`/projects/${project.slug}`}
+                          className="group flex items-center justify-between py-2 text-xs"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className="font-mono text-[10px] text-ink-secondary">
+                              0{idx + 1}
+                            </span>
+                            <span className="truncate font-semibold text-ink group-hover:text-accent">
+                              {project.title}
+                            </span>
                           </span>
-                          <span className="truncate font-semibold text-ink group-hover:text-accent">
-                            {row.title}
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
+                            <span>{credit.roleTitle}</span>
+                            <CheckCircle2
+                              aria-hidden="true"
+                              className="size-3 text-positive"
+                            />
                           </span>
-                        </span>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
-                          <span>{row.role}</span>
-                          <CheckCircle2
-                            aria-hidden="true"
-                            className="size-3 text-positive"
-                          />
-                        </span>
-                      </Link>
-                    ))}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
 
