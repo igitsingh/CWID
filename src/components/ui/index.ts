@@ -24,3 +24,4 @@ export {
 } from "./SelectField";
 export { StatusNotice, type StatusNoticeProps } from "./StatusNotice";
 export { Surface, type SurfaceProps, type SurfaceTone } from "./Surface";
+export { WipWordmark, type WipWordmarkProps } from "./WipWordmark";

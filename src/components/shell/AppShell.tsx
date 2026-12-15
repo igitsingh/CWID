@@ -9,7 +9,7 @@ export interface AppShellProps {
 }
 
 /**
- * Shared light-editorial application shell wrapping all CWID routes.
+ * Shared light-editorial application shell wrapping all WIP routes.
  */
 export function AppShell({ children }: AppShellProps) {
   return (
@@ -27,7 +27,7 @@ export function AppShell({ children }: AppShellProps) {
             </span>
           </div>
           <span className="hidden sm:inline text-xs font-medium text-ink-secondary">
-            Your work. Your identity.
+            Your work. Your people. Your story.
           </span>
         </div>
       </div>

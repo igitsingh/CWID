@@ -16,7 +16,7 @@ export interface NavSectionItem {
   readonly summary: string;
 }
 
-export const CWID_SECTIONS: readonly NavSectionItem[] = [
+export const WIP_SECTIONS: readonly NavSectionItem[] = [
   {
     id: "home",
     label: "Home",
@@ -75,7 +75,7 @@ export const CWID_SECTIONS: readonly NavSectionItem[] = [
   },
 ] as const;
 
-export const PRIMARY_DISCOVERY_NAV = CWID_SECTIONS.filter(
+export const PRIMARY_DISCOVERY_NAV = WIP_SECTIONS.filter(
   (section) =>
     section.id === "people" ||
     section.id === "projects" ||
@@ -83,10 +83,10 @@ export const PRIMARY_DISCOVERY_NAV = CWID_SECTIONS.filter(
     section.id === "opportunities",
 );
 
-export const DIRECTORY_SECTIONS = CWID_SECTIONS.filter(
+export const DIRECTORY_SECTIONS = WIP_SECTIONS.filter(
   (section) => section.group === "directory",
 );
 
-export const WORKSPACE_SECTIONS = CWID_SECTIONS.filter(
+export const WORKSPACE_SECTIONS = WIP_SECTIONS.filter(
   (section) => section.group === "workspace",
 );

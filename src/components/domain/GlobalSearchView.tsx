@@ -30,7 +30,7 @@ export function GlobalSearchView() {
       <Surface tone="muted" className="p-5 sm:p-6 space-y-3">
         <SearchField
           initialQuery={query}
-          label="Search across CWID"
+          label="Search across WIP"
           placeholder="Search by person, craft, project title, organisation, or opportunity…"
           onQuerySubmit={(nextQuery) => {
             const target = nextQuery

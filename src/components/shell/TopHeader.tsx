@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Bell, MessageSquare, Search } from "lucide-react";
 import { PRIMARY_DISCOVERY_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
-import { SearchField } from "@/components/ui";
+import { SearchField, WipWordmark } from "@/components/ui";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { ProfileMenu } from "./ProfileMenu";
 
@@ -16,7 +16,7 @@ function isSectionActive(pathname: string, href: string): boolean {
 
 /**
  * Spacious editorial navigation bar:
- * - Left: CWID wordmark
+ * - Left: wip. wordmark
  * - Primary nav: People, Projects, Organisations, Opportunities
  * - Dedicated Search bar (non-overlapping flex slot)
  * - Right: Messages, Notifications, Profile/Avatar menu
@@ -31,16 +31,10 @@ export function TopHeader() {
         <div className="flex items-center gap-6 lg:gap-8 shrink-0">
           <Link
             href="/"
-            className="inline-flex items-baseline gap-1 shrink-0"
-            aria-label="CWID Home"
+            className="inline-flex items-baseline shrink-0"
+            aria-label="WIP Home"
           >
-            <span className="font-display text-2xl font-semibold tracking-tight text-ink">
-              CWID
-            </span>
-            <span
-              aria-hidden="true"
-              className="inline-block size-1.5 rounded-full bg-accent"
-            />
+            <WipWordmark size="md" />
           </Link>
 
           <nav
@@ -81,7 +75,7 @@ export function TopHeader() {
         <div className="hidden md:block flex-1 max-w-xs lg:max-w-sm">
           <SearchField
             compact
-            label="Search CWID"
+            label="Search WIP"
             placeholder="Search people, projects, studios…"
           />
         </div>
@@ -90,7 +84,7 @@ export function TopHeader() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Link
             href="/search"
-            aria-label="Search CWID"
+            aria-label="Search WIP"
             aria-current={isSectionActive(pathname, "/search") ? "page" : undefined}
             className="touch-target inline-flex items-center justify-center rounded-[6px] p-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
           >

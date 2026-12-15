@@ -20,7 +20,7 @@ export interface SectionBlueprintProps {
 }
 
 /**
- * Reusable Milestone 1 placeholder architecture view for CWID's core sections.
+ * Reusable placeholder architecture view for WIP's core sections.
  * Presents domain responsibilities, privacy boundaries, and schema contracts
  * without inventing backend behavior or fabricated analytics.
  */

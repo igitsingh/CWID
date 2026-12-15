@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { DIRECTORY_SECTIONS, WORKSPACE_SECTIONS } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
-import { SearchField } from "@/components/ui";
+import { SearchField, WipWordmark } from "@/components/ui";
 
 export function MobileNavDrawer() {
   const pathname = usePathname();
@@ -53,26 +53,19 @@ export function MobileNavDrawer() {
       <dialog
         ref={dialogRef}
         id={drawerId}
-        aria-label="CWID navigation menu"
+        aria-label="WIP navigation menu"
         onClose={() => setIsOpen(false)}
         onClick={(event) => {
           if (event.target === dialogRef.current) {
             closeDrawer();
           }
         }}
-        className="cwid-drawer"
+        className="wip-drawer"
       >
-        <div className="cwid-drawer-panel flex flex-col justify-between p-5">
+        <div className="wip-drawer-panel flex flex-col justify-between p-5">
           <div>
             <div className="flex items-center justify-between border-b border-rule pb-4">
-              <div>
-                <p className="font-display text-xl font-semibold tracking-tight text-ink">
-                  CWID
-                </p>
-                <p className="text-xs text-ink-secondary">
-                  Creative Work &amp; Identity Database
-                </p>
-              </div>
+              <WipWordmark size="sm" showMeaning />
               <button
                 type="button"
                 autoFocus
@@ -85,7 +78,7 @@ export function MobileNavDrawer() {
             </div>
 
             <div className="mt-4">
-              <SearchField label="Search CWID" placeholder="Search CWID…" />
+              <SearchField label="Search WIP" placeholder="Search WIP…" />
             </div>
 
             <nav aria-label="Mobile drawer navigation" className="mt-6 space-y-6">

@@ -200,7 +200,7 @@ export default async function ProjectDetailPage({
                 variant="primary"
                 className="w-full sm:w-auto"
                 actionTitle="Propose a Credit on This Project"
-                actionSummary="Submitting credit invitations or amendment requests requires an authenticated CWID session. Accepted credits remain under each contributor's individual control."
+                actionSummary="Submitting credit invitations or amendment requests requires an authenticated WIP session. Accepted WIP Credits remain under each contributor's individual control."
               />
             </div>
           </div>
@@ -315,7 +315,7 @@ export default async function ProjectDetailPage({
             Record Structure &amp; Portfolio Curations
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
-            CWID keeps the shared project record, each contributor&apos;s
+            WIP keeps the shared project record, each contributor&apos;s
             accepted credit, and individual portfolio framing cleanly separated.
           </p>
         </div>

@@ -1,5 +1,5 @@
 /**
- * Domain contracts for Messaging in CWID.
+ * Domain contracts for Messaging in WIP.
  * Structured around project inquiries, credit coordination, and opportunity discussions.
  */
 

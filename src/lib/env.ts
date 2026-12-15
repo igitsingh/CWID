@@ -1,5 +1,5 @@
 /**
- * Safe public environment accessor for CWID.
+ * Safe public environment accessor for WIP.
  * Never reads or exposes private/server-only credentials to client bundles.
  */
 export interface PublicEnvConfig {

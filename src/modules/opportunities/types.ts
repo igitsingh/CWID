@@ -1,5 +1,5 @@
 /**
- * Domain contracts for Opportunities in CWID.
+ * Domain contracts for Opportunities in WIP.
  * Built around scoped creative briefs, transparent engagement models, and credited production needs.
  * Paid employment/commissions and unpaid creative collaborations are strictly separated.
  */

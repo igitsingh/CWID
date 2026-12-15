@@ -26,9 +26,9 @@ import {
 } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Home",
+  title: "WIP — Work In Progress.",
   description:
-    "Discover the people behind creative work. Build your professional identity through projects, contributions and collaborations.",
+    "Your work. Your people. Your story. A professional network built around work, not popularity.",
 };
 
 const FEATURED_PERSON_HANDLES = [
@@ -73,12 +73,14 @@ export default function HomePage() {
       <section aria-labelledby="main-heading" className="space-y-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-3 py-1 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-accent"
-              />
-              <span>Creative Work &amp; Identity Database</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-3.5 py-1 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
+              <span className="font-display text-sm font-semibold tracking-tight text-ink">
+                wip<span className="text-accent">.</span>
+              </span>
+              <span aria-hidden="true" className="text-rule-strong">
+                ·
+              </span>
+              <span>Work In Progress.</span>
             </div>
 
             <div className="space-y-4">
@@ -87,28 +89,29 @@ export default function HomePage() {
                 tabIndex={-1}
                 className="type-display text-ink focus:outline-none"
               >
-                A professional network built around work, not popularity.
+                Your work. Your people. Your story.
               </h1>
               <p className="type-lead">
-                Discover the people behind creative work. Build your professional
-                identity through projects, contributions and collaborations.
+                A professional network built around work, not popularity.
+                Discover the people behind creative projects, document your
+                contributions and find your next opportunity.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
+              <AuthActionButton
+                label="Build your profile"
+                variant="primary"
+                actionTitle="Build Your WIP Profile"
+                actionSummary="Create your WIP Profile to curate portfolio entries, accept WIP Credits, and connect across WIP Network. Authentication with Supabase Auth launches next."
+              />
               <Link
                 href="/projects"
-                className={buttonClasses({ variant: "primary" })}
+                className={buttonClasses({ variant: "secondary" })}
               >
-                <span>Explore the database</span>
+                <span>Explore WIP</span>
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <AuthActionButton
-                label="Create your CWID identity"
-                variant="secondary"
-                actionTitle="Create Your CWID Identity"
-                actionSummary="Account registration and contributor-signed credit invitations will open with Supabase Auth in Milestone 3. Explore the demonstration database across people, projects, organisations, and opportunities."
-              />
             </div>
 
             <p className="text-xs text-ink-secondary">
@@ -187,7 +190,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1">
               <h2 className="text-sm font-semibold text-ink">
-                Search the Creative Work Index
+                Search WIP
               </h2>
               <p className="text-xs text-ink-secondary">
                 Find people by craft or skill, projects by medium, studios, or
@@ -579,29 +582,29 @@ export default function HomePage() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">
-              Your work. Your identity.
+              Your work. Your people. Your story.
             </p>
             <h2 className="type-h2 text-ink">
               Build a professional record that belongs to you—not an algorithm.
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
-              Every accepted credit on CWID stays under contributor control,
+              Every accepted credit on WIP stays under contributor control,
               with private compensation preferences and independent portfolio
               curation across your entire creative career.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <AuthActionButton
-              label="Create your CWID identity"
+              label="Build your profile"
               variant="primary"
-              actionTitle="Join CWID"
-              actionSummary="Identity registration and live project crediting will launch with Supabase Auth in Milestone 3. Preview how your profile and credit controls work in the demo workspace."
+              actionTitle="Join WIP"
+              actionSummary="WIP Profile registration and live WIP Credits workflows launch next with Supabase Auth. Preview how your profile and credit controls work in the demo workspace."
             />
             <Link
               href="/profile"
               className={buttonClasses({ variant: "secondary" })}
             >
-              Preview My Profile
+              Preview WIP Profile
             </Link>
           </div>
         </div>

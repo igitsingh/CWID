@@ -530,7 +530,7 @@ export function OpportunitiesView() {
                     variant="primary"
                     size="sm"
                     actionTitle={`Apply for "${activeOpp.title}"`}
-                    actionSummary="Submitting applications and attaching Portfolio Entries requires an authenticated CWID account, arriving in Milestone 3 with Supabase Auth."
+                    actionSummary="Submitting applications and attaching Portfolio Entries requires an authenticated WIP account."
                   />
                 </div>
               </div>

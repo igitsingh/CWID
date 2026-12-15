@@ -1,5 +1,5 @@
 /**
- * Domain contracts for Projects, Credits, and Portfolio Entries in CWID.
+ * Domain contracts for Projects, Credits, and Portfolio Entries in WIP.
  *
  * Core architectural distinctions:
  * 1. Project: A shared record of creative work with canonical metadata.

@@ -45,7 +45,7 @@ export interface ProjectCreditSpecimenProps {
 }
 
 /**
- * Static structural demonstration showing CWID's separation between:
+ * Static structural demonstration showing WIP's separation between:
  * 1) Shared Project record
  * 2) Contributor-owned Credit records
  * 3) Individual Portfolio Entry curation

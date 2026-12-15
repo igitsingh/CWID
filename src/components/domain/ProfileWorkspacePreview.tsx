@@ -121,7 +121,7 @@ export function ProfileWorkspacePreview() {
             variant="secondary"
             size="sm"
             actionTitle="Sign In to Save Credit Preferences"
-            actionSummary="Persisting visibility, compensation disclosure, and credit description edits requires an authenticated CWID account."
+            actionSummary="Persisting visibility, compensation disclosure, and credit description edits requires an authenticated WIP Profile account."
           />
         </div>
 
@@ -231,7 +231,7 @@ export function ProfileWorkspacePreview() {
             variant="secondary"
             size="sm"
             actionTitle="Curate Portfolio Entries"
-            actionSummary="Adding or reordering Portfolio Entries on your live CWID identity requires signing in once Supabase Auth is active."
+            actionSummary="Adding or reordering Portfolio Entries on your live WIP Profile requires signing in once authentication is active."
           />
         </div>
 

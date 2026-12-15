@@ -1,5 +1,5 @@
 /**
- * Domain contracts for Notifications in CWID.
+ * Domain contracts for Notifications in WIP.
  * Prioritizes credit consent events, project record changes, and direct collaboration actions.
  */
 

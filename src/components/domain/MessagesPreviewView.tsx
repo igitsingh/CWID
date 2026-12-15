@@ -37,7 +37,7 @@ const DEMO_THREADS: readonly DemoThread[] = [
       },
       {
         speaker: "Context Note",
-        text: "In CWID, Kenji Takahashi reviews and accepts the exact role title and contribution description before it becomes part of the public ledger.",
+        text: "On WIP, Kenji Takahashi reviews and accepts the exact role title and contribution description before it becomes part of the public ledger.",
       },
     ],
   },
@@ -83,9 +83,9 @@ export function MessagesPreviewView() {
   return (
     <div className="space-y-6">
       <StatusNotice title="Authentication Required for Live Messaging">
-        CWID threads are private correspondence anchored to Projects, Credits,
-        and Opportunities. Below is a static UX demonstration; sending and
-        receiving real messages requires Supabase Auth in Milestone 3.
+        WIP threads are private correspondence anchored to WIP Projects, WIP
+        Credits, and WIP Opportunities. Below is a static UX demonstration;
+        sending and receiving real messages requires an authenticated session.
       </StatusNotice>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

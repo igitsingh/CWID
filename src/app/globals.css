@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * CWID Design System — Warm Light Editorial Network
+ * WIP Design System — Warm Light Editorial Network
  * Light mode is the primary experience.
  */
 
@@ -65,9 +65,9 @@
   --color-positive: var(--status-positive);
   --color-positive-tint: var(--status-positive-tint);
 
-  --font-display: var(--font-cwid-serif), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-cwid-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-cwid-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-wip-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-wip-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-wip-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -184,7 +184,7 @@ dialog::backdrop {
   background: var(--backdrop-scrim);
 }
 
-.cwid-drawer {
+.wip-drawer {
   inset: 0;
   width: 100dvw;
   height: 100dvh;
@@ -197,7 +197,7 @@ dialog::backdrop {
   color: var(--text-primary);
 }
 
-.cwid-drawer-panel {
+.wip-drawer-panel {
   inline-size: min(22rem, 88dvw);
   block-size: 100svh;
   margin-inline-start: auto;
@@ -207,22 +207,22 @@ dialog::backdrop {
 }
 
 /* Popover styling & profile menu anchoring */
-.cwid-profile-trigger {
-  anchor-name: --cwid-profile-trigger;
+.wip-profile-trigger {
+  anchor-name: --wip-profile-trigger;
 }
 
-.cwid-profile-popover {
+.wip-profile-popover {
   position: fixed;
   inset: auto;
   margin: 0;
   margin-block-start: 0.5rem;
-  position-anchor: --cwid-profile-trigger;
+  position-anchor: --wip-profile-trigger;
   position-area: block-end span-inline-start;
   position-try-fallbacks: flip-inline;
 }
 
 @supports not (position-area: block-end) {
-  .cwid-profile-popover {
+  .wip-profile-popover {
     margin-block-start: 0;
   }
 }

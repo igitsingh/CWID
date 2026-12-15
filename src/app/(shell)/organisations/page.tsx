@@ -5,16 +5,16 @@ import { SectionHeader, StatusNotice } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Organisations",
   description:
-    "Production houses, studios, creative agencies, publishers, creator-led businesses, and commissioning brands on CWID.",
+    "Production houses, studios, creative agencies, publishers, creator-led businesses, and commissioning brands on WIP.",
 };
 
 export default function OrganisationsPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="Organisations Directory"
+        indexCode="WIP Network · Organisations"
         title="Organisations"
-        lead="Production houses, studios, creative agencies, publishers, creator-led businesses, and commissioning brands indexed by their creative work."
+        lead="Production houses, studios, creative agencies, publishers, creator-led businesses, and commissioning brands across WIP Studio and WIP Network."
         statusLabel="Demonstration Records"
       />
       <StatusNotice title="Credit Governance Principle">

@@ -2,7 +2,7 @@ import type { PortfolioEntry } from "@/modules/projects";
 
 /**
  * Curated Portfolio Entries: how each professional chooses to frame and highlight
- * specific accepted credits on their personal CWID profile.
+ * specific accepted credits on their personal WIP Profile.
  * Framing a project here never modifies the shared ProjectRecord or another person's CreditRecord.
  */
 export const DEMO_PORTFOLIO_ENTRIES: readonly PortfolioEntry[] = [

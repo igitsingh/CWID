@@ -1,5 +1,5 @@
 /**
- * Maintained PostgreSQL & Supabase TypeScript schema definitions for CWID.
+ * Maintained PostgreSQL & Supabase TypeScript schema definitions for WIP.
  * Synchronized with migrations 202612150001 through 202612150006.
  * Replace or regenerate via `supabase gen types typescript` once linked to a live Supabase project.
  */

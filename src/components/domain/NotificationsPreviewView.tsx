@@ -57,9 +57,9 @@ export function NotificationsPreviewView() {
   return (
     <div className="space-y-6">
       <StatusNotice title="Operational Signals Only (Auth-Gated)">
-        CWID notifications cover credit invitations, amendment consent requests,
+        WIP notifications cover credit invitations, amendment consent requests,
         and project/opportunity updates—never engagement bait or profile-view
-        teasers. Live notification feeds arrive with authentication in Milestone 3.
+        teasers. Live notification feeds arrive once Supabase Auth is connected.
       </StatusNotice>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

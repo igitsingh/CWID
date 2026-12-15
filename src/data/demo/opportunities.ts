@@ -40,7 +40,7 @@ export const DEMO_OPPORTUNITIES: readonly OpportunityRecord[] = [
     deadlineLabel: "12 Jan 2027",
     deadlineIso: "2027-01-12",
     scopeSummary:
-      "Develop and direct three 8-minute non-fiction portraits of instrument makers and lens grinders. Full crew credit attribution guaranteed on CWID.",
+      "Develop and direct three 8-minute non-fiction portraits of instrument makers and lens grinders. Full crew credit attribution guaranteed on WIP.",
     deliverables: [
       "Three 8-minute master films + director's treatments",
       "Transparent crew credit sheet across all departments",
@@ -67,7 +67,7 @@ export const DEMO_OPPORTUNITIES: readonly OpportunityRecord[] = [
     deliverables: [
       "Rough, fine, and picture-lock cuts in DaVinci Resolve or Premiere",
       "Clean motion-graphic turnover packages for title designer",
-      "Full public editor credit on YouTube & CWID",
+      "Full public editor credit on YouTube & WIP",
     ],
   },
   {

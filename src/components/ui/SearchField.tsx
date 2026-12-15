@@ -15,7 +15,7 @@ export interface SearchFieldProps {
 }
 
 export function SearchField({
-  label = "Search CWID",
+  label = "Search WIP",
   placeholder = "Search people, projects, organisations…",
   initialQuery = "",
   className,

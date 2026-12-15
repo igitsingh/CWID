@@ -1,5 +1,5 @@
 /**
- * Domain contracts for Organisations in CWID.
+ * Domain contracts for Organisations in WIP.
  * Covers production houses, agencies, studios, creator-led businesses, publishers, and brands.
  * Organisations never own individual contributor credits.
  */

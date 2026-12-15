@@ -104,7 +104,7 @@ export default async function OrganisationProfilePage({
               label="Inquire / Commission"
               variant="primary"
               actionTitle={`Contact ${org.name}`}
-              actionSummary="Direct commissioning inquiries and organisation profile management require an authenticated CWID account, arriving in Milestone 3."
+              actionSummary="Direct commissioning inquiries and WIP Studio organisation profile management require an authenticated WIP session."
             />
           </div>
         </div>

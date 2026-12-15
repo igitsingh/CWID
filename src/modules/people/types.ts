@@ -1,5 +1,5 @@
 /**
- * Domain contracts for People in CWID.
+ * Domain contracts for People in WIP.
  * Professionals are indexed by craft disciplines and credited projects—never follower counts.
  */
 

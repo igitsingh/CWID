@@ -48,7 +48,7 @@ export function ProfileMenu() {
         ref={buttonRef}
         type="button"
         popoverTarget={menuId}
-        className="cwid-profile-trigger touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
+        className="wip-profile-trigger touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
         aria-label="Open profile menu"
       >
         <Image
@@ -75,7 +75,7 @@ export function ProfileMenu() {
         id={menuId}
         popover="auto"
         onToggle={handleToggle}
-        className="cwid-profile-popover w-72 rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_12px_32px_rgba(23,23,23,0.12)]"
+        className="wip-profile-popover w-72 rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_12px_32px_rgba(23,23,23,0.12)]"
       >
         <div className="border-b border-rule bg-surface-muted/70 px-4 py-3">
           <div className="flex items-center gap-2">
@@ -129,8 +129,8 @@ export function ProfileMenu() {
             variant="primary"
             size="sm"
             className="w-full"
-            actionTitle="Sign In or Create Your CWID Identity"
-            actionSummary="Authentication and personal account workspaces launch with Supabase Auth in Milestone 3. Use the Profile workspace to preview contributor credit controls."
+            actionTitle="Sign In or Build Your WIP Profile"
+            actionSummary="Authentication and personal WIP Profile workspaces launch with Supabase Auth next. Use the Profile workspace to preview contributor credit controls."
           />
         </div>
       </div>

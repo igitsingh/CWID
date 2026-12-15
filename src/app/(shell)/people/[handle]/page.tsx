@@ -131,7 +131,7 @@ export default async function PersonProfilePage({
               label="Request Collaboration"
               variant="primary"
               actionTitle={`Contact ${person.displayName}`}
-              actionSummary="Direct project inquiries and collaboration requests require an authenticated CWID account, arriving with Supabase Auth in Milestone 3."
+              actionSummary="Direct project inquiries and collaboration requests require an authenticated WIP account."
             />
           </div>
         </div>

@@ -91,10 +91,10 @@ export function AuthActionButton({
             {actionSummary}
           </p>
           <div className="rounded-[6px] border border-rule bg-canvas p-4 text-xs leading-relaxed text-ink-secondary">
-            CWID is currently running in <strong>demonstration mode</strong>.
-            No account session or database write is simulated—authentication and
-            PostgreSQL persistence via Supabase Auth will enable this action in the
-            next milestone.
+            WIP is currently running in <strong>demonstration mode</strong>.
+            Account sessions and live writes will activate once authentication
+            is connected—public exploration across WIP Profile, WIP Projects,
+            WIP Network, and WIP Opportunities is open now.
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">

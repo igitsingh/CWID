@@ -12,9 +12,9 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="Projects Database"
+        indexCode="WIP Projects"
         title="Projects"
-        lead="Canonical records of creative work across film, documentary, advertising, digital series, YouTube productions, podcasts, photography, and print—each linking independent contributor credits."
+        lead="Canonical project records across film, documentary, advertising, digital series, YouTube productions, podcasts, photography, and print—each linking independent WIP Credits."
         statusLabel="Demonstration Records"
       />
       <ProjectsDirectoryView />

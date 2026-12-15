@@ -40,7 +40,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Director's Reel & Dossier (Demo)", urlLabel: "demo.cwid.example/ananya-deshmukh" },
+      { label: "Director's Reel & Dossier (Demo)", urlLabel: "demo.wip.example/ananya-deshmukh" },
       { label: "Field Notes Archive (Demo)", urlLabel: "archive.demo.example/deshmukh" },
     ],
   },
@@ -83,7 +83,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Cinematography Stills Index (Demo)", urlLabel: "demo.cwid.example/tomasz-kowalski" },
+      { label: "Cinematography Stills Index (Demo)", urlLabel: "demo.wip.example/tomasz-kowalski" },
     ],
   },
   {
@@ -125,7 +125,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Editorial Breakdowns (Demo)", urlLabel: "demo.cwid.example/meiling-tan" },
+      { label: "Editorial Breakdowns (Demo)", urlLabel: "demo.wip.example/meiling-tan" },
     ],
   },
   {
@@ -159,7 +159,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Acoustic Field Library (Demo)", urlLabel: "demo.cwid.example/devon-alverez" },
+      { label: "Acoustic Field Library (Demo)", urlLabel: "demo.wip.example/devon-alverez" },
     ],
   },
   {
@@ -193,7 +193,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Selected Monographs (Demo)", urlLabel: "demo.cwid.example/claire-beaumont" },
+      { label: "Selected Monographs (Demo)", urlLabel: "demo.wip.example/claire-beaumont" },
     ],
   },
   {
@@ -227,7 +227,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Title Sequence Index (Demo)", urlLabel: "demo.cwid.example/kenji-takahashi" },
+      { label: "Title Sequence Index (Demo)", urlLabel: "demo.wip.example/kenji-takahashi" },
     ],
   },
   {
@@ -261,7 +261,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Quiet Economy Press Catalogue (Demo)", urlLabel: "demo.cwid.example/nia-okafor" },
+      { label: "Quiet Economy Press Catalogue (Demo)", urlLabel: "demo.wip.example/nia-okafor" },
     ],
   },
   {
@@ -295,7 +295,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
       },
     ],
     portfolioLinks: [
-      { label: "Production Credits Ledger (Demo)", urlLabel: "demo.cwid.example/mateo-silva" },
+      { label: "Production Credits Ledger (Demo)", urlLabel: "demo.wip.example/mateo-silva" },
     ],
   },
 ];
