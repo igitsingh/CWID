@@ -19,6 +19,7 @@ import {
 } from "@/data/demo";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { EditProfileModal } from "@/components/domain/EditProfileModal";
+import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
 
@@ -226,18 +227,21 @@ export function ProfileWorkspacePreview() {
               })}
             </div>
 
-            {organisations[0] ? (
-              <div className="hidden sm:flex items-center gap-2">
-                <Link
-                  href={`/organisations/${organisations[0].slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
-                >
-                  <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  <span>{organisations[0].name}</span>
-                  <ArrowUpRight aria-hidden="true" className="size-3 text-ink-secondary" />
-                </Link>
-              </div>
-            ) : null}
+            <div className="flex items-center gap-2">
+              <ThemePaletteSwitcher />
+              {organisations[0] ? (
+                <div className="hidden sm:flex items-center gap-2">
+                  <Link
+                    href={`/organisations/${organisations[0].slug}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
+                  >
+                    <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    <span>{organisations[0].name}</span>
+                    <ArrowUpRight aria-hidden="true" className="size-3 text-ink-secondary" />
+                  </Link>
+                </div>
+              ) : null}
+            </div>
           </div>
 
           {/* TAB 1: WORK (Full uncropped thumbnails inside single viewport) */}

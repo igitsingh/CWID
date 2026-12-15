@@ -399,17 +399,22 @@ export function ThemePaletteSwitcher() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="relative">
       {open ? (
-        <div className="mb-2 w-72 rounded-[16px] border border-rule-strong bg-surface p-3 shadow-[0_20px_50px_rgba(0,0,0,0.22)]">
+        <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-[16px] border border-rule-strong bg-surface p-3 shadow-[0_20px_50px_rgba(0,0,0,0.22)]">
           <div className="flex items-center justify-between border-b border-rule pb-2 mb-2.5">
-            <span className="text-xs font-semibold text-ink">
-              WIP Color Combinations
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-ink">
+                Profile Theme
+              </span>
+              <span className="rounded-full bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                Pro
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close color switcher"
+              aria-label="Close theme picker"
               className="rounded-full p-1 text-ink-secondary hover:bg-surface-muted hover:text-ink"
             >
               <X aria-hidden="true" className="size-3.5" />
@@ -463,10 +468,10 @@ export function ThemePaletteSwitcher() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 rounded-full border border-rule-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-[0_8px_24px_rgba(0,0,0,0.14)] transition-transform hover:scale-[1.02]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
       >
         <Palette aria-hidden="true" className="size-3.5 text-accent" />
-        <span>try colors</span>
+        <span>change theme</span>
       </button>
     </div>
   );
