@@ -33,14 +33,7 @@ export function WorkspaceModeBadge() {
   }
 
   if (isConfigured) {
-    return (
-      <Link
-        href="/login"
-        className="rounded-full bg-surface border border-rule px-2.5 py-0.5 text-[11px] font-medium text-ink hover:border-rule-strong"
-      >
-        sign in
-      </Link>
-    );
+    return null;
   }
 
   return (
