@@ -33,7 +33,7 @@ export const DEMO_PORTFOLIO_ENTRIES: readonly PortfolioEntry[] = [
     ownerPersonId: "person-sachin-singh",
     projectId: "proj-build-with-purpose",
     creditId: "credit-bwp-1",
-    customHeading: "Build with Purpose — Naukri.com (InfoEdge)",
+    customHeading: "EMPLOYER BRANDING FOR TRING APPS — Naukri.com (InfoEdge)",
     curatorCommentary:
       "Employer branding video edited for TRING APPS and Naukri.com (InfoEdge).",
     displayOrder: 1,

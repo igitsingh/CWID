@@ -355,7 +355,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         organisationName: "TRING APPS",
         organisationSlug: "tring-apps",
         periodLabel: "2025 – Present",
-        summary: "Directed the Naukri.com (InfoEdge) Build with Purpose employer branding film.",
+        summary: "Directed EMPLOYER BRANDING FOR TRING APPS for Naukri.com (InfoEdge).",
       },
     ],
     portfolioLinks: [],

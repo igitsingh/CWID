@@ -30,11 +30,11 @@ const DEMO_NOTICES: readonly DemoNotice[] = [
     id: "notif-2",
     category: "credit",
     badge: "Governance Rule · Demo",
-    title: "Accepted credits remain locked on Build with Purpose",
+    title: "Accepted credits remain locked on EMPLOYER BRANDING FOR TRING APPS",
     detail:
-      "Contributor credits for Sachin Singh, Sarthak Modi, and Shiv are accepted on Build with Purpose. Future role edits require explicit contributor consent.",
+      "Contributor credits for Sachin Singh, Sarthak Modi, and Shiv are accepted on EMPLOYER BRANDING FOR TRING APPS. Future role edits require explicit contributor consent.",
     actionHref: "/projects/build-with-purpose",
-    actionLabel: "View Build with Purpose ledger",
+    actionLabel: "View project ledger",
   },
   {
     id: "notif-3",

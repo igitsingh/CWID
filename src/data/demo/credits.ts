@@ -1,7 +1,7 @@
 import type { CreditRecord } from "@/modules/projects";
 
 export const DEMO_CREDITS: readonly CreditRecord[] = [
-  // 1. Build with Purpose — Naukri.com (InfoEdge)
+  // 1. EMPLOYER BRANDING FOR TRING APPS
   {
     id: "credit-bwp-1",
     projectId: "proj-build-with-purpose",
@@ -11,7 +11,7 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     roleTitle: "Editor",
     department: "Editorial",
     contributionNote:
-      "Edited the Naukri.com (InfoEdge) Build with Purpose employer branding video for TRING APPS.",
+      "Edited the Naukri.com (InfoEdge) EMPLOYER BRANDING FOR TRING APPS film.",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {
@@ -27,7 +27,7 @@ export const DEMO_CREDITS: readonly CreditRecord[] = [
     roleTitle: "Director",
     department: "Direction",
     contributionNote:
-      "Directed the Build with Purpose employer branding film for Naukri.com (InfoEdge).",
+      "Directed EMPLOYER BRANDING FOR TRING APPS for Naukri.com (InfoEdge).",
     acceptanceState: "accepted",
     visibility: "public",
     compensation: {

@@ -4,7 +4,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
     id: "proj-build-with-purpose",
     slug: "build-with-purpose",
-    title: "Build with Purpose — Naukri.com (InfoEdge)",
+    title: "EMPLOYER BRANDING FOR TRING APPS",
     medium: "brand_film",
     releaseYear: 2026,
     releaseStatus: "released",

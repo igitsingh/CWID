@@ -59,8 +59,8 @@ const DEMO_THREADS: readonly DemoThread[] = [
   },
   {
     id: "thread-3",
-    subject: "Build with Purpose — Employer Branding Master Credit Sheet",
-    contextLabel: "Project · Build with Purpose — Naukri.com (InfoEdge)",
+    subject: "EMPLOYER BRANDING FOR TRING APPS — Master Credit Sheet",
+    contextLabel: "Project · EMPLOYER BRANDING FOR TRING APPS",
     contextHref: "/projects/build-with-purpose",
     participantName: "Sachin Singh",
     participantHandle: "sachin-singh",
