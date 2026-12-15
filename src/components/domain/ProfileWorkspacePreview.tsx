@@ -34,7 +34,7 @@ export function ProfileWorkspacePreview() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const { user, profile: liveProfile } = useAuthSession();
 
-  const person = getPersonByHandle("sachin-singh");
+  const person = getPersonByHandle("isachinsingh");
   if (!person) return null;
 
   const displayName = user && liveProfile ? liveProfile.display_name : person.displayName;

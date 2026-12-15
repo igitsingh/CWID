@@ -30,7 +30,7 @@ export function ProfileMenu() {
     ? profile
       ? `/people/${profile.handle}`
       : "/onboarding"
-    : "/people/sachin-singh";
+    : "/people/isachinsingh";
 
   function closeMenu() {
     const popover = popoverRef.current;
@@ -116,7 +116,7 @@ export function ProfileMenu() {
               ? profile
                 ? `@${profile.handle}`
                 : "Profile setup pending"
-              : "Editor · @sachin-singh"}
+              : "Editor · @isachinsingh"}
           </p>
         </div>
 

@@ -79,7 +79,7 @@ export function SidebarNavRail() {
       user?.email?.split("@")[0] ||
       "WIP Member"
     : "Sachin Singh";
-  const handleSlug = isSignedIn ? profile?.handle ?? null : "sachin-singh";
+  const handleSlug = isSignedIn ? profile?.handle ?? null : "isachinsingh";
   const publicHref = handleSlug ? `/people/${handleSlug}` : "/onboarding";
   const workspaceStatusLabel = isSignedIn ? "signed in" : isConfigured ? "guest" : "demo";
 

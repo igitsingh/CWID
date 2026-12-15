@@ -300,7 +300,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
   },
   {
     id: "person-sachin-singh",
-    handle: "sachin-singh",
+    handle: "isachinsingh",
     displayName: "Sachin Singh",
     headline: "Film & Commercial Editor crafting employer branding films, narrative pacing, and post-production",
     primaryDiscipline: "Editor",
