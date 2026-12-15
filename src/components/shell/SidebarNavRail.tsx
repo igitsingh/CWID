@@ -373,13 +373,12 @@ export function SidebarNavRail() {
                 Pro
               </span>
             ) : (
-              <button
-                type="button"
-                onClick={upgradeToPro}
+              <Link
+                href="/pro"
                 className="font-medium text-accent hover:underline"
               >
                 upgrade to pro
-              </button>
+              </Link>
             )}
           </div>
         ) : null}

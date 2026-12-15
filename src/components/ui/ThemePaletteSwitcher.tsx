@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Crown, Lock, Palette, X } from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
@@ -435,9 +436,9 @@ export function ThemePaletteSwitcher() {
                   Custom profile themes are available on <strong>WIP Pro</strong>. Upgrade your
                   account to unlock all 18 editorial &amp; studio color palettes.
                 </p>
-                <button
-                  type="button"
-                  onClick={upgradeToPro}
+                <Link
+                  href="/pro"
+                  onClick={() => setOpen(false)}
                   className={buttonClasses({
                     variant: "primary",
                     size: "sm",
@@ -445,8 +446,8 @@ export function ThemePaletteSwitcher() {
                   })}
                 >
                   <Crown aria-hidden="true" className="size-3.5" />
-                  <span>Upgrade to WIP Pro</span>
-                </button>
+                  <span>See WIP Pro benefits</span>
+                </Link>
               </div>
             ) : (
               WIP_PALETTES.map((palette) => {
