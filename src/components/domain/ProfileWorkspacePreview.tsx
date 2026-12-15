@@ -7,9 +7,7 @@ import {
   ArrowUpRight,
   Camera,
   CheckCircle2,
-  ExternalLink,
   MapPin,
-  Sparkles,
 } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
@@ -18,13 +16,19 @@ import {
   getCreditsForPerson,
   getOrganisationsForPerson,
   getPersonByHandle,
-  getPortfolioForPerson,
   getProjectById,
 } from "@/data/demo";
 import { cn } from "@/lib/cn";
 import { AuthActionButton } from "@/components/ui";
 
 type ProfileTab = "work" | "credits" | "about";
+
+const SHORT_CRAFT_PILLS = [
+  "16mm Film",
+  "Alexa Mini LF",
+  "Natural Light",
+  "Anamorphic",
+] as const;
 
 export function ProfileWorkspacePreview() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
@@ -33,87 +37,90 @@ export function ProfileWorkspacePreview() {
   if (!person) return null;
 
   const credits = getCreditsForPerson(person.id);
-  const portfolioEntries = getPortfolioForPerson(person.id);
   const collaborators = getCollaboratorsForPerson(person.id);
   const organisations = getOrganisationsForPerson(person.id);
 
+  const kilnProject = getProjectById("proj-kiln-and-harbour");
+  const meridianProject = getProjectById("proj-meridian-09");
+  const afterlightProject = getProjectById("proj-afterlight");
+
   return (
-    <div className="lg:-mt-5 space-y-4">
-      {/* Main Single-Viewport Bento Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-        {/* LEFT COLUMN: Identity Anchor Card */}
-        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[14px] border border-rule bg-surface p-5 shadow-[0_2px_12px_rgba(23,23,23,0.04)]">
-          <div className="space-y-4">
-            {/* Portrait with subtle editorial status pill */}
-            <div className="relative overflow-hidden rounded-[10px] border border-rule bg-surface-muted">
+    <div className="lg:-mt-6">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
+        {/* LEFT PILLAR: High-Contrast Obsidian Identity Card */}
+        <aside className="lg:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] bg-[#171717] text-[#F7F6F2] shadow-[0_14px_34px_rgba(23,23,23,0.14)]">
+          <div>
+            {/* Seamless Portrait Bleed */}
+            <div className="relative h-52 sm:h-60 lg:h-52 w-full overflow-hidden">
               <Image
                 src={person.avatarUrl}
                 alt={person.displayName}
-                width={420}
-                height={340}
+                width={480}
+                height={360}
                 priority
                 unoptimized
-                className="aspect-[16/11] sm:aspect-[16/10] lg:aspect-[5/4] w-full object-cover object-top"
+                className="h-full w-full object-cover object-top"
               />
-              <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/20 to-transparent"
+              />
+
+              <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-emerald-400"
                   />
                   <span>{AVAILABILITY_LABELS[person.availability]}</span>
                 </span>
-                <span className="rounded-full bg-surface/90 px-2.5 py-1 font-mono text-[10px] font-medium text-ink backdrop-blur-md">
+                <span className="rounded-full bg-white/15 px-2.5 py-1 font-mono text-[10px] text-white backdrop-blur-md">
                   @{person.handle}
                 </span>
               </div>
             </div>
 
-            {/* Identity & Pitch */}
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Identity Copy */}
+            <div className="px-5 pt-1 pb-4 space-y-3">
+              <div>
                 <h1
                   id="main-heading"
                   tabIndex={-1}
-                  className="font-display text-3xl font-medium tracking-tight text-ink focus:outline-none"
+                  className="font-display text-[1.9rem] leading-[1.08] font-medium tracking-tight text-white focus:outline-none"
                 >
                   {person.displayName}
                 </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    {person.primaryDiscipline}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-white/70">
+                    <MapPin aria-hidden="true" className="size-3" />
+                    <span>{person.locationLabel}</span>
+                  </span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                <span className="font-semibold text-accent">
-                  {person.primaryDiscipline}
-                </span>
-                <span aria-hidden="true" className="text-rule-strong">
-                  ·
-                </span>
-                <span className="inline-flex items-center gap-1 text-ink-secondary">
-                  <MapPin aria-hidden="true" className="size-3" />
-                  <span>{person.locationLabel}</span>
-                </span>
-              </div>
-
-              <p className="pt-1 text-xs leading-relaxed text-ink-secondary line-clamp-3">
-                {person.headline}. {person.statement}
+              <p className="text-[13px] leading-snug text-white/80">
+                16mm, large-format digital, and natural-light architecture for
+                docs, brand films &amp; series.
               </p>
-            </div>
 
-            {/* Compact Craft Tags */}
-            <div className="flex flex-wrap gap-1.5">
-              {person.skills.slice(0, 4).map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full border border-rule bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary"
-                >
-                  {skill}
-                </span>
-              ))}
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {SHORT_CRAFT_PILLS.map((pill) => (
+                  <span
+                    key={pill}
+                    className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/85"
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Collaborator Micro-Stack + Primary Actions */}
-          <div className="mt-5 space-y-3 border-t border-rule pt-4">
+          {/* Bottom Collaborators + Actions */}
+          <div className="border-t border-white/10 px-5 py-4 space-y-3.5 bg-white/[0.02]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="flex -space-x-2">
@@ -122,29 +129,29 @@ export function ProfileWorkspacePreview() {
                       key={collab.id}
                       href={`/people/${collab.handle}`}
                       title={`${collab.displayName} · ${collab.primaryDiscipline}`}
-                      className="block rounded-full ring-2 ring-surface transition-transform hover:z-10 hover:scale-105"
+                      className="block rounded-full ring-2 ring-[#171717] transition-transform hover:z-10 hover:scale-110"
                     >
                       <Image
                         src={collab.avatarUrl}
                         alt={collab.displayName}
-                        width={28}
-                        height={28}
+                        width={26}
+                        height={26}
                         unoptimized
-                        className="size-7 rounded-full object-cover"
+                        className="size-6.5 rounded-full object-cover"
                       />
                     </Link>
                   ))}
                 </div>
-                <span className="text-[11px] font-medium text-ink-secondary">
-                  {collaborators.length} collaborators
+                <span className="text-[11px] text-white/65">
+                  Credited with {collaborators.length}
                 </span>
               </div>
 
               <Link
                 href={`/people/${person.handle}`}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-secondary hover:text-accent"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white"
               >
-                <span>Public link</span>
+                <span>Public page</span>
                 <ArrowUpRight aria-hidden="true" className="size-3" />
               </Link>
             </div>
@@ -154,7 +161,7 @@ export function ProfileWorkspacePreview() {
                 label="Book / Inquire"
                 variant="primary"
                 size="sm"
-                className="w-full justify-center"
+                className="w-full justify-center rounded-full border-0 bg-accent text-white hover:bg-accent-hover"
                 actionTitle={`Contact ${person.displayName}`}
                 actionSummary="Direct production bookings and creative briefs open once your WIP session is authenticated."
               />
@@ -162,31 +169,31 @@ export function ProfileWorkspacePreview() {
                 label="Edit Profile"
                 variant="secondary"
                 size="sm"
-                className="w-full justify-center"
+                className="w-full justify-center rounded-full border-white/20 bg-white/10 text-white hover:border-white/35 hover:bg-white/15 hover:text-white"
                 actionTitle="Edit Your WIP Profile"
-                actionSummary="Sign in to customize your showcase stills, reel links, and private credit settings."
+                actionSummary="Sign in to customize your showcase stills, reel links, and private credit controls."
               />
             </div>
           </div>
         </aside>
 
-        {/* RIGHT COLUMN: Interactive Bento Stage (Zero-Scroll Overview + Tab Switcher) */}
+        {/* RIGHT STAGE: Full-Bleed Visual Bento + In-Place Switcher */}
         <section
-          aria-label="Work and credits showcase"
-          className="lg:col-span-8 flex flex-col justify-between gap-4"
+          aria-label="Work and credits bento"
+          className="lg:col-span-8 flex flex-col justify-between gap-3.5"
         >
-          {/* Compact Top Bar: Segmented Pill Tabs + Studio Tag */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-rule bg-surface px-4 py-2.5 shadow-[0_2px_12px_rgba(23,23,23,0.03)]">
+          {/* Floating Segmented Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Profile sections"
-              className="inline-flex items-center gap-1 rounded-full bg-surface-muted p-1"
+              className="inline-flex items-center gap-1 rounded-full bg-surface-subtle p-1"
             >
               {(
                 [
-                  { id: "work", label: "Showcase" },
-                  { id: "credits", label: `Credits (${credits.length})` },
-                  { id: "about", label: "Gear & Network" },
+                  { id: "work", label: "Work" },
+                  { id: "credits", label: `Credits · ${credits.length}` },
+                  { id: "about", label: "Crew & Gear" },
                 ] as const
               ).map((tab) => {
                 const selected = activeTab === tab.id;
@@ -198,9 +205,9 @@ export function ProfileWorkspacePreview() {
                     aria-selected={selected}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "rounded-full px-3.5 py-1 text-xs font-medium transition-all",
+                      "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
                       selected
-                        ? "bg-surface text-ink shadow-[0_1px_3px_rgba(23,23,23,0.08)]"
+                        ? "bg-ink text-white shadow-sm"
                         : "text-ink-secondary hover:text-ink",
                     )}
                   >
@@ -210,161 +217,206 @@ export function ProfileWorkspacePreview() {
               })}
             </div>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs text-ink-secondary">
-              <Sparkles aria-hidden="true" className="size-3.5 text-accent" />
-              <span>
-                Roster:{" "}
-                <Link
-                  href="/organisations/north-pier-unit"
-                  className="font-medium text-ink hover:text-accent hover:underline"
-                >
-                  North Pier Unit
-                </Link>
-              </span>
+            <div className="hidden sm:flex items-center gap-2">
+              <Link
+                href="/organisations/north-pier-unit"
+                className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
+              >
+                <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                <span>North Pier Unit</span>
+                <ArrowUpRight aria-hidden="true" className="size-3 text-ink-secondary" />
+              </Link>
             </div>
           </div>
 
-          {/* TAB 1: SHOWCASE (Fits completely in viewport!) */}
+          {/* TAB 1: WORK (Full-bleed visual tiles, zero scroll needed) */}
           {activeTab === "work" ? (
-            <div className="flex-1 grid grid-cols-1 gap-4 lg:grid-rows-[minmax(0,1fr)_auto]">
-              {/* Top: 2 Full-Bleed Visual Case Studies Side-by-Side */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {portfolioEntries.slice(0, 2).map((entry) => {
-                  const project = getProjectById(entry.projectId);
-                  if (!project) return null;
+            <div className="flex-1 flex flex-col justify-between gap-3.5">
+              {/* Top Row: Two Full-Bleed Cinema Posters */}
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+                {kilnProject ? (
+                  <Link
+                    href={`/projects/${kilnProject.slug}`}
+                    className="group relative sm:col-span-7 h-56 sm:h-64 lg:h-[17.5rem] overflow-hidden rounded-[20px] bg-ink"
+                  >
+                    <Image
+                      src={kilnProject.artworkUrl}
+                      alt={kilnProject.title}
+                      width={760}
+                      height={500}
+                      priority
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10"
+                    />
+                    <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+                      <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
+                        {PROJECT_MEDIUM_LABELS[kilnProject.medium]} · {kilnProject.releaseYear}
+                      </span>
+                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-ink transition-transform group-hover:scale-105 group-hover:bg-accent group-hover:text-white">
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
+                      </span>
+                    </div>
+                    <div className="absolute inset-x-4 bottom-4 space-y-1">
+                      <h2 className="font-display text-2xl font-medium text-white">
+                        {kilnProject.title}
+                      </h2>
+                      <p className="text-xs text-white/80">
+                        16mm &amp; mixed-daylight capture inside coastal kilns.
+                      </p>
+                    </div>
+                  </Link>
+                ) : null}
 
-                  return (
-                    <Link
-                      key={entry.id}
-                      href={`/projects/${project.slug}`}
-                      className="group relative flex flex-col justify-between overflow-hidden rounded-[14px] border border-rule bg-surface shadow-[0_2px_12px_rgba(23,23,23,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rule-strong hover:shadow-[0_10px_24px_rgba(23,23,23,0.08)]"
-                    >
-                      <div className="relative overflow-hidden bg-surface-muted">
-                        <Image
-                          src={project.artworkUrl}
-                          alt={`${project.title} still`}
-                          width={720}
-                          height={420}
-                          priority
-                          unoptimized
-                          className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-                          <span className="rounded-full bg-ink/75 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                            {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
-                            {project.releaseYear}
-                          </span>
-                          <span className="inline-flex size-7 items-center justify-center rounded-full bg-surface/90 text-ink opacity-90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent">
-                            <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-4 space-y-1">
-                        <h2 className="font-display text-xl font-medium text-ink group-hover:text-accent">
-                          {project.title}
-                        </h2>
-                        <p className="text-xs leading-relaxed text-ink-secondary line-clamp-2">
-                          {entry.curatorCommentary}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {meridianProject ? (
+                  <Link
+                    href={`/projects/${meridianProject.slug}`}
+                    className="group relative sm:col-span-5 h-56 sm:h-64 lg:h-[17.5rem] overflow-hidden rounded-[20px] bg-ink"
+                  >
+                    <Image
+                      src={meridianProject.artworkUrl}
+                      alt={meridianProject.title}
+                      width={640}
+                      height={500}
+                      priority
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10"
+                    />
+                    <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+                      <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
+                        {PROJECT_MEDIUM_LABELS[meridianProject.medium]} · {meridianProject.releaseYear}
+                      </span>
+                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-ink transition-transform group-hover:scale-105 group-hover:bg-accent group-hover:text-white">
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
+                      </span>
+                    </div>
+                    <div className="absolute inset-x-4 bottom-4 space-y-1">
+                      <h2 className="font-display text-2xl font-medium text-white">
+                        {meridianProject.title}
+                      </h2>
+                      <p className="text-xs text-white/80">
+                        Dusk T1.5 prime lens study in alpine workshops.
+                      </p>
+                    </div>
+                  </Link>
+                ) : null}
               </div>
 
-              {/* Bottom Bento Row: Credits Snapshot + Quick Dossier */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-                {/* Credits Strip */}
-                <div className="md:col-span-7 rounded-[14px] border border-rule bg-surface p-4 shadow-[0_2px_12px_rgba(23,23,23,0.03)]">
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-                      Verified Credits ({credits.length})
-                    </h2>
+              {/* Bottom Row: 3rd Cinema Tile + Numbered Filmography + Terracotta Studio Card */}
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+                {afterlightProject ? (
+                  <Link
+                    href={`/projects/${afterlightProject.slug}`}
+                    className="group relative sm:col-span-4 h-40 lg:h-[10.75rem] overflow-hidden rounded-[20px] bg-ink"
+                  >
+                    <Image
+                      src={afterlightProject.artworkUrl}
+                      alt={afterlightProject.title}
+                      width={480}
+                      height={320}
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
+                    />
+                    <div className="absolute inset-x-3.5 top-3 flex items-center justify-between">
+                      <span className="rounded-full bg-black/55 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
+                        Series · 2025
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 text-white/90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
+                    <div className="absolute inset-x-3.5 bottom-3">
+                      <h3 className="font-display text-lg font-medium text-white">
+                        Afterlight (S1)
+                      </h3>
+                      <p className="text-[11px] text-white/75">
+                        Night-shift sodium &amp; tungsten look.
+                      </p>
+                    </div>
+                  </Link>
+                ) : null}
+
+                {/* Sleek Numbered Credits Card */}
+                <div className="sm:col-span-5 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
+                      Credits · 03
+                    </span>
                     <button
                       type="button"
                       onClick={() => setActiveTab("credits")}
                       className="text-xs font-semibold text-accent hover:underline"
                     >
-                      All credits →
+                      Expand ↗
                     </button>
                   </div>
 
                   <div className="divide-y divide-rule">
-                    {credits.slice(0, 3).map((credit) => {
-                      const project = getProjectById(credit.projectId);
-                      if (!project) return null;
-                      return (
-                        <Link
-                          key={credit.id}
-                          href={`/projects/${project.slug}`}
-                          className="group flex items-center justify-between gap-3 py-2 text-xs transition-colors hover:text-accent"
-                        >
-                          <div className="min-w-0 flex items-center gap-2.5">
-                            <span className="font-mono text-[11px] text-ink-secondary">
-                              {project.releaseYear}
-                            </span>
-                            <span className="truncate font-semibold text-ink group-hover:text-accent">
-                              {project.title}
-                            </span>
-                            <span className="hidden sm:inline truncate text-ink-secondary">
-                              · {credit.roleTitle}
-                            </span>
-                          </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-positive">
-                            <CheckCircle2 aria-hidden="true" className="size-3" />
-                            <span>Confirmed</span>
+                    {[
+                      { num: "01", title: "Kiln & Harbour", role: "DP", slug: "kiln-and-harbour" },
+                      { num: "02", title: "Meridian 09", role: "DP", slug: "meridian-09" },
+                      { num: "03", title: "Afterlight (S1)", role: "DP (Ep 1–4)", slug: "afterlight" },
+                    ].map((row) => (
+                      <Link
+                        key={row.num}
+                        href={`/projects/${row.slug}`}
+                        className="group flex items-center justify-between py-2 text-xs"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-[10px] text-ink-secondary">
+                            {row.num}
                           </span>
-                        </Link>
-                      );
-                    })}
+                          <span className="truncate font-semibold text-ink group-hover:text-accent">
+                            {row.title}
+                          </span>
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
+                          <span>{row.role}</span>
+                          <CheckCircle2
+                            aria-hidden="true"
+                            className="size-3 text-positive"
+                          />
+                        </span>
+                      </Link>
+                    ))}
                   </div>
                 </div>
 
-                {/* Experience & Link Snapshot */}
-                <div className="md:col-span-5 flex flex-col justify-between rounded-[14px] border border-rule bg-surface p-4 shadow-[0_2px_12px_rgba(23,23,23,0.03)]">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-                        Practice &amp; Stills
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("about")}
-                        className="text-xs font-semibold text-accent hover:underline"
-                      >
-                        Full dossier →
-                      </button>
-                    </div>
-                    <div className="space-y-1.5 text-xs">
-                      {person.experience.slice(0, 2).map((exp) => (
-                        <div
-                          key={exp.id}
-                          className="flex items-baseline justify-between gap-2"
-                        >
-                          <span className="truncate font-medium text-ink">
-                            {exp.organisationName}
-                          </span>
-                          <span className="shrink-0 font-mono text-[11px] text-ink-secondary">
-                            {exp.periodLabel}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                {/* Tactile Terracotta Accent Tile: Stills & Studio */}
+                <div className="sm:col-span-3 flex flex-col justify-between rounded-[20px] bg-accent-tint border border-[#E6CEC7] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-white">
+                      <Camera aria-hidden="true" className="size-3.5" />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("about")}
+                      className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline"
+                    >
+                      Gear →
+                    </button>
                   </div>
 
-                  {person.portfolioLinks[0] ? (
-                    <div className="mt-3 flex items-center justify-between border-t border-rule pt-2.5 text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                        <Camera aria-hidden="true" className="size-3.5 text-accent" />
-                        <span className="truncate">{person.portfolioLinks[0].label}</span>
-                      </span>
-                      <ExternalLink
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 text-ink-secondary"
-                      />
-                    </div>
-                  ) : null}
+                  <div className="space-y-1">
+                    <p className="font-display text-lg font-medium leading-tight text-ink">
+                      Stills &amp; Lookbook
+                    </p>
+                    <p className="text-[11px] leading-snug text-ink-secondary">
+                      35mm / 16mm optical tests &amp; frame grabs.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -372,19 +424,19 @@ export function ProfileWorkspacePreview() {
 
           {/* TAB 2: CREDITS LEDGER */}
           {activeTab === "credits" ? (
-            <div className="flex-1 rounded-[14px] border border-rule bg-surface p-5 shadow-[0_2px_12px_rgba(23,23,23,0.04)] flex flex-col justify-between">
+            <div className="flex-1 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5">
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-rule pb-2.5">
                   <h2 className="font-display text-2xl font-medium text-ink">
                     Filmography &amp; WIP Credits
                   </h2>
-                  <span className="font-mono text-xs text-ink-secondary">
-                    Contributor-controlled records
+                  <span className="font-mono text-[11px] text-ink-secondary">
+                    Contributor-owned
                   </span>
                 </div>
 
                 <div className="divide-y divide-rule">
-                  {credits.map((credit) => {
+                  {credits.map((credit, idx) => {
                     const project = getProjectById(credit.projectId);
                     if (!project) return null;
 
@@ -392,22 +444,24 @@ export function ProfileWorkspacePreview() {
                       <Link
                         key={credit.id}
                         href={`/projects/${project.slug}`}
-                        className="group grid grid-cols-1 gap-3 py-3.5 sm:grid-cols-12 sm:items-center"
+                        className="group grid grid-cols-1 gap-3 py-3 sm:grid-cols-12 sm:items-center"
                       >
-                        <div className="sm:col-span-2">
+                        <div className="sm:col-span-2 flex items-center gap-2.5">
+                          <span className="font-mono text-xs text-ink-secondary">
+                            0{idx + 1}
+                          </span>
                           <Image
                             src={project.artworkUrl}
                             alt={project.title}
-                            width={180}
-                            height={110}
+                            width={140}
+                            height={90}
                             unoptimized
-                            className="aspect-[16/10] w-full rounded-[6px] border border-rule object-cover"
+                            className="aspect-[16/10] w-20 rounded-[8px] border border-rule object-cover"
                           />
                         </div>
                         <div className="sm:col-span-4">
                           <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
-                            {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
-                            {project.releaseYear}
+                            {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
                           </p>
                           <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
                             {project.title}
@@ -432,15 +486,15 @@ export function ProfileWorkspacePreview() {
               </div>
 
               <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
-                All credits above are locked under Tomasz Kowalski&apos;s contributor control.
+                Credits and descriptions are controlled solely by {person.displayName}.
               </p>
             </div>
           ) : null}
 
-          {/* TAB 3: GEAR, EXPERIENCE & NETWORK */}
+          {/* TAB 3: CREW & GEAR */}
           {activeTab === "about" ? (
-            <div className="flex-1 grid grid-cols-1 gap-4 md:grid-cols-12">
-              <div className="md:col-span-7 flex flex-col justify-between rounded-[14px] border border-rule bg-surface p-5 shadow-[0_2px_12px_rgba(23,23,23,0.04)] space-y-4">
+            <div className="flex-1 grid grid-cols-1 gap-3.5 md:grid-cols-12">
+              <div className="md:col-span-7 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5 space-y-4">
                 <div className="space-y-3">
                   <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
                     Experience &amp; Camera Systems
@@ -471,8 +525,8 @@ export function ProfileWorkspacePreview() {
                 </div>
 
                 <div className="space-y-2 border-t border-rule pt-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-                    Camera &amp; Lighting Toolkit
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
+                    Toolkit
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {person.skills.map((skill) => (
@@ -487,10 +541,10 @@ export function ProfileWorkspacePreview() {
                 </div>
               </div>
 
-              <div className="md:col-span-5 flex flex-col justify-between rounded-[14px] border border-rule bg-surface p-5 shadow-[0_2px_12px_rgba(23,23,23,0.04)] space-y-4">
+              <div className="md:col-span-5 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5 space-y-4">
                 <div className="space-y-2.5">
                   <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
-                    Frequent Collaborators
+                    Crew &amp; Collaborators
                   </h2>
                   <ul className="divide-y divide-rule">
                     {collaborators.slice(0, 4).map((collab) => (
@@ -526,17 +580,17 @@ export function ProfileWorkspacePreview() {
 
                 {organisations.length > 0 ? (
                   <div className="border-t border-rule pt-3 space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                      Affiliated Studios
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
+                      Studios
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {organisations.map((org) => (
                         <Link
                           key={org.id}
                           href={`/organisations/${org.slug}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink hover:border-accent hover:text-accent"
+                          className="rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink hover:border-accent hover:text-accent"
                         >
-                          <span>{org.name}</span>
+                          {org.name}
                         </Link>
                       ))}
                     </div>
