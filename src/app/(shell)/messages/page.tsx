@@ -12,7 +12,7 @@ export default function MessagesPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 06 / MESSAGES"
+        indexCode="Messages"
         title="Messages"
         lead="Direct correspondence anchored to shared projects, credit reviews, and scoped opportunities."
         statusLabel="Auth-Gated Preview"

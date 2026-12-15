@@ -5,9 +5,9 @@ export type BadgeTone = "neutral" | "accent" | "editorial" | "outline";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: "bg-surface-muted text-ink-secondary border-rule",
-  accent: "bg-accent-tint text-accent border-transparent",
-  editorial: "bg-editorial-tint text-editorial border-transparent",
-  outline: "bg-transparent text-ink-secondary border-rule-strong",
+  accent: "bg-positive-tint text-positive border-transparent",
+  editorial: "bg-accent-tint text-accent border-transparent",
+  outline: "bg-surface text-ink-secondary border-rule",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -15,7 +15,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * Editorial classification label. Sized intrinsically with padding rather than fixed height.
+ * Clean sans-serif classification pill sized intrinsically with padding.
  */
 export function Badge({
   tone = "neutral",
@@ -26,7 +26,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 font-mono text-[0.75rem] leading-snug tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-0.5 text-xs font-medium leading-snug",
         TONE_CLASSES[tone],
         className,
       )}

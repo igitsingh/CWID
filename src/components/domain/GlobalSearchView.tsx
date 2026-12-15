@@ -82,7 +82,7 @@ export function GlobalSearchView() {
                   <Link
                     key={person.id}
                     href={`/people/${person.handle}`}
-                    className="group flex items-start gap-4 rounded-[2px] border border-rule bg-surface p-4 transition-colors hover:border-rule-strong hover:bg-surface-muted"
+                    className="group flex items-start gap-4 rounded-[6px] border border-rule bg-surface p-4 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-rule-strong hover:bg-surface-muted/40"
                   >
                     <Image
                       src={person.avatarUrl}
@@ -126,7 +126,7 @@ export function GlobalSearchView() {
                   <Link
                     key={project.id}
                     href={`/projects/${project.slug}`}
-                    className="group grid grid-cols-1 gap-4 rounded-[2px] border border-rule bg-surface p-4 transition-colors hover:border-rule-strong hover:bg-surface-muted sm:grid-cols-12"
+                    className="group grid grid-cols-1 gap-4 rounded-[6px] border border-rule bg-surface p-4 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-rule-strong hover:bg-surface-muted/40 sm:grid-cols-12"
                   >
                     <Image
                       src={project.artworkUrl}
@@ -174,7 +174,7 @@ export function GlobalSearchView() {
                   <Link
                     key={org.id}
                     href={`/organisations/${org.slug}`}
-                    className="group flex items-start gap-4 rounded-[2px] border border-rule bg-surface p-4 transition-colors hover:border-rule-strong hover:bg-surface-muted"
+                    className="group flex items-start gap-4 rounded-[6px] border border-rule bg-surface p-4 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-rule-strong hover:bg-surface-muted/40"
                   >
                     <Image
                       src={org.logoUrl}

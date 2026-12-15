@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="KP">
-  <rect width="200" height="200" fill="#191917"/>
-  <polygon points="100,36 164,100 100,164 36,100" fill="none" stroke="#8AB5AA" stroke-width="1.5"/>
-  <text x="100" y="109" text-anchor="middle" fill="#F2F0EA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="28" font-weight="600" letter-spacing="3">KP</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Kestrel Post and Finishing">
+  <rect width="200" height="200" fill="#FFFFFF"/>
+  <rect x="16" y="16" width="168" height="168" rx="8" fill="#171717"/>
+  <polygon points="100,42 158,100 100,158 42,100" fill="none" stroke="#B64A35" stroke-width="1.5"/>
+  <text x="100" y="110" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="32" font-weight="600" letter-spacing="3">KP</text>
 </svg>

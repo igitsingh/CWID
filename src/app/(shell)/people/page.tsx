@@ -12,7 +12,7 @@ export default function PeoplePage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 02 / PEOPLE DIRECTORY"
+        indexCode="People Directory"
         title="People"
         lead="Independent practitioners across creative, editorial, technical, and production disciplines—searchable by craft, tools, location, and availability."
         statusLabel="Demonstration Records"

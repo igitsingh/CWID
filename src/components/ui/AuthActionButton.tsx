@@ -66,12 +66,12 @@ export function AuthActionButton({
             event.clientY > rect.bottom;
           if (outside) closeModal();
         }}
-        className="m-auto w-[min(32rem,calc(100dvw-2rem))] rounded-[2px] border border-rule-strong bg-surface p-0 text-ink shadow-none"
+        className="m-auto w-[min(32rem,calc(100dvw-2rem))] rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_20px_50px_rgba(23,23,23,0.18)]"
       >
         <div className="border-b border-rule bg-surface-muted px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Lock aria-hidden="true" className="size-4 text-accent" strokeWidth={1.6} />
-            <Badge tone="outline">Milestone 2 · Auth Required Later</Badge>
+            <Lock aria-hidden="true" className="size-4 text-accent" strokeWidth={1.7} />
+            <Badge tone="editorial">Authentication Required Later</Badge>
           </div>
           <button
             type="button"
@@ -90,8 +90,8 @@ export function AuthActionButton({
           <p className="text-sm leading-relaxed text-ink-secondary">
             {actionSummary}
           </p>
-          <div className="rounded-[2px] border border-rule bg-canvas p-4 text-xs leading-relaxed text-ink-secondary">
-            CWID is currently running in <strong>Milestone 2 demonstration mode</strong>.
+          <div className="rounded-[6px] border border-rule bg-canvas p-4 text-xs leading-relaxed text-ink-secondary">
+            CWID is currently running in <strong>demonstration mode</strong>.
             No account session or database write is simulated—authentication and
             PostgreSQL persistence via Supabase Auth will enable this action in the
             next milestone.

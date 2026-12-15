@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Badge } from "./Badge";
 
 export interface SectionHeaderProps {
-  readonly indexCode: string;
+  readonly indexCode?: string;
   readonly title: string;
   readonly lead: string;
   readonly statusLabel?: string;
@@ -10,8 +10,7 @@ export interface SectionHeaderProps {
 }
 
 /**
- * Consistent editorial header for CWID top-level pages.
- * Renders the page's single <h1> and targets #main-heading for skip navigation.
+ * Editorial page header rendering the page's single <h1> (#main-heading).
  */
 export function SectionHeader({
   indexCode,
@@ -22,14 +21,18 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <header className="border-b border-rule pb-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-          {indexCode}
-        </span>
-        {statusLabel ? <Badge tone="outline">{statusLabel}</Badge> : null}
-      </div>
+      {indexCode || statusLabel ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+          {indexCode ? (
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
+              {indexCode}
+            </span>
+          ) : null}
+          {statusLabel ? <Badge tone="editorial">{statusLabel}</Badge> : null}
+        </div>
+      ) : null}
 
-      <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
           <h1
             id="main-heading"
@@ -41,7 +44,11 @@ export function SectionHeader({
           <p className="type-lead">{lead}</p>
         </div>
 
-        {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {actions}
+          </div>
+        ) : null}
       </div>
     </header>
   );

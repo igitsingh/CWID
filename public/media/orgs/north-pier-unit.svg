@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="NP">
-  <rect width="200" height="200" fill="#1E3A34"/>
-  <rect x="44" y="44" width="112" height="112" fill="none" stroke="#F7F6F2" stroke-opacity="0.45" stroke-width="1.5"/>
-  <text x="100" y="109" text-anchor="middle" fill="#F7F6F2" font-family="ui-monospace, SFMono-Regular, monospace" font-size="28" font-weight="600" letter-spacing="3">NP</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="North Pier Documentary Unit">
+  <rect width="200" height="200" fill="#FFFFFF"/>
+  <rect x="16" y="16" width="168" height="168" rx="8" fill="#F0EEE8" stroke="#E5E3DD" stroke-width="1.5"/>
+  <rect x="48" y="48" width="104" height="104" fill="none" stroke="#171717" stroke-width="1.5"/>
+  <text x="100" y="110" text-anchor="middle" fill="#171717" font-family="Georgia, serif" font-size="34" font-weight="600" letter-spacing="2">NP</text>
+  <rect x="82" y="128" width="36" height="3" fill="#B64A35"/>
 </svg>

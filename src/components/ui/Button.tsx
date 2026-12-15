@@ -6,16 +6,16 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-accent-ink border border-accent hover:bg-accent-hover hover:border-accent-hover",
+    "bg-accent text-accent-ink border border-accent hover:bg-accent-hover hover:border-accent-hover shadow-[0_1px_2px_rgba(23,23,23,0.06)]",
   secondary:
-    "bg-surface text-ink border border-rule-strong hover:bg-surface-muted",
+    "bg-surface text-ink border border-rule-strong hover:bg-surface-muted hover:border-ink/30",
   ghost:
     "bg-transparent text-ink-secondary border border-transparent hover:bg-surface-muted hover:text-ink",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-block-size-[2.125rem] px-3 py-1.5 text-xs",
-  md: "min-block-size-[2.5rem] px-4 py-2 text-sm",
+  sm: "min-block-size-[2.25rem] px-3.5 py-1.5 text-xs",
+  md: "min-block-size-[2.625rem] px-4.5 py-2.5 text-sm",
 };
 
 export function buttonClasses({
@@ -28,7 +28,7 @@ export function buttonClasses({
   readonly className?: string;
 } = {}): string {
   return cn(
-    "touch-target inline-flex items-center justify-center gap-2 rounded-[2px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+    "touch-target inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,
@@ -40,10 +40,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly size?: ButtonSize;
 }
 
-/**
- * Native HTML button primitive sized via min-block-size (never fixed height)
- * to satisfy WCAG text spacing and touch target requirements.
- */
 export function Button({
   variant = "secondary",
   size = "md",

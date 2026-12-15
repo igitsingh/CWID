@@ -13,7 +13,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Works across observational documentary and independent short narrative cinema, partnering closely with location sound recordists and natural-light cinematographers.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/ananya-deshmukh.svg",
+    avatarUrl: "/media/people/ananya-deshmukh.jpg",
     skills: [
       "Observational Direction",
       "Archival Research",
@@ -56,7 +56,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Specializes in mixed-daylight interior cinematography and restrained camera movement for documentaries, brand films, and serialized drama.",
     availability: "selective",
-    avatarUrl: "/media/people/tomasz-kowalski.svg",
+    avatarUrl: "/media/people/tomasz-kowalski.jpg",
     skills: [
       "16mm Film Capture",
       "ARRI Alexa Mini LF",
@@ -98,7 +98,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Cuts character-driven documentary features, limited digital series, and research-heavy YouTube essays with disciplined pacing and clean finishing handoffs.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/meiling-tan.svg",
+    avatarUrl: "/media/people/meiling-tan.jpg",
     skills: [
       "Avid Media Composer",
       "DaVinci Resolve",
@@ -208,7 +208,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Designs kinetic title sequences, typographic systems, and explanatory motion graphics for digital series, films, and independent publications.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/kenji-takahashi.svg",
+    avatarUrl: "/media/people/kenji-takahashi.jpg",
     skills: [
       "After Effects & Expressions",
       "Cinema 4D",
@@ -242,7 +242,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     statement:
       "Publishes deeply researched YouTube documentary essays, investigative audio series, and quarterly print monographs with transparent crew crediting.",
     availability: "open_to_work",
-    avatarUrl: "/media/people/nia-okafor.svg",
+    avatarUrl: "/media/people/nia-okafor.jpg",
     skills: [
       "Long-Form Scriptwriting",
       "Investigative Journalism",

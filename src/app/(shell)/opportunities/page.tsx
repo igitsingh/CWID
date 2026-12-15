@@ -13,7 +13,7 @@ export default function OpportunitiesPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 05 / OPPORTUNITIES"
+        indexCode="Opportunities"
         title="Opportunities"
         lead="Scoped briefs across freelance gigs, project commissions, retainers, full-time employment, production crew calls, and creator collaborations—keeping paid engagements strictly distinct from unpaid collaborations."
         statusLabel="Demonstration Records"

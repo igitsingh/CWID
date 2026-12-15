@@ -1,90 +1,44 @@
 @import "tailwindcss";
 
 /*
- * CWID Design System — Editorial Archive & Production Ledger
- * Tier 1: Literal palette & typography tokens
- * Tier 2: Semantic surface, ink, border & accent tokens (light + dark + forced-colors)
+ * CWID Design System — Warm Light Editorial Network
+ * Light mode is the primary experience.
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Tier 1: Literal Palette */
-  --cwid-paper-50: #f7f6f2;
-  --cwid-paper-0: #ffffff;
-  --cwid-paper-100: #efece6;
-  --cwid-paper-200: #e5e1d8;
+  /* Core Brand & Surface Palette */
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f0eee8;
+  --bg-surface-subtle: #e9e6de;
 
-  --cwid-ink-950: #141413;
-  --cwid-ink-700: #4a4945;
-  --cwid-ink-600: #66645e;
+  --text-primary: #171717;
+  --text-secondary: #6b6b67;
+  --text-muted: #6b6b67;
 
-  --cwid-rule-200: #dedad1;
-  --cwid-rule-400: #bdb7ab;
+  --border-subtle: #e5e3dd;
+  --border-strong: #cfcbc2;
 
-  --cwid-pine-800: #1e3a34;
-  --cwid-pine-900: #152a25;
-  --cwid-pine-100: #e7eeec;
-
-  --cwid-terracotta-700: #8c3b2b;
-  --cwid-terracotta-100: #f6ebe8;
-
-  /* Tier 2: Semantic Tokens (Light Mode Default) */
-  --bg-canvas: var(--cwid-paper-50);
-  --bg-surface: var(--cwid-paper-0);
-  --bg-surface-muted: var(--cwid-paper-100);
-  --bg-surface-subtle: var(--cwid-paper-200);
-
-  --text-primary: var(--cwid-ink-950);
-  --text-secondary: var(--cwid-ink-700);
-  --text-muted: var(--cwid-ink-600);
-
-  --border-subtle: var(--cwid-rule-200);
-  --border-strong: var(--cwid-rule-400);
-
-  --accent-primary: var(--cwid-pine-800);
-  --accent-primary-hover: var(--cwid-pine-900);
-  --accent-primary-tint: var(--cwid-pine-100);
+  /* Terracotta Accent (used sparingly) */
+  --accent-primary: #b64a35;
+  --accent-primary-hover: #9a3b28;
+  --accent-primary-tint: #faf0ed;
   --accent-primary-ink: #ffffff;
 
-  --accent-editorial: var(--cwid-terracotta-700);
-  --accent-editorial-tint: var(--cwid-terracotta-100);
+  /* Quiet Sage Semantic Status (Open / Paid) */
+  --status-positive: #225942;
+  --status-positive-tint: #ebf4ef;
 
-  --focus-ring-color: var(--cwid-pine-800);
-  --backdrop-scrim: rgba(20, 20, 19, 0.52);
+  --focus-ring-color: #b64a35;
+  --backdrop-scrim: rgba(23, 23, 23, 0.45);
 
-  /* Typography Scale (clamp with font-relative bounds, max <= 2.5 * min) */
-  --text-display: clamp(2rem, 1.45rem + 2.2vw, 3.35rem);
-  --text-h2: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
-  --text-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
-  --text-lead: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-canvas: #111110;
-    --bg-surface: #191917;
-    --bg-surface-muted: #21201d;
-    --bg-surface-subtle: #2a2925;
-
-    --text-primary: #f2f0ea;
-    --text-secondary: #c2beb4;
-    --text-muted: #9e9a90;
-
-    --border-subtle: #2e2d28;
-    --border-strong: #4a4840;
-
-    --accent-primary: #8ab5aa;
-    --accent-primary-hover: #a2c8be;
-    --accent-primary-tint: #1d2c28;
-    --accent-primary-ink: #111110;
-
-    --accent-editorial: #e08e7d;
-    --accent-editorial-tint: #321f1b;
-
-    --focus-ring-color: #a2c8be;
-    --backdrop-scrim: rgba(0, 0, 0, 0.72);
-  }
+  /* Fluid Editorial Typography Scale (max <= 2.5 * min) */
+  --text-display: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  --text-h2: clamp(1.45rem, 1.25rem + 0.8vw, 2rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.325rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.225rem);
 }
 
 @theme inline {
@@ -105,8 +59,11 @@
   --color-accent-tint: var(--accent-primary-tint);
   --color-accent-ink: var(--accent-primary-ink);
 
-  --color-editorial: var(--accent-editorial);
-  --color-editorial-tint: var(--accent-editorial-tint);
+  --color-editorial: var(--accent-primary);
+  --color-editorial-tint: var(--accent-primary-tint);
+
+  --color-positive: var(--status-positive);
+  --color-positive-tint: var(--status-positive-tint);
 
   --font-display: var(--font-cwid-serif), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-cwid-sans), system-ui, -apple-system, sans-serif;
@@ -149,15 +106,8 @@
     outline: 2px solid var(--focus-ring-color);
     outline-offset: 2px;
   }
-
-  [inert],
-  [inert] * {
-    opacity: 0.55;
-    cursor: default;
-  }
 }
 
-/* Accessible visually-hidden utility (reveals on focus for skip links) */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -170,7 +120,6 @@
   white-space: nowrap !important;
 }
 
-/* Accessible skip link when focused */
 .skip-link:focus-visible {
   position: fixed;
   inset-block-start: 0.75rem;
@@ -181,23 +130,23 @@
   color: var(--accent-primary-ink);
   font-size: 0.875rem;
   font-weight: 600;
-  border-radius: 2px;
+  border-radius: 6px;
   text-decoration: none;
 }
 
-/* Editorial typography helpers */
+/* Editorial Typography Helpers */
 .type-display {
   font-family: var(--font-display);
   font-size: var(--text-display);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.07;
+  letter-spacing: -0.025em;
   font-weight: 500;
 }
 
 .type-h2 {
   font-family: var(--font-display);
   font-size: var(--text-h2);
-  line-height: 1.18;
+  line-height: 1.16;
   letter-spacing: -0.015em;
   font-weight: 500;
 }
@@ -212,12 +161,11 @@
 
 .type-lead {
   font-size: var(--text-lead);
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--text-secondary);
-  max-inline-size: 64ch;
+  max-inline-size: 62ch;
 }
 
-/* Coarse pointer touch target compliance (WCAG 2.5.8) */
 @media (pointer: coarse) {
   .touch-target {
     min-block-size: 2.75rem;
@@ -258,7 +206,13 @@ dialog::backdrop {
   overflow-y: auto;
 }
 
-/* Forced Colors Mode (Windows High Contrast) */
+/* Popover styling fallback */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   :root {
     --border-subtle: CanvasText;

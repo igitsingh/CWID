@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="QP">
-  <rect width="200" height="200" fill="#F7F6F2"/>
-  <rect x="40" y="54" width="120" height="92" fill="none" stroke="#1E3A34" stroke-width="1.5"/><line x1="100" y1="54" x2="100" y2="146" stroke="#1E3A34" stroke-opacity="0.35" stroke-width="1"/>
-  <text x="100" y="109" text-anchor="middle" fill="#1E3A34" font-family="ui-monospace, SFMono-Regular, monospace" font-size="28" font-weight="600" letter-spacing="3">QP</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Quiet Economy Press">
+  <rect width="200" height="200" fill="#FFFFFF"/>
+  <rect x="16" y="16" width="168" height="168" rx="8" fill="#EBF4EF" stroke="#E5E3DD" stroke-width="1.5"/>
+  <rect x="46" y="54" width="108" height="92" fill="#FFFFFF" stroke="#225942" stroke-width="1.5"/>
+  <text x="100" y="110" text-anchor="middle" fill="#225942" font-family="Georgia, serif" font-size="34" font-weight="600" letter-spacing="2">QP</text>
 </svg>

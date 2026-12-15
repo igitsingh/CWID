@@ -12,7 +12,7 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 03 / PROJECT DATABASE"
+        indexCode="Projects Database"
         title="Projects"
         lead="Canonical records of creative work across film, documentary, advertising, digital series, YouTube productions, podcasts, photography, and print—each linking independent contributor credits."
         statusLabel="Demonstration Records"

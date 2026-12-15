@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Globe, MapPin } from "lucide-react";
 import {
@@ -12,12 +12,7 @@ import {
   getProfessionalsForOrganisation,
   getProjectsForOrganisation,
 } from "@/data/demo";
-import {
-  AuthActionButton,
-  Badge,
-  StatusNotice,
-  Surface,
-} from "@/components/ui";
+import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
   return DEMO_ORGANISATIONS.map((org) => ({ slug: org.slug }));
@@ -56,32 +51,33 @@ export default async function OrganisationProfilePage({
       <nav aria-label="Breadcrumb">
         <Link
           href="/organisations"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary hover:text-accent"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-accent"
         >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          <span>Back to Organisations Directory</span>
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          <span>Organisations Directory</span>
         </Link>
       </nav>
 
-      {/* Organisation Header */}
-      <header className="border-b border-rule pb-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      {/* Organisation Identity Card */}
+      <Surface className="p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <Image
               src={org.logoUrl}
               alt={`${org.name} emblem`}
-              width={96}
-              height={96}
+              width={104}
+              height={104}
+              priority
               unoptimized
-              className="size-24 shrink-0 rounded-[2px] border border-rule object-cover"
+              className="size-24 sm:size-26 shrink-0 rounded-[6px] border border-rule object-cover"
             />
 
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="editorial">Demonstration Organisation</Badge>
                 <Badge tone="outline">
                   {ORGANISATION_TYPE_LABELS[org.organisationType]}
                 </Badge>
+                <Badge tone="editorial">Demo Organisation</Badge>
               </div>
               <h1
                 id="main-heading"
@@ -90,14 +86,14 @@ export default async function OrganisationProfilePage({
               >
                 {org.name}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-secondary">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin aria-hidden="true" className="size-3.5" />
+                  <MapPin aria-hidden="true" className="size-4" />
                   <span>{org.headquartersLabel}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono">
-                  <Globe aria-hidden="true" className="size-3.5" />
-                  <span>{org.websiteLabel} (Demo)</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                  <Globe aria-hidden="true" className="size-4" />
+                  <span>{org.websiteLabel}</span>
                 </span>
               </div>
             </div>
@@ -108,21 +104,15 @@ export default async function OrganisationProfilePage({
               label="Inquire / Commission"
               variant="primary"
               actionTitle={`Contact ${org.name}`}
-              actionSummary="Direct commissioning inquiries and organisation verification claims require an authenticated CWID session, arriving with Supabase Auth in Milestone 3."
+              actionSummary="Direct commissioning inquiries and organisation profile management require an authenticated CWID account, arriving in Milestone 3."
             />
           </div>
         </div>
 
-        <p className="mt-6 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
+        <p className="mt-6 border-t border-rule pt-6 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
           {org.description}
         </p>
-      </header>
-
-      <StatusNotice title="Contributor Credit Independence">
-        Projects listed below record {org.name}&apos;s commissioning,
-        production, or studio role. Individual contributor credits on those
-        projects remain independently owned and governed by each person.
-      </StatusNotice>
+      </Surface>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Selected Projects */}
@@ -130,16 +120,16 @@ export default async function OrganisationProfilePage({
           aria-labelledby="org-projects-heading"
           className="space-y-4 lg:col-span-8"
         >
-          <div className="flex items-baseline justify-between border-b border-rule pb-2">
+          <div className="flex items-baseline justify-between border-b border-rule pb-3">
             <h2 id="org-projects-heading" className="type-h2 text-ink">
               Selected Projects ({projects.length})
             </h2>
-            <span className="font-mono text-xs text-ink-muted">
-              Shared work records
+            <span className="text-xs text-ink-secondary">
+              Individual credits remain contributor-owned
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {projects.map((project) => {
               const roleLabel =
                 project.commissioningOrganisationId === org.id &&
@@ -154,12 +144,12 @@ export default async function OrganisationProfilePage({
               return (
                 <article
                   key={project.id}
-                  className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface"
+                  className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
                 >
                   <div>
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="block border-b border-rule"
+                      className="block"
                     >
                       <Image
                         src={project.artworkUrl}
@@ -167,10 +157,10 @@ export default async function OrganisationProfilePage({
                         width={640}
                         height={400}
                         unoptimized
-                        className="aspect-[16/10] w-full object-cover"
+                        className="aspect-[16/10] w-full border-b border-rule object-cover"
                       />
                     </Link>
-                    <div className="p-5 space-y-2">
+                    <div className="p-5 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="outline">
                           {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
@@ -178,7 +168,7 @@ export default async function OrganisationProfilePage({
                         </Badge>
                         <Badge tone="accent">{roleLabel}</Badge>
                       </div>
-                      <h3 className="font-display text-lg font-medium text-ink">
+                      <h3 className="font-display text-xl font-medium text-ink">
                         <Link
                           href={`/projects/${project.slug}`}
                           className="hover:text-accent"
@@ -186,16 +176,16 @@ export default async function OrganisationProfilePage({
                           {project.title}
                         </Link>
                       </h3>
-                      <p className="text-xs leading-relaxed text-ink-secondary">
+                      <p className="text-sm leading-relaxed text-ink-secondary">
                         {project.logline}
                       </p>
                     </div>
                   </div>
 
-                  <div className="border-t border-rule px-5 py-3">
+                  <div className="border-t border-rule bg-surface-muted/40 px-5 py-3">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                     >
                       <span>View project credits</span>
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -215,7 +205,7 @@ export default async function OrganisationProfilePage({
             </h2>
             {org.team.length === 0 ? (
               <p className="text-xs leading-relaxed text-ink-secondary">
-                As a commissioning brand, {org.name} works with external
+                As a commissioning brand, {org.name} partners with external
                 production houses and freelance crews rather than maintaining an
                 internal production roster in this demo set.
               </p>
@@ -233,19 +223,19 @@ export default async function OrganisationProfilePage({
                         <Image
                           src={person.avatarUrl}
                           alt={person.displayName}
-                          width={40}
-                          height={40}
+                          width={44}
+                          height={44}
                           unoptimized
-                          className="size-10 shrink-0 rounded-[2px] border border-rule object-cover"
+                          className="size-11 shrink-0 rounded-[6px] border border-rule object-cover"
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink group-hover:text-accent">
+                          <p className="text-sm font-semibold text-ink group-hover:text-accent">
                             {person.displayName}
                           </p>
-                          <p className="text-xs text-accent">
+                          <p className="text-xs font-medium text-accent">
                             {member.roleTitle}
                           </p>
-                          <p className="font-mono text-[0.6875rem] text-ink-muted">
+                          <p className="text-xs text-ink-secondary">
                             {member.department}
                           </p>
                         </div>
@@ -261,7 +251,7 @@ export default async function OrganisationProfilePage({
             <h2 className="type-h3 text-ink">
               Associated Professionals ({associatedProfessionals.length})
             </h2>
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs text-ink-secondary">
               Credited collaborators across {org.name}&apos;s projects.
             </p>
             <ul className="divide-y divide-rule border-t border-rule">
@@ -274,13 +264,13 @@ export default async function OrganisationProfilePage({
                     <Image
                       src={person.avatarUrl}
                       alt={person.displayName}
-                      width={40}
-                      height={40}
+                      width={44}
+                      height={44}
                       unoptimized
-                      className="size-10 shrink-0 rounded-[2px] border border-rule object-cover"
+                      className="size-11 shrink-0 rounded-[6px] border border-rule object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink group-hover:text-accent">
+                      <p className="text-sm font-semibold text-ink group-hover:text-accent">
                         {person.displayName}
                       </p>
                       <p className="text-xs text-ink-secondary">

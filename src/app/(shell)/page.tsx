@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
   DEMO_OPPORTUNITIES,
@@ -9,11 +9,13 @@ import {
   DEMO_PEOPLE,
   DEMO_PROJECTS,
   ENGAGEMENT_FORMAT_LABELS,
+  ORGANISATION_TYPE_LABELS,
+  PROJECT_MEDIUM_LABELS,
   getCreditsForPerson,
   getCreditsForProject,
   getOrganisationById,
   getProjectById,
-  PROJECT_MEDIUM_LABELS,
+  getProjectsForOrganisation,
 } from "@/data/demo";
 import {
   AuthActionButton,
@@ -26,7 +28,7 @@ import {
 export const metadata: Metadata = {
   title: "Home",
   description:
-    "CWID — A professional network and work-credit database built around actual work, not popularity.",
+    "Discover the people behind creative work. Build your professional identity through projects, contributions and collaborations.",
 };
 
 const FEATURED_PERSON_HANDLES = [
@@ -61,159 +63,287 @@ export default function HomePage() {
     DEMO_OPPORTUNITIES.find((o) => o.slug === slug),
   ).filter((o): o is NonNullable<typeof o> => Boolean(o));
 
-  return (
-    <div className="space-y-14">
-      {/* Editorial Masthead & Positioning */}
-      <section aria-labelledby="main-heading" className="border-b border-rule pb-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-            CWID · Creative Work &amp; Identity Database
-          </span>
-          <Badge tone="editorial">Demonstration Environment</Badge>
-        </div>
+  const heroPrimary = featuredProjects[0];
+  const heroSecondaryLeft = featuredProjects[1];
+  const heroSecondaryRight = featuredProjects[2];
 
-        <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="space-y-4 lg:col-span-8">
-            <h1
-              id="main-heading"
-              tabIndex={-1}
-              className="type-display text-ink focus:outline-none"
-            >
-              A professional network built around work, not popularity.
-            </h1>
-            <p className="type-lead">
-              Your work. Your identity. CWID connects creators, filmmakers,
-              editors, cinematographers, designers, writers, studios, and
-              commissioning brands through verifiable project records and
-              contributor-owned credits.
+  return (
+    <div className="space-y-16">
+      {/* A. Editorial Hero Section */}
+      <section aria-labelledby="main-heading" className="space-y-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="space-y-6 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-3 py-1 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-accent"
+              />
+              <span>Creative Work &amp; Identity Database</span>
+            </div>
+
+            <div className="space-y-4">
+              <h1
+                id="main-heading"
+                tabIndex={-1}
+                className="type-display text-ink focus:outline-none"
+              >
+                A professional network built around work, not popularity.
+              </h1>
+              <p className="type-lead">
+                Discover the people behind creative work. Build your professional
+                identity through projects, contributions and collaborations.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/projects"
+                className={buttonClasses({ variant: "primary" })}
+              >
+                <span>Explore the database</span>
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <AuthActionButton
+                label="Create your CWID identity"
+                variant="secondary"
+                actionTitle="Create Your CWID Identity"
+                actionSummary="Account registration and contributor-signed credit invitations will open with Supabase Auth in Milestone 3. Explore the demonstration database across people, projects, organisations, and opportunities."
+              />
+            </div>
+
+            <p className="text-xs text-ink-secondary">
+              Built equally for creators, film &amp; video crew, editors,
+              designers, studios, agencies, and brands.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-            <AuthActionButton
-              label="Create CWID Identity"
-              variant="primary"
-              actionTitle="Create Your CWID Identity"
-              actionSummary="Registration, profile claiming, and contributor-signed credits will launch with Supabase Authentication in the next milestone. Meanwhile, explore the full interactive database across people, projects, organisations, and opportunities."
-            />
-            <Link
-              href="/projects"
-              className={buttonClasses({ variant: "secondary" })}
-            >
-              <span>Browse Projects</span>
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
+          {/* Editorial Work Showcase Collage */}
+          <div className="grid grid-cols-2 gap-3.5 lg:col-span-6">
+            {heroPrimary ? (
+              <Link
+                href={`/projects/${heroPrimary.slug}`}
+                className="group relative col-span-2 overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_2px_8px_rgba(23,23,23,0.04)]"
+              >
+                <Image
+                  src={heroPrimary.artworkUrl}
+                  alt={`${heroPrimary.title} documentary still`}
+                  width={960}
+                  height={540}
+                  priority
+                  unoptimized
+                  className="aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                />
+                <div className="flex items-center justify-between gap-4 border-t border-rule bg-surface px-4 py-3">
+                  <div>
+                    <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
+                      {heroPrimary.title}
+                    </p>
+                    <p className="text-xs text-ink-secondary">
+                      {PROJECT_MEDIUM_LABELS[heroPrimary.medium]} ·{" "}
+                      {heroPrimary.releaseYear} ·{" "}
+                      {getCreditsForProject(heroPrimary.id).length} credited contributors
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-ink-secondary group-hover:text-accent"
+                  />
+                </div>
+              </Link>
+            ) : null}
+
+            {[heroSecondaryLeft, heroSecondaryRight].map((item) =>
+              item ? (
+                <Link
+                  key={item.id}
+                  href={`/projects/${item.slug}`}
+                  className="group overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_2px_8px_rgba(23,23,23,0.04)]"
+                >
+                  <Image
+                    src={item.artworkUrl}
+                    alt={`${item.title} production frame`}
+                    width={640}
+                    height={360}
+                    unoptimized
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <div className="border-t border-rule bg-surface px-3.5 py-2.5">
+                    <p className="truncate font-display text-base font-medium text-ink group-hover:text-accent">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-ink-secondary">
+                      {PROJECT_MEDIUM_LABELS[item.medium]}
+                    </p>
+                  </div>
+                </Link>
+              ) : null,
+            )}
           </div>
         </div>
 
-        {/* Global Search */}
-        <Surface tone="muted" className="mt-8 p-4 sm:p-5">
+        {/* B. Global Search */}
+        <Surface className="p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-0.5">
-              <p className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
-                Global Database Search
-              </p>
-              <p className="text-sm text-ink-secondary">
-                Search across credited professionals, project ledgers,
-                organisations, and open opportunities.
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-ink">
+                Search the Creative Work Index
+              </h2>
+              <p className="text-xs text-ink-secondary">
+                Find people by craft or skill, projects by medium, studios, or
+                scoped opportunities.
               </p>
             </div>
-            <div className="w-full lg:max-w-lg">
-              <SearchField placeholder="Try “16mm”, “Editor”, “Bristol”, or “Kiln & Harbour”…" />
+            <div className="w-full lg:max-w-xl space-y-2">
+              <SearchField placeholder="Search people, projects, organisations, or opportunities…" />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
+                <span>Try:</span>
+                {["16mm", "Editor", "Documentary", "Paris", "Podcast"].map(
+                  (term) => (
+                    <Link
+                      key={term}
+                      href={`/search?q=${encodeURIComponent(term)}`}
+                      className="font-medium text-ink hover:text-accent hover:underline"
+                    >
+                      {term}
+                    </Link>
+                  ),
+                )}
+              </div>
             </div>
           </div>
         </Surface>
       </section>
 
-      {/* Four Primary Discovery Pillars */}
-      <section aria-labelledby="discover-heading" className="space-y-4">
-        <div className="flex items-baseline justify-between border-b border-rule pb-2.5">
-          <h2 id="discover-heading" className="type-h2 text-ink">
-            Explore the Database
-          </h2>
-          <span className="font-mono text-xs text-ink-muted">
-            Equal weight across every craft
-          </span>
+      {/* C. Featured Professionals */}
+      <section aria-labelledby="featured-people-heading" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
+          <div>
+            <h2 id="featured-people-heading" className="type-h2 text-ink">
+              Featured Professionals
+            </h2>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Practitioners across direction, cinematography, editing, and
+              independent publishing—presented by work, never follower counts.
+            </p>
+          </div>
+          <Link
+            href="/people"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+          >
+            <span>Explore all people</span>
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              code: "01",
-              title: "People",
-              description:
-                "Directors, editors, cinematographers, sound mixers, motion artists, and creators indexed by credited work.",
-              href: "/people",
-              cta: `Browse ${DEMO_PEOPLE.length} demo profiles`,
-            },
-            {
-              code: "02",
-              title: "Projects",
-              description:
-                "Shared records of creative work spanning films, documentaries, brand campaigns, series, and publications.",
-              href: "/projects",
-              cta: `Inspect ${DEMO_PROJECTS.length} demo projects`,
-            },
-            {
-              code: "03",
-              title: "Organisations",
-              description:
-                "Production houses, studios, creative agencies, publishers, creator businesses, and commissioning brands.",
-              href: "/organisations",
-              cta: `Explore ${DEMO_ORGANISATIONS.length} demo organisations`,
-            },
-            {
-              code: "04",
-              title: "Opportunities",
-              description:
-                "Scoped commissions, crew calls, retainers, full-time roles, and transparent creator collaborations.",
-              href: "/opportunities",
-              cta: `View ${DEMO_OPPORTUNITIES.length} demo opportunities`,
-            },
-          ].map((pillar) => (
-            <Link
-              key={pillar.title}
-              href={pillar.href}
-              className="group flex flex-col justify-between bg-surface p-6 transition-colors hover:bg-surface-muted"
-            >
-              <div className="space-y-2.5">
-                <span className="font-mono text-xs text-accent">
-                  {pillar.code}
-                </span>
-                <h3 className="type-h3 text-ink group-hover:text-accent">
-                  {pillar.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-ink-secondary">
-                  {pillar.description}
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1 font-mono text-xs text-ink group-hover:text-accent">
-                <span>{pillar.cta}</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </span>
-            </Link>
-          ))}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {featuredPeople.map((person) => {
+            const credits = getCreditsForPerson(person.id);
+            const selectedProjects = credits
+              .map((c) => ({ credit: c, project: getProjectById(c.projectId) }))
+              .filter((x) => Boolean(x.project))
+              .slice(0, 2);
+
+            return (
+              <article
+                key={person.id}
+                className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
+              >
+                <div>
+                  <Link href={`/people/${person.handle}`} className="block">
+                    <Image
+                      src={person.avatarUrl}
+                      alt={person.displayName}
+                      width={400}
+                      height={400}
+                      unoptimized
+                      className="aspect-square w-full border-b border-rule object-cover"
+                    />
+                  </Link>
+
+                  <div className="p-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge
+                        tone={
+                          person.availability === "open_to_work"
+                            ? "accent"
+                            : "outline"
+                        }
+                      >
+                        {AVAILABILITY_LABELS[person.availability]}
+                      </Badge>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-xl font-medium text-ink">
+                        <Link
+                          href={`/people/${person.handle}`}
+                          className="hover:text-accent"
+                        >
+                          {person.displayName}
+                        </Link>
+                      </h3>
+                      <p className="text-sm font-medium text-accent">
+                        {person.primaryDiscipline}
+                        {person.secondaryDisciplines[0]
+                          ? ` · ${person.secondaryDisciplines[0]}`
+                          : ""}
+                      </p>
+                    </div>
+
+                    <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
+                      <MapPin aria-hidden="true" className="size-3.5" />
+                      <span>{person.locationLabel}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="border-t border-rule bg-surface-muted/50 px-5 py-3.5 space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                    Selected Credits
+                  </p>
+                  <ul className="space-y-1 text-xs">
+                    {selectedProjects.map(({ credit, project }) =>
+                      project ? (
+                        <li key={credit.id} className="truncate">
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="font-medium text-ink hover:text-accent hover:underline"
+                          >
+                            {project.title}
+                          </Link>
+                          <span className="text-ink-secondary">
+                            {" "}
+                            · {credit.roleTitle}
+                          </span>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* Featured Projects */}
-      <section aria-labelledby="featured-projects-heading" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2.5">
+      {/* D. Featured Projects */}
+      <section aria-labelledby="featured-projects-heading" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
             <h2 id="featured-projects-heading" className="type-h2 text-ink">
               Featured Projects
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
-              Shared work records connecting multiple independent contributors
-              and organisations.
+              Shared work records linking commissioning organisations,
+              production houses, and independent contributors.
             </p>
           </div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
           >
-            <span>All projects</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span>Explore all projects</span>
+            <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
 
@@ -227,32 +357,31 @@ export default function HomePage() {
             return (
               <article
                 key={project.id}
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface"
+                className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
               >
                 <div>
-                  <Link href={`/projects/${project.slug}`} className="block border-b border-rule">
+                  <Link href={`/projects/${project.slug}`} className="block">
                     <Image
                       src={project.artworkUrl}
                       alt={`${project.title} project artwork`}
                       width={800}
                       height={500}
                       unoptimized
-                      className="aspect-[16/10] w-full object-cover"
+                      className="aspect-[16/10] w-full border-b border-rule object-cover"
                     />
                   </Link>
 
                   <div className="p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge tone="outline">
-                        {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
-                        {project.releaseYear}
+                        {PROJECT_MEDIUM_LABELS[project.medium]}
                       </Badge>
-                      <span className="font-mono text-[0.7rem] text-ink-muted">
-                        {credits.length} credits
+                      <span className="font-mono text-xs text-ink-secondary">
+                        {project.releaseYear} · {credits.length} contributors
                       </span>
                     </div>
 
-                    <h3 className="font-display text-xl font-medium text-ink">
+                    <h3 className="font-display text-2xl font-medium text-ink">
                       <Link
                         href={`/projects/${project.slug}`}
                         className="hover:text-accent"
@@ -269,8 +398,8 @@ export default function HomePage() {
 
                 <div className="border-t border-rule bg-surface-muted/50 px-5 py-3.5 space-y-2 text-xs">
                   {commissioningOrg ? (
-                    <p className="text-ink-muted">
-                      With{" "}
+                    <p className="text-ink-secondary">
+                      Organisation:{" "}
                       <Link
                         href={`/organisations/${commissioningOrg.slug}`}
                         className="font-medium text-ink hover:text-accent hover:underline"
@@ -284,7 +413,7 @@ export default function HomePage() {
                       <Link
                         key={credit.id}
                         href={`/people/${credit.contributorHandle}`}
-                        className="text-ink-secondary hover:text-accent hover:underline"
+                        className="font-medium text-ink-secondary hover:text-accent hover:underline"
                       >
                         {credit.contributorName}
                       </Link>
@@ -297,131 +426,104 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Professionals */}
-      <section aria-labelledby="featured-people-heading" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2.5">
+      {/* E. Organisations */}
+      <section aria-labelledby="featured-orgs-heading" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
-            <h2 id="featured-people-heading" className="type-h2 text-ink">
-              Featured Professionals
+            <h2 id="featured-orgs-heading" className="type-h2 text-ink">
+              Studios, Agencies &amp; Commissioning Brands
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
-              Presented by craft discipline, availability, and credited
-              projects—never follower counts.
+              Production houses, post studios, creator-led publishers, and
+              brands indexed by the projects they commission and produce.
             </p>
           </div>
           <Link
-            href="/people"
-            className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
+            href="/organisations"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
           >
-            <span>All professionals</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span>All organisations</span>
+            <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredPeople.map((person) => {
-            const credits = getCreditsForPerson(person.id);
-            const firstCredit = credits[0];
-            const firstProject = firstCredit
-              ? getProjectById(firstCredit.projectId)
-              : null;
-
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {DEMO_ORGANISATIONS.slice(0, 3).map((org) => {
+            const projects = getProjectsForOrganisation(org.id);
             return (
-              <article
-                key={person.id}
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface p-5"
+              <Link
+                key={org.id}
+                href={`/organisations/${org.slug}`}
+                className="group flex flex-col justify-between rounded-[6px] border border-rule bg-surface p-5 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
               >
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-start gap-3.5">
-                    <Link href={`/people/${person.handle}`} className="shrink-0">
-                      <Image
-                        src={person.avatarUrl}
-                        alt={person.displayName}
-                        width={64}
-                        height={64}
-                        unoptimized
-                        className="size-16 rounded-[2px] border border-rule object-cover"
-                      />
-                    </Link>
+                    <Image
+                      src={org.logoUrl}
+                      alt={`${org.name} emblem`}
+                      width={52}
+                      height={52}
+                      unoptimized
+                      className="size-13 shrink-0 rounded-[4px] border border-rule object-cover"
+                    />
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-ink">
-                        <Link
-                          href={`/people/${person.handle}`}
-                          className="hover:text-accent"
-                        >
-                          {person.displayName}
-                        </Link>
+                      <span className="text-xs font-medium text-accent">
+                        {ORGANISATION_TYPE_LABELS[org.organisationType]}
+                      </span>
+                      <h3 className="font-display text-xl font-medium text-ink group-hover:text-accent">
+                        {org.name}
                       </h3>
-                      <p className="text-xs font-medium text-accent">
-                        {person.primaryDiscipline}
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-muted">
-                        {person.locationLabel}
+                      <p className="text-xs text-ink-secondary">
+                        {org.headquartersLabel}
                       </p>
                     </div>
                   </div>
-
-                  <p className="text-xs leading-relaxed text-ink-secondary">
-                    {person.headline}
+                  <p className="text-sm leading-relaxed text-ink-secondary">
+                    {org.focusSummary}
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-rule pt-3 space-y-2">
-                  <Badge
-                    tone={
-                      person.availability === "open_to_work"
-                        ? "accent"
-                        : "outline"
-                    }
-                  >
-                    {AVAILABILITY_LABELS[person.availability]}
-                  </Badge>
-                  {firstCredit && firstProject ? (
-                    <p className="text-xs text-ink-muted">
-                      Credited on{" "}
-                      <Link
-                        href={`/projects/${firstProject.slug}`}
-                        className="font-medium text-ink hover:text-accent hover:underline"
-                      >
-                        {firstProject.title}
-                      </Link>
-                    </p>
-                  ) : null}
+                <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-xs text-ink-secondary">
+                  <span>{projects.length} credited projects</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-accent">
+                    <span>View studio</span>
+                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </span>
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>
       </section>
 
-      {/* Relevant Opportunities */}
-      <section aria-labelledby="featured-opps-heading" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2.5">
+      {/* F. Opportunities */}
+      <section aria-labelledby="featured-opps-heading" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
             <h2 id="featured-opps-heading" className="type-h2 text-ink">
-              Relevant Opportunities
+              Open Opportunities
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
-              Scoped commissions, crew calls, and transparent collaborations
-              with explicit compensation clarity.
+              Commissions, retainers, crew calls, and collaborations—keeping paid
+              work clearly separate from unpaid collaborations.
             </p>
           </div>
           <Link
             href="/opportunities"
-            className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
           >
-            <span>All opportunities</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span>Browse all opportunities</span>
+            <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
 
-        <div className="divide-y divide-rule border border-rule bg-surface">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {featuredOpportunities.map((opp) => (
-            <div
+            <article
               key={opp.id}
-              className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col justify-between rounded-[6px] border border-rule bg-surface p-5 shadow-[0_1px_2px_rgba(23,23,23,0.03)]"
             >
-              <div className="space-y-1.5 max-w-2xl">
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     tone={
@@ -430,13 +532,14 @@ export default function HomePage() {
                   >
                     {opp.compensationKind === "paid"
                       ? "Paid Engagement"
-                      : "Unpaid Creative Collaboration"}
+                      : "Unpaid Collaboration"}
                   </Badge>
                   <Badge tone="outline">
                     {ENGAGEMENT_FORMAT_LABELS[opp.engagementFormat]}
                   </Badge>
                 </div>
-                <h3 className="text-base font-semibold text-ink">
+
+                <h3 className="font-display text-xl font-medium text-ink">
                   <Link
                     href={`/opportunities?selected=${encodeURIComponent(opp.slug)}`}
                     className="hover:text-accent"
@@ -444,49 +547,54 @@ export default function HomePage() {
                     {opp.title}
                   </Link>
                 </h3>
-                <p className="text-xs text-ink-secondary">
-                  {opp.issuerName} · {opp.locationLabel} · {opp.compensationSummary}
+
+                <p className="text-xs font-medium text-ink">
+                  {opp.issuerName} · {opp.locationLabel}
+                </p>
+
+                <p className="text-sm leading-relaxed text-ink-secondary">
+                  {opp.compensationSummary}
                 </p>
               </div>
 
-              <div className="flex items-center gap-4 shrink-0">
-                <span className="font-mono text-xs text-ink-muted">
-                  Deadline: {opp.deadlineLabel}
+              <div className="mt-5 flex items-center justify-between border-t border-rule pt-3.5 text-xs">
+                <span className="font-mono text-ink-secondary">
+                  Due {opp.deadlineLabel}
                 </span>
                 <Link
                   href={`/opportunities?selected=${encodeURIComponent(opp.slug)}`}
                   className={buttonClasses({ variant: "secondary", size: "sm" })}
                 >
-                  Inspect Brief
+                  View brief
                 </Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
 
-      {/* Registration / Join CTA Band */}
-      <Surface tone="muted" className="p-6 sm:p-8">
+      {/* G. Final Registration Section */}
+      <Surface className="p-8 sm:p-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2 max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
-              Contributor-Controlled Credit Ledger
+          <div className="space-y-3 max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-accent">
+              Your work. Your identity.
             </p>
             <h2 className="type-h2 text-ink">
-              Ready to anchor your professional identity to real work?
+              Build a professional record that belongs to you—not an algorithm.
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
-              Every credit on CWID belongs to the contributor who earned it—never
-              silently altered by a project owner, and never buried beneath
-              popularity algorithms.
+              Every accepted credit on CWID stays under contributor control,
+              with private compensation preferences and independent portfolio
+              curation across your entire creative career.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <AuthActionButton
-              label="Register for CWID"
+              label="Create your CWID identity"
               variant="primary"
-              actionTitle="CWID Identity Registration"
-              actionSummary="User accounts, identity claiming, and Supabase-backed credit invitations will open in Milestone 3. Explore the demonstration profile workspace in the meantime."
+              actionTitle="Join CWID"
+              actionSummary="Identity registration and live project crediting will launch with Supabase Auth in Milestone 3. Preview how your profile and credit controls work in the demo workspace."
             />
             <Link
               href="/profile"

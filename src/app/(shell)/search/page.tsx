@@ -13,7 +13,7 @@ export default function SearchPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · INDEX SEARCH"
+        indexCode="Database Search"
         title="Search the CWID Index"
         lead="Query across credited professionals, shared project records, organisations, and scoped opportunities."
         statusLabel="Demonstration Index"

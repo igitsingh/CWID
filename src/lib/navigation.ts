@@ -16,17 +16,13 @@ export interface NavSectionItem {
   readonly summary: string;
 }
 
-/**
- * Single source of truth for CWID's eight primary sections.
- * Used identically across desktop inline navigation and the mobile drawer.
- */
 export const CWID_SECTIONS: readonly NavSectionItem[] = [
   {
     id: "home",
     label: "Home",
     href: "/",
     group: "directory",
-    summary: "Editorial overview, work-first orientation, and structural ledger preview.",
+    summary: "Featured work, creative professionals, organisations, and opportunities.",
   },
   {
     id: "people",
@@ -75,9 +71,17 @@ export const CWID_SECTIONS: readonly NavSectionItem[] = [
     label: "My Profile",
     href: "/profile",
     group: "workspace",
-    summary: "Your curated portfolio entries, accepted credits, and privacy controls.",
+    summary: "Curated portfolio entries, accepted credits, and privacy controls.",
   },
 ] as const;
+
+export const PRIMARY_DISCOVERY_NAV = CWID_SECTIONS.filter(
+  (section) =>
+    section.id === "people" ||
+    section.id === "projects" ||
+    section.id === "organisations" ||
+    section.id === "opportunities",
+);
 
 export const DIRECTORY_SECTIONS = CWID_SECTIONS.filter(
   (section) => section.group === "directory",

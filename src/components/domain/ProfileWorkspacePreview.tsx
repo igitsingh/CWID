@@ -54,7 +54,7 @@ export function ProfileWorkspacePreview() {
             width={64}
             height={64}
             unoptimized
-            className="size-16 rounded-[2px] border border-rule object-cover"
+            className="size-16 rounded-[6px] border border-rule object-cover"
           />
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export function ProfileWorkspacePreview() {
           />
         </div>
 
-        <div className="divide-y divide-rule border border-rule bg-surface">
+        <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
           {initialCredits
             .filter((credit) => {
               const eff = visibilityOverrides[credit.id] ?? credit.visibility;
@@ -197,7 +197,7 @@ export function ProfileWorkspacePreview() {
                               [credit.id]: e.target.value as CreditVisibility,
                             }))
                           }
-                          className="rounded-[2px] border border-rule bg-surface px-2 py-1 text-xs text-ink"
+                          className="rounded-[6px] border border-rule bg-surface px-2.5 py-1 text-xs font-medium text-ink"
                         >
                           <option value="public">Public</option>
                           <option value="network_only">Network only</option>

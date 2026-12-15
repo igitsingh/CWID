@@ -12,7 +12,7 @@ export default function MyProfilePage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 08 / MY PROFILE"
+        indexCode="My Profile"
         title="My Profile"
         lead="Preview how CWID separates your personal Portfolio Entries from shared Project Records and gives you sole authority over credit visibility and compensation privacy."
         statusLabel="Demonstration Workspace"

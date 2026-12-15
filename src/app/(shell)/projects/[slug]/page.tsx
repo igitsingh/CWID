@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 import {
   DEMO_PROJECTS,
   PROJECT_MEDIUM_LABELS,
@@ -73,7 +73,6 @@ export default async function ProjectDetailPage({
     .map((id) => getOrganisationById(id))
     .filter((o): o is NonNullable<typeof o> => Boolean(o));
 
-  // Group credits by department preserving insertion order
   const departments = Array.from(
     credits.reduce<Map<string, CreditRecord[]>>((map, credit) => {
       const existing = map.get(credit.department) ?? [];
@@ -84,154 +83,161 @@ export default async function ProjectDetailPage({
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <nav aria-label="Breadcrumb">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary hover:text-accent"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-accent"
         >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          <span>Back to Projects Database</span>
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          <span>Projects Directory</span>
         </Link>
       </nav>
 
-      {/* Project Header & Artwork */}
-      <header className="grid grid-cols-1 gap-8 border-b border-rule pb-10 lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-6">
-          <Image
-            src={project.artworkUrl}
-            alt={`${project.title} project artwork`}
-            width={800}
-            height={500}
-            unoptimized
-            className="aspect-[16/10] w-full rounded-[2px] border border-rule object-cover"
-          />
-        </div>
-
-        <div className="space-y-5 lg:col-span-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="editorial">Demonstration Project Record</Badge>
-            <Badge tone="outline">
-              {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
-            </Badge>
-            <Badge tone="neutral">{project.runtimeOrFormat}</Badge>
-          </div>
-
-          <h1
-            id="main-heading"
-            tabIndex={-1}
-            className="type-display text-ink focus:outline-none"
-          >
-            {project.title}
-          </h1>
-
-          <p className="text-base font-medium leading-relaxed text-ink">
-            {project.logline}
-          </p>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            {project.description}
-          </p>
-
-          <dl className="grid grid-cols-1 gap-4 border-t border-rule pt-4 sm:grid-cols-2">
-            <div>
-              <dt className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
-                Client / Commissioning Organisation
-              </dt>
-              <dd className="mt-1 text-sm font-medium text-ink">
-                {commissioningOrg ? (
-                  <Link
-                    href={`/organisations/${commissioningOrg.slug}`}
-                    className="text-accent hover:underline"
-                  >
-                    {commissioningOrg.name}
-                  </Link>
-                ) : (
-                  "Independent / Self-commissioned"
-                )}
-              </dd>
-            </div>
-
-            <div>
-              <dt className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
-                Production Organisation
-              </dt>
-              <dd className="mt-1 text-sm font-medium text-ink">
-                {productionOrg ? (
-                  <Link
-                    href={`/organisations/${productionOrg.slug}`}
-                    className="text-accent hover:underline"
-                  >
-                    {productionOrg.name}
-                  </Link>
-                ) : (
-                  "Independent crew unit"
-                )}
-              </dd>
-            </div>
-
-            {associatedOrgs.length > 0 ? (
-              <div className="sm:col-span-2">
-                <dt className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted">
-                  Other Associated Organisations
-                </dt>
-                <dd className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {associatedOrgs.map((org) => (
-                    <Link
-                      key={org.id}
-                      href={`/organisations/${org.slug}`}
-                      className="font-medium text-accent hover:underline"
-                    >
-                      {org.name}
-                    </Link>
-                  ))}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
-
-          <div className="pt-2">
-            <AuthActionButton
-              label="Propose Credit or Request Amendment"
-              variant="primary"
-              actionTitle="Propose a Credit on This Project"
-              actionSummary="Submitting credit invitations or proposing amendments requires an authenticated CWID session. Accepted credits belong to the contributor and cannot be silently altered by project creators."
+      {/* Editorial Project Hero */}
+      <Surface className="overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-7 border-b border-rule lg:border-b-0 lg:border-e">
+            <Image
+              src={project.artworkUrl}
+              alt={`${project.title} project artwork`}
+              width={960}
+              height={600}
+              priority
+              unoptimized
+              className="aspect-[16/10] h-full w-full object-cover"
             />
           </div>
-        </div>
-      </header>
 
-      {/* Contributor List Organised by Department */}
+          <div className="p-6 sm:p-8 lg:col-span-5 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="editorial">
+                  {PROJECT_MEDIUM_LABELS[project.medium]}
+                </Badge>
+                <Badge tone="outline">{project.releaseYear}</Badge>
+                <span className="font-mono text-xs text-ink-secondary">
+                  {project.runtimeOrFormat}
+                </span>
+              </div>
+
+              <h1
+                id="main-heading"
+                tabIndex={-1}
+                className="type-display text-ink focus:outline-none"
+              >
+                {project.title}
+              </h1>
+
+              <p className="text-base font-medium leading-relaxed text-ink">
+                {project.logline}
+              </p>
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                {project.description}
+              </p>
+            </div>
+
+            <div className="space-y-5 border-t border-rule pt-5">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-medium text-ink-secondary">
+                    Client / Commissioner
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold text-ink">
+                    {commissioningOrg ? (
+                      <Link
+                        href={`/organisations/${commissioningOrg.slug}`}
+                        className="text-accent hover:underline"
+                      >
+                        {commissioningOrg.name}
+                      </Link>
+                    ) : (
+                      "Independent"
+                    )}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-xs font-medium text-ink-secondary">
+                    Production
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold text-ink">
+                    {productionOrg ? (
+                      <Link
+                        href={`/organisations/${productionOrg.slug}`}
+                        className="text-accent hover:underline"
+                      >
+                        {productionOrg.name}
+                      </Link>
+                    ) : (
+                      "Independent crew"
+                    )}
+                  </dd>
+                </div>
+
+                {associatedOrgs.length > 0 ? (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-medium text-ink-secondary">
+                      Associated Studios &amp; Partners
+                    </dt>
+                    <dd className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                      {associatedOrgs.map((org) => (
+                        <Link
+                          key={org.id}
+                          href={`/organisations/${org.slug}`}
+                          className="text-accent hover:underline"
+                        >
+                          {org.name}
+                        </Link>
+                      ))}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+
+              <AuthActionButton
+                label="Propose Credit or Request Amendment"
+                variant="primary"
+                className="w-full sm:w-auto"
+                actionTitle="Propose a Credit on This Project"
+                actionSummary="Submitting credit invitations or amendment requests requires an authenticated CWID session. Accepted credits remain under each contributor's individual control."
+              />
+            </div>
+          </div>
+        </div>
+      </Surface>
+
+      {/* Contributor Credits Organised by Department */}
       <section aria-labelledby="contributors-heading" className="space-y-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
           <div>
             <h2 id="contributors-heading" className="type-h2 text-ink">
-              Contributor Credits by Department ({credits.length})
+              Credits by Department ({credits.length})
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
               Each contributor controls their own role description, visibility,
-              and optional compensation disclosure. Confirmation statuses below
-              reflect demonstration records.
+              and optional compensation disclosure. Confirmation labels reflect
+              demonstration records.
             </p>
           </div>
-          <Badge tone="outline">CreditRecord Layer</Badge>
         </div>
 
         <div className="space-y-6">
           {departments.map(([department, deptCredits]) => (
             <div key={department} className="space-y-3">
-              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
                 {department} ({deptCredits.length})
               </h3>
-              <div className="divide-y divide-rule border border-rule bg-surface">
+              <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
                 {deptCredits.map((credit) => {
                   const person = getPersonById(credit.contributorId);
 
                   return (
                     <article
                       key={credit.id}
-                      className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-start"
+                      className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-center"
                     >
-                      <div className="flex items-start gap-3.5 lg:col-span-4">
+                      <div className="flex items-center gap-3.5 lg:col-span-4">
                         {person ? (
                           <Link
                             href={`/people/${person.handle}`}
@@ -240,10 +246,10 @@ export default async function ProjectDetailPage({
                             <Image
                               src={person.avatarUrl}
                               alt={person.displayName}
-                              width={48}
-                              height={48}
+                              width={52}
+                              height={52}
                               unoptimized
-                              className="size-12 rounded-[2px] border border-rule object-cover"
+                              className="size-13 rounded-[6px] border border-rule object-cover"
                             />
                           </Link>
                         ) : null}
@@ -268,7 +274,7 @@ export default async function ProjectDetailPage({
                         </p>
                       </div>
 
-                      <div className="flex flex-col gap-2 lg:col-span-3 lg:items-end">
+                      <div className="flex flex-col gap-1.5 lg:col-span-3 lg:items-end">
                         <div className="flex flex-wrap gap-1.5 lg:justify-end">
                           <Badge
                             tone={
@@ -277,18 +283,18 @@ export default async function ProjectDetailPage({
                                 : "editorial"
                             }
                           >
-                            <ShieldCheck aria-hidden="true" className="size-3" />
+                            <CheckCircle2 aria-hidden="true" className="size-3" />
                             <span>
                               {credit.acceptanceState === "accepted"
-                                ? "Accepted · Demo"
-                                : "Pending Confirmation · Demo"}
+                                ? "Confirmed (Demo)"
+                                : "Pending (Demo)"}
                             </span>
                           </Badge>
                           <Badge tone="outline">
                             {credit.visibility.replace("_", " ")}
                           </Badge>
                         </div>
-                        <p className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-ink-muted">
+                        <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
                           <Lock aria-hidden="true" className="size-3 shrink-0" />
                           <span>{formatCompensation(credit.compensation)}</span>
                         </p>
@@ -302,50 +308,48 @@ export default async function ProjectDetailPage({
         </div>
       </section>
 
-      {/* Preserving Distinction: Project Record vs Credit Record vs Portfolio Entry */}
+      {/* Project Record vs Credit Record vs Portfolio Entry */}
       <section aria-labelledby="triad-heading" className="space-y-4">
-        <div className="border-b border-rule pb-2">
+        <div className="border-b border-rule pb-3">
           <h2 id="triad-heading" className="type-h2 text-ink">
-            How This Project Appears Across CWID Layers
+            Record Structure &amp; Portfolio Curations
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
-            CWID separates the shared Project Record, individual Credit Records,
-            and personal Portfolio Entries so one contributor&apos;s framing never
-            overwrites another&apos;s work record.
+            CWID keeps the shared project record, each contributor&apos;s
+            accepted credit, and individual portfolio framing cleanly separated.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <Surface className="p-5 space-y-2">
-            <Badge tone="outline">1 · Project Record</Badge>
+          <Surface className="p-6 space-y-2">
+            <Badge tone="outline">1 · Shared Project Record</Badge>
             <h3 className="type-h3 text-ink">{project.title}</h3>
-            <p className="text-xs leading-relaxed text-ink-secondary">
-              Canonical metadata ({PROJECT_MEDIUM_LABELS[project.medium]},{" "}
-              {project.releaseYear}) shared neutrally by all {credits.length}{" "}
-              linked contributors and associated organisations.
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Canonical work metadata ({PROJECT_MEDIUM_LABELS[project.medium]},{" "}
+              {project.releaseYear}) connecting {credits.length} independent
+              contributors and associated organisations.
             </p>
           </Surface>
 
-          <Surface className="p-5 space-y-2">
-            <Badge tone="outline">2 · Credit Records ({credits.length})</Badge>
-            <h3 className="type-h3 text-ink">Contributor-Owned Attribution</h3>
-            <p className="text-xs leading-relaxed text-ink-secondary">
-              Each of the {credits.length} credits above is independently owned.
-              Neither {commissioningOrg?.name ?? "a client"} nor{" "}
-              {productionOrg?.name ?? "a producer"} can silently edit an
-              accepted credit.
+          <Surface className="p-6 space-y-2">
+            <Badge tone="outline">2 · Individual Credit Records</Badge>
+            <h3 className="type-h3 text-ink">Contributor-Owned</h3>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Each contributor governs their own role description, visibility,
+              and compensation disclosure—never silently overwritten by{" "}
+              {commissioningOrg?.name ?? productionOrg?.name ?? "a project owner"}.
             </p>
           </Surface>
 
-          <Surface tone="muted" className="p-5 space-y-2.5">
+          <Surface tone="muted" className="p-6 space-y-2.5">
             <Badge tone="outline">
               3 · Portfolio Entries ({portfolioEntries.length})
             </Badge>
-            <h3 className="type-h3 text-ink">Personal Curations</h3>
+            <h3 className="type-h3 text-ink">Personal Showcases</h3>
             {portfolioEntries.length === 0 ? (
-              <p className="text-xs leading-relaxed text-ink-secondary">
-                No contributors have highlighted this project as a featured
-                portfolio case study in the demonstration set yet.
+              <p className="text-sm text-ink-secondary">
+                No contributors have curated this project as a featured
+                portfolio case study in the demo dataset.
               </p>
             ) : (
               <ul className="space-y-2 text-xs">
@@ -354,12 +358,14 @@ export default async function ProjectDetailPage({
                   if (!owner) return null;
                   return (
                     <li key={entry.id} className="border-t border-rule pt-2">
-                      <p className="font-medium text-ink">{entry.customHeading}</p>
+                      <p className="font-semibold text-ink">
+                        {entry.customHeading}
+                      </p>
                       <p className="mt-0.5 text-ink-secondary">
                         Curated by{" "}
                         <Link
                           href={`/people/${owner.handle}`}
-                          className="text-accent hover:underline"
+                          className="font-medium text-accent hover:underline"
                         >
                           {owner.displayName}
                         </Link>

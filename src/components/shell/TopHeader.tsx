@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DIRECTORY_SECTIONS, WORKSPACE_SECTIONS } from "@/lib/navigation";
+import { Bell, MessageSquare, Search } from "lucide-react";
+import { PRIMARY_DISCOVERY_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import { SearchField } from "@/components/ui";
 import { MobileNavDrawer } from "./MobileNavDrawer";
+import { ProfileMenu } from "./ProfileMenu";
 
 function isSectionActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -13,39 +15,40 @@ function isSectionActive(pathname: string, href: string): boolean {
 }
 
 /**
- * Primary institutional masthead and responsive navigation bar.
- * Displays all eight CWID sections cleanly on desktop and collapses to an
- * accessible native <dialog> drawer on smaller viewports.
+ * Spacious editorial navigation bar:
+ * - Left: CWID wordmark
+ * - Primary nav: People, Projects, Organisations, Opportunities
+ * - Dedicated Search bar (non-overlapping flex slot)
+ * - Right: Messages, Notifications, Profile/Avatar menu
  */
 export function TopHeader() {
   const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-[82rem] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
-        <div className="flex items-center gap-4 min-w-0">
+      <div className="mx-auto flex h-16 w-full max-w-[84rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        {/* Left: Brand + Primary Navigation */}
+        <div className="flex items-center gap-6 lg:gap-8 shrink-0">
           <Link
             href="/"
-            className="group inline-flex items-baseline gap-2.5 shrink-0"
+            className="inline-flex items-baseline gap-1 shrink-0"
+            aria-label="CWID Home"
           >
-            <span className="font-display text-xl font-semibold tracking-tight text-ink">
+            <span className="font-display text-2xl font-semibold tracking-tight text-ink">
               CWID
             </span>
             <span
               aria-hidden="true"
-              className="hidden h-3.5 w-px bg-rule-strong sm:inline-block"
+              className="inline-block size-1.5 rounded-full bg-accent"
             />
-            <span className="hidden font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted sm:inline-block lg:hidden 2xl:inline-block">
-              Creative Work &amp; Identity
-            </span>
           </Link>
 
           <nav
             aria-label="Primary"
             className="hidden lg:flex lg:items-center lg:gap-1"
           >
-            <ul className="flex items-center gap-0.5">
-              {DIRECTORY_SECTIONS.map((item) => {
+            <ul className="flex items-center gap-1">
+              {PRIMARY_DISCOVERY_NAV.map((item) => {
                 const active = isSectionActive(pathname, item.href);
                 return (
                   <li key={item.id}>
@@ -53,7 +56,7 @@ export function TopHeader() {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative inline-flex items-center px-2.5 py-2 text-[0.8125rem] whitespace-nowrap transition-colors",
+                        "relative inline-flex items-center px-3 py-2 text-sm whitespace-nowrap transition-colors",
                         active
                           ? "nav-link-active font-semibold text-ink"
                           : "font-medium text-ink-secondary hover:text-ink",
@@ -63,40 +66,7 @@ export function TopHeader() {
                       {active ? (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-2.5 -bottom-[13px] h-[2px] bg-accent"
-                        />
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <span
-              aria-hidden="true"
-              className="mx-2 h-4 w-px bg-rule"
-            />
-
-            <ul className="flex items-center gap-0.5">
-              {WORKSPACE_SECTIONS.map((item) => {
-                const active = isSectionActive(pathname, item.href);
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "relative inline-flex items-center px-2.5 py-2 text-[0.8125rem] whitespace-nowrap transition-colors",
-                        active
-                          ? "nav-link-active font-semibold text-ink"
-                          : "font-medium text-ink-secondary hover:text-ink",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      {active ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-2.5 -bottom-[13px] h-[2px] bg-accent"
+                          className="absolute inset-x-3 -bottom-[14px] h-[2px] bg-accent"
                         />
                       ) : null}
                     </Link>
@@ -107,14 +77,60 @@ export function TopHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden xl:block xl:w-56 2xl:w-64">
-            <SearchField
-              compact
-              label="Quick search CWID"
-              placeholder="Search index…"
-            />
+        {/* Center/Right: Dedicated Search Slot (never overlaps nav) */}
+        <div className="hidden md:block flex-1 max-w-xs lg:max-w-sm">
+          <SearchField
+            compact
+            label="Search CWID"
+            placeholder="Search people, projects, studios…"
+          />
+        </div>
+
+        {/* Right: Utility Actions & Mobile Drawer */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            href="/search"
+            aria-label="Search CWID"
+            aria-current={isSectionActive(pathname, "/search") ? "page" : undefined}
+            className="touch-target inline-flex items-center justify-center rounded-[6px] p-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
+          >
+            <Search aria-hidden="true" className="size-4.5" strokeWidth={1.7} />
+          </Link>
+
+          <Link
+            href="/messages"
+            aria-label="Messages"
+            aria-current={isSectionActive(pathname, "/messages") ? "page" : undefined}
+            className={cn(
+              "touch-target inline-flex items-center justify-center rounded-[6px] p-2 transition-colors",
+              isSectionActive(pathname, "/messages")
+                ? "bg-accent-tint text-accent"
+                : "text-ink-secondary hover:bg-surface-muted hover:text-ink",
+            )}
+          >
+            <MessageSquare aria-hidden="true" className="size-4.5" strokeWidth={1.7} />
+          </Link>
+
+          <Link
+            href="/notifications"
+            aria-label="Notifications"
+            aria-current={
+              isSectionActive(pathname, "/notifications") ? "page" : undefined
+            }
+            className={cn(
+              "touch-target inline-flex items-center justify-center rounded-[6px] p-2 transition-colors",
+              isSectionActive(pathname, "/notifications")
+                ? "bg-accent-tint text-accent"
+                : "text-ink-secondary hover:bg-surface-muted hover:text-ink",
+            )}
+          >
+            <Bell aria-hidden="true" className="size-4.5" strokeWidth={1.7} />
+          </Link>
+
+          <div className="hidden sm:block">
+            <ProfileMenu />
           </div>
+
           <MobileNavDrawer />
         </div>
       </div>

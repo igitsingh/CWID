@@ -8,11 +8,6 @@ import { DIRECTORY_SECTIONS, WORKSPACE_SECTIONS } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import { SearchField } from "@/components/ui";
 
-/**
- * Native <dialog> modal navigation drawer for narrow viewports.
- * Uses showModal() so background inerting, Escape key handling, and focus restoration
- * are managed natively by the browser.
- */
 export function MobileNavDrawer() {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -33,7 +28,6 @@ export function MobileNavDrawer() {
     setIsOpen(false);
   }
 
-  // Close drawer automatically after route navigation.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog?.open) {
@@ -50,16 +44,16 @@ export function MobileNavDrawer() {
         aria-expanded={isOpen}
         aria-controls={drawerId}
         aria-label="Open navigation menu"
-        className="touch-target inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-muted lg:hidden"
+        className="touch-target inline-flex items-center gap-1.5 rounded-[6px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted lg:hidden"
       >
-        <Menu aria-hidden="true" className="size-4" strokeWidth={1.6} />
+        <Menu aria-hidden="true" className="size-4" strokeWidth={1.7} />
         <span>Menu</span>
       </button>
 
       <dialog
         ref={dialogRef}
         id={drawerId}
-        aria-label="CWID site navigation"
+        aria-label="CWID navigation menu"
         onClose={() => setIsOpen(false)}
         onClick={(event) => {
           if (event.target === dialogRef.current) {
@@ -72,11 +66,11 @@ export function MobileNavDrawer() {
           <div>
             <div className="flex items-center justify-between border-b border-rule pb-4">
               <div>
-                <p className="font-display text-lg font-medium tracking-tight text-ink">
+                <p className="font-display text-xl font-semibold tracking-tight text-ink">
                   CWID
                 </p>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink-muted">
-                  Index & Workspace
+                <p className="text-xs text-ink-secondary">
+                  Creative Work &amp; Identity Database
                 </p>
               </div>
               <button
@@ -84,20 +78,20 @@ export function MobileNavDrawer() {
                 autoFocus
                 onClick={closeDrawer}
                 aria-label="Close navigation menu"
-                className="touch-target inline-flex items-center justify-center rounded-[2px] border border-rule p-2 text-ink-secondary hover:bg-surface-muted hover:text-ink"
+                className="touch-target inline-flex items-center justify-center rounded-[6px] border border-rule p-2 text-ink-secondary hover:bg-surface-muted hover:text-ink"
               >
-                <X aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                <X aria-hidden="true" className="size-4" strokeWidth={1.7} />
               </button>
             </div>
 
             <div className="mt-4">
-              <SearchField label="Search CWID" placeholder="Search index…" />
+              <SearchField label="Search CWID" placeholder="Search CWID…" />
             </div>
 
-            <nav aria-label="Mobile navigation" className="mt-6 space-y-6">
+            <nav aria-label="Mobile drawer navigation" className="mt-6 space-y-6">
               <div>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-muted">
-                  Directory
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                  Explore
                 </p>
                 <ul className="mt-2 divide-y divide-rule border-y border-rule">
                   {DIRECTORY_SECTIONS.map((item) => {
@@ -120,8 +114,8 @@ export function MobileNavDrawer() {
                         >
                           <span>{item.label}</span>
                           {isActive ? (
-                            <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent">
-                              Active
+                            <span className="text-xs font-medium text-accent">
+                              Current
                             </span>
                           ) : null}
                         </Link>
@@ -132,7 +126,7 @@ export function MobileNavDrawer() {
               </div>
 
               <div>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-muted">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
                   Workspace
                 </p>
                 <ul className="mt-2 divide-y divide-rule border-y border-rule">
@@ -153,8 +147,8 @@ export function MobileNavDrawer() {
                         >
                           <span>{item.label}</span>
                           {isActive ? (
-                            <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent">
-                              Active
+                            <span className="text-xs font-medium text-accent">
+                              Current
                             </span>
                           ) : null}
                         </Link>
@@ -166,8 +160,8 @@ export function MobileNavDrawer() {
             </nav>
           </div>
 
-          <p className="mt-8 border-t border-rule pt-4 text-xs text-ink-muted">
-            Milestone 1 · Foundation Shell · Your work. Your identity.
+          <p className="mt-8 border-t border-rule pt-4 text-xs text-ink-secondary">
+            Your work. Your identity. · Demonstration environment
           </p>
         </div>
       </dialog>

@@ -9,9 +9,6 @@ export interface StatusNoticeProps {
   readonly className?: string;
 }
 
-/**
- * Restrained architectural notice banner with explicit icon + text label (WCAG 1.4.1).
- */
 export function StatusNotice({
   title,
   children,
@@ -21,24 +18,23 @@ export function StatusNotice({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-[2px] border px-4 py-3 text-sm",
+        "flex items-start gap-3 rounded-[6px] border px-4 py-3.5 text-sm",
         tone === "editorial"
-          ? "border-editorial/30 bg-editorial-tint text-ink"
-          : "border-rule bg-surface-muted text-ink-secondary",
+          ? "border-accent/25 bg-accent-tint text-ink"
+          : "border-rule bg-surface text-ink-secondary shadow-[0_1px_2px_rgba(23,23,23,0.02)]",
         className,
       )}
     >
       <Info
         aria-hidden="true"
-        className={cn(
-          "mt-0.5 size-4 shrink-0",
-          tone === "editorial" ? "text-editorial" : "text-accent",
-        )}
-        strokeWidth={1.6}
+        className="mt-0.5 size-4 shrink-0 text-accent"
+        strokeWidth={1.7}
       />
-      <div className="space-y-1">
-        <p className="font-medium text-ink">{title}</p>
-        <div className="text-xs leading-relaxed text-ink-secondary">{children}</div>
+      <div className="space-y-0.5">
+        <p className="font-semibold text-ink">{title}</p>
+        <div className="text-xs leading-relaxed text-ink-secondary">
+          {children}
+        </div>
       </div>
     </div>
   );

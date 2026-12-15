@@ -74,7 +74,7 @@ export function NotificationsPreviewView() {
               type="button"
               onClick={() => setFilter(tab.value as "all" | "credit" | "project")}
               aria-pressed={filter === tab.value}
-              className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`rounded-[6px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                 filter === tab.value
                   ? "border-accent bg-accent text-accent-ink"
                   : "border-rule bg-surface text-ink-secondary hover:border-rule-strong hover:text-ink"

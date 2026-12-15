@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Globe, MapPin, RotateCcw } from "lucide-react";
 import {
@@ -52,13 +52,13 @@ export function OrganisationsDirectoryView() {
 
   return (
     <div className="space-y-8">
-      <Surface tone="muted" className="p-5 sm:p-6 space-y-4">
+      <Surface className="p-5 sm:p-6 space-y-4">
         <search>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="flex flex-col gap-1.5 md:col-span-2">
               <label
                 htmlFor="orgs-search"
-                className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted"
+                className="text-xs font-medium text-ink-secondary"
               >
                 Search organisations by name, city, or discipline
               </label>
@@ -68,7 +68,7 @@ export function OrganisationsDirectoryView() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. North Pier, Paris, Documentary, Studio…"
-                className="min-block-size-[2.5rem] w-full rounded-[2px] border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted hover:border-rule-strong focus:border-accent"
+                className="min-block-size-[2.5rem] w-full rounded-[6px] border border-rule bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-secondary hover:border-rule-strong focus:border-accent"
               />
             </div>
 
@@ -87,9 +87,9 @@ export function OrganisationsDirectoryView() {
         </search>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-          <p role="status" aria-live="polite" className="text-xs text-ink-secondary">
-            Showing <strong>{filteredOrgs.length}</strong> of{" "}
-            {DEMO_ORGANISATIONS.length} demonstration organisations
+          <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
+            Showing <strong className="text-ink">{filteredOrgs.length}</strong>{" "}
+            of {DEMO_ORGANISATIONS.length} demonstration organisations
           </p>
           {hasFilters ? (
             <Button
@@ -108,7 +108,7 @@ export function OrganisationsDirectoryView() {
       </Surface>
 
       {filteredOrgs.length === 0 ? (
-        <Surface className="p-8 text-center space-y-3">
+        <Surface className="p-10 text-center space-y-3">
           <h2 className="type-h3 text-ink">No matching organisations</h2>
           <p className="text-sm text-ink-secondary">
             Clear your search or select another organisation type.
@@ -135,22 +135,25 @@ export function OrganisationsDirectoryView() {
             return (
               <article
                 key={org.id}
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface p-6"
+                className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
               >
-                <div className="space-y-4">
+                <div className="p-6 space-y-4">
                   <div className="flex items-start gap-4">
-                    <Link href={`/organisations/${org.slug}`} className="shrink-0">
+                    <Link
+                      href={`/organisations/${org.slug}`}
+                      className="shrink-0"
+                    >
                       <Image
                         src={org.logoUrl}
                         alt={`${org.name} emblem`}
-                        width={64}
-                        height={64}
+                        width={68}
+                        height={68}
                         unoptimized
-                        className="size-16 rounded-[2px] border border-rule object-cover"
+                        className="size-17 rounded-[6px] border border-rule object-cover"
                       />
                     </Link>
 
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <Badge tone="outline">
                         {ORGANISATION_TYPE_LABELS[org.organisationType]}
                       </Badge>
@@ -162,7 +165,7 @@ export function OrganisationsDirectoryView() {
                           {org.name}
                         </Link>
                       </h2>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
                         <span className="inline-flex items-center gap-1">
                           <MapPin aria-hidden="true" className="size-3.5" />
                           <span>{org.headquartersLabel}</span>
@@ -180,11 +183,11 @@ export function OrganisationsDirectoryView() {
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-rule pt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="space-y-1.5">
-                    <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
-                      Selected Projects ({projects.length}) · Associated Crew (
-                      {professionals.length})
+                <div className="border-t border-rule bg-surface-muted/50 px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                      {projects.length} Selected Projects · {professionals.length}{" "}
+                      Associated Crew
                     </p>
                     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
                       {projects.slice(0, 3).map((project) => (
@@ -202,9 +205,9 @@ export function OrganisationsDirectoryView() {
 
                   <Link
                     href={`/organisations/${org.slug}`}
-                    className="inline-flex items-center gap-1 shrink-0 font-mono text-xs font-medium text-accent hover:underline"
+                    className="inline-flex items-center gap-1 shrink-0 text-xs font-semibold text-accent hover:underline"
                   >
-                    <span>Organisation profile</span>
+                    <span>View organisation</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
                   </Link>
                 </div>

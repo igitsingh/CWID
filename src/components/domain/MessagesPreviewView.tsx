@@ -108,7 +108,7 @@ export function MessagesPreviewView() {
                   active ? "bg-accent-tint/60" : "hover:bg-surface-muted"
                 }`}
               >
-                <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent">
+                <p className="text-xs font-medium text-accent">
                   {thread.contextLabel}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-ink">
@@ -153,7 +153,7 @@ export function MessagesPreviewView() {
                 {activeThread.previewLines.map((line) => (
                   <div
                     key={line.text}
-                    className="rounded-[2px] border border-rule bg-canvas p-4 space-y-1"
+                    className="rounded-[6px] border border-rule bg-canvas p-4 space-y-1"
                   >
                     <p className="font-mono text-xs font-medium text-ink">
                       {line.speaker}

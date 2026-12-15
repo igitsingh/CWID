@@ -12,7 +12,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A 24-minute observational documentary following coastal ceramicists and boatwrights adapting traditional workshops to tidal shifts.",
     description:
       "Filmed over two winter seasons on 16mm and large-format digital, Kiln & Harbour documents four independent workshops navigating rising harbour tides without losing generational craft processes.",
-    artworkUrl: "/media/projects/kiln-and-harbour.svg",
+    artworkUrl: "/media/projects/kiln-and-harbour.jpg",
     runtimeOrFormat: "24 min · 16mm / Digital",
     commissioningOrganisationId: "org-north-pier-unit",
     productionOrganisationId: "org-north-pier-unit",
@@ -29,7 +29,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A 6-minute brand film and optical field study testing prime cinema lenses in alpine dusk conditions.",
     description:
       "Commissioned by Meridian Optics and art-directed by Atelier Sable, Meridian 09 pairs unscripted lens testing in mountain workshops with precision optical macro photography.",
-    artworkUrl: "/media/projects/meridian-09.svg",
+    artworkUrl: "/media/projects/meridian-09.jpg",
     runtimeOrFormat: "6 min · Brand Film & Spot",
     commissioningOrganisationId: "org-meridian-optics",
     productionOrganisationId: "org-north-pier-unit",
@@ -46,7 +46,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A four-part limited digital series profiling night-shift architectural restoration crews across European transit halls.",
     description:
       "Produced for streaming release with bespoke main title typography and modular post-production workflows handled in London and Tokyo.",
-    artworkUrl: "/media/projects/afterlight.svg",
+    artworkUrl: "/media/projects/afterlight.jpg",
     runtimeOrFormat: "4 × 18 min · Digital Series",
     commissioningOrganisationId: "org-north-pier-unit",
     productionOrganisationId: "org-kestrel-post",
@@ -63,7 +63,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A 38-minute investigative YouTube documentary examining how small design and manufacturing studios stay independent.",
     description:
       "Written and hosted by Nia Okafor for Quiet Economy Press, combining on-location factory interviews, archival balance sheets, and paced narrative editing.",
-    artworkUrl: "/media/projects/the-quiet-economy.svg",
+    artworkUrl: "/media/projects/the-quiet-economy.jpg",
     runtimeOrFormat: "38 min · YouTube Documentary",
     commissioningOrganisationId: "org-quiet-press",
     productionOrganisationId: "org-quiet-press",
@@ -80,7 +80,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A six-episode narrative audio documentary exploring maritime radio operators, sound archives, and oral histories.",
     description:
       "Recorded across Atlantic coastal stations and mixed with bespoke binaural field tapes so voices and maritime acoustics hold equal narrative weight.",
-    artworkUrl: "/media/projects/signal-and-salt.svg",
+    artworkUrl: "/media/projects/signal-and-salt.jpg",
     runtimeOrFormat: "6 × 32 min · Narrative Podcast",
     commissioningOrganisationId: "org-quiet-press",
     productionOrganisationId: "org-quiet-press",
@@ -97,7 +97,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "Medium-format still photography campaign examining dyed raw textiles alongside precision optical glass.",
     description:
       "Art-directed in Paris and shot on location, bridging print lookbooks, gallery exhibition plates, and digital campaign assets.",
-    artworkUrl: "/media/projects/loom-and-mineral.svg",
+    artworkUrl: "/media/projects/loom-and-mineral.jpg",
     runtimeOrFormat: "28 Plates · Print & Digital Campaign",
     commissioningOrganisationId: "org-meridian-optics",
     productionOrganisationId: "org-atelier-sable",
@@ -131,7 +131,7 @@ export const DEMO_PROJECTS: readonly ProjectRecord[] = [
       "A 140-page editorial print & digital monograph indexing independent cinema labs, bookbinders, and sound stages.",
     description:
       "Curated and published by Quiet Economy Press with typographic layouts and technical diagrams designed in Tokyo.",
-    artworkUrl: "/media/projects/atlas-of-craft.svg",
+    artworkUrl: "/media/projects/atlas-of-craft.jpg",
     runtimeOrFormat: "140 pp · Print & Digital Monograph",
     commissioningOrganisationId: "org-quiet-press",
     productionOrganisationId: "org-quiet-press",

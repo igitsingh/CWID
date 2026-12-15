@@ -13,9 +13,6 @@ export interface SelectFieldProps
   readonly options: readonly SelectOption[];
 }
 
-/**
- * Accessible native <select> filter control with stacked <label> and custom chevron.
- */
 export function SelectField({
   label,
   options,
@@ -30,14 +27,14 @@ export function SelectField({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label
         htmlFor={selectId}
-        className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted"
+        className="text-xs font-medium text-ink-secondary"
       >
         {label}
       </label>
       <div className="relative">
         <select
           id={selectId}
-          className="touch-target min-block-size-[2.5rem] w-full appearance-none rounded-[2px] border border-rule bg-surface py-2 ps-3 pe-9 text-sm text-ink transition-colors hover:border-rule-strong focus:border-accent"
+          className="touch-target min-block-size-[2.5rem] w-full appearance-none rounded-[6px] border border-rule bg-surface py-2 ps-3 pe-9 text-sm text-ink transition-colors hover:border-rule-strong focus:border-accent"
           {...props}
         >
           {options.map((opt) => (
@@ -48,7 +45,7 @@ export function SelectField({
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 inset-inline-end-2.5 my-auto size-4 text-ink-muted"
+          className="pointer-events-none absolute inset-y-0 inset-inline-end-2.5 my-auto size-4 text-ink-secondary"
           strokeWidth={1.6}
         />
       </div>

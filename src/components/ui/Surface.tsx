@@ -9,14 +9,13 @@ export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const TONE_CLASSES: Record<SurfaceTone, string> = {
-  paper: "bg-surface text-ink",
+  paper: "bg-surface text-ink shadow-[0_1px_2px_rgba(23,23,23,0.03)]",
   muted: "bg-surface-muted text-ink",
   canvas: "bg-canvas text-ink",
 };
 
 /**
- * Architectural surface block with crisp 1px hairlines and minimal corner radius.
- * Avoids heavy drop shadows and generic SaaS card aesthetics.
+ * Clean editorial container surface with restrained borders and gentle depth.
  */
 export function Surface({
   tone = "paper",
@@ -28,7 +27,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        "rounded-[2px]",
+        "rounded-[6px]",
         TONE_CLASSES[tone],
         bordered && "border border-rule",
         className,

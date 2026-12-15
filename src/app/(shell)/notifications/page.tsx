@@ -12,7 +12,7 @@ export default function NotificationsPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
-        indexCode="CWID · 07 / NOTIFICATIONS"
+        indexCode="Notifications"
         title="Notifications"
         lead="High-signal operational updates for credit invitations, consent requests, and opportunity deadlines."
         statusLabel="Auth-Gated Preview"

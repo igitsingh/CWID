@@ -1,0 +1,102 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useId } from "react";
+import { ChevronDown, UserCheck } from "lucide-react";
+import { AuthActionButton } from "@/components/ui";
+
+/**
+ * Desktop Profile / Avatar menu using native Popover API.
+ * Links cleanly to the demo workspace (/profile), public profile, messages, and notifications.
+ */
+export function ProfileMenu() {
+  const menuId = useId();
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        popoverTarget={menuId}
+        className="touch-target inline-flex items-center gap-2 rounded-[6px] border border-rule bg-surface px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-rule-strong hover:bg-surface-muted"
+        aria-label="Open profile menu"
+      >
+        <Image
+          src="/media/people/tomasz-kowalski.jpg"
+          alt="Demo profile avatar"
+          width={26}
+          height={26}
+          unoptimized
+          className="size-6.5 rounded-[4px] object-cover"
+        />
+        <span className="hidden xl:inline text-xs font-medium text-ink">
+          Profile
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-3.5 text-ink-secondary"
+          strokeWidth={1.7}
+        />
+      </button>
+
+      <div
+        id={menuId}
+        popover="auto"
+        className="fixed inset-auto inset-block-start-16 inset-inline-end-4 sm:inset-inline-end-6 lg:inset-inline-end-10 m-0 w-72 rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_12px_32px_rgba(23,23,23,0.1)]"
+      >
+        <div className="border-b border-rule bg-surface-muted/70 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <UserCheck aria-hidden="true" className="size-3.5 text-accent" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              Demonstration Preview
+            </span>
+          </div>
+          <p className="mt-1 text-sm font-semibold text-ink">
+            Tomasz Kowalski
+          </p>
+          <p className="text-xs text-ink-secondary">
+            Director of Photography · Demo session
+          </p>
+        </div>
+
+        <nav aria-label="Account menu" className="p-2 space-y-0.5 text-sm">
+          <Link
+            href="/profile"
+            className="block rounded-[4px] px-3 py-2 font-medium text-ink transition-colors hover:bg-surface-muted"
+          >
+            My Profile &amp; Credit Controls
+          </Link>
+          <Link
+            href="/people/tomasz-kowalski"
+            className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            View Public Profile
+          </Link>
+          <Link
+            href="/messages"
+            className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            Messages
+          </Link>
+          <Link
+            href="/notifications"
+            className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            Notifications
+          </Link>
+        </nav>
+
+        <div className="border-t border-rule p-3">
+          <AuthActionButton
+            label="Sign in / Create Identity"
+            variant="primary"
+            size="sm"
+            className="w-full"
+            actionTitle="Sign In or Create Your CWID Identity"
+            actionSummary="Authentication and personal account workspaces launch with Supabase Auth in Milestone 3. Use the Profile workspace to preview contributor credit controls."
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

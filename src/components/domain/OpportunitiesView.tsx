@@ -147,7 +147,7 @@ export function OpportunitiesView() {
     return (
       <article
         key={opp.id}
-        className="flex flex-col gap-5 rounded-[2px] border border-rule bg-surface p-6 transition-colors hover:border-rule-strong lg:flex-row lg:items-start lg:justify-between"
+        className="flex flex-col gap-5 rounded-[6px] border border-rule bg-surface p-6 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-rule-strong lg:flex-row lg:items-start lg:justify-between"
       >
         <div className="space-y-3 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -182,17 +182,15 @@ export function OpportunitiesView() {
 
           <dl className="grid grid-cols-1 gap-x-6 gap-y-2 pt-1 text-xs sm:grid-cols-3">
             <div>
-              <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
-                Issued by
-              </dt>
-              <dd className="mt-0.5 font-medium text-ink">
+              <dt className="font-medium text-ink-secondary">Issued by</dt>
+              <dd className="mt-0.5 font-semibold text-ink">
                 <Link href={issuerHref} className="text-accent hover:underline">
                   {opp.issuerName}
                 </Link>
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
+              <dt className="font-medium text-ink-secondary">
                 Location &amp; Arrangement
               </dt>
               <dd className="mt-0.5 text-ink">
@@ -200,7 +198,7 @@ export function OpportunitiesView() {
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
+              <dt className="font-medium text-ink-secondary">
                 Compensation Disclosure
               </dt>
               <dd className="mt-0.5 font-medium text-ink">
@@ -211,10 +209,8 @@ export function OpportunitiesView() {
         </div>
 
         <div className="flex flex-col items-start gap-3 shrink-0 lg:items-end">
-          <div className="text-xs text-ink-muted lg:text-end">
-            <p className="font-mono uppercase tracking-wider text-[0.6875rem]">
-              Application Deadline
-            </p>
+          <div className="text-xs text-ink-secondary lg:text-end">
+            <p className="font-medium">Application Deadline</p>
             <p className="mt-0.5 font-mono text-sm font-medium text-ink">
               {opp.deadlineLabel}
             </p>
@@ -226,7 +222,7 @@ export function OpportunitiesView() {
             size="sm"
             onClick={() => openOpportunity(opp)}
           >
-            <span>View full scope</span>
+            <span>View brief</span>
             <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </Button>
         </div>
@@ -236,13 +232,13 @@ export function OpportunitiesView() {
 
   return (
     <div className="space-y-8">
-      <Surface tone="muted" className="p-5 sm:p-6 space-y-5">
+      <Surface className="p-5 sm:p-6 space-y-5">
         <search>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
             <div className="flex flex-col gap-1.5 lg:col-span-2">
               <label
                 htmlFor="opps-search"
-                className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted"
+                className="text-xs font-medium text-ink-secondary"
               >
                 Search roles, organisations, or scope
               </label>
@@ -252,7 +248,7 @@ export function OpportunitiesView() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. Colorist, Retainer, Bristol, YouTube…"
-                className="min-block-size-[2.5rem] w-full rounded-[2px] border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted hover:border-rule-strong focus:border-accent"
+                className="min-block-size-[2.5rem] w-full rounded-[6px] border border-rule bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-secondary hover:border-rule-strong focus:border-accent"
               />
             </div>
 
@@ -277,7 +273,10 @@ export function OpportunitiesView() {
               options={[
                 { value: "all", label: "Paid & Collaborations" },
                 { value: "paid", label: "Paid Employment & Commissions" },
-                { value: "unpaid_collaboration", label: "Unpaid Creative Collaborations" },
+                {
+                  value: "unpaid_collaboration",
+                  label: "Unpaid Creative Collaborations",
+                },
               ]}
             />
 
@@ -300,18 +299,19 @@ export function OpportunitiesView() {
         </search>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-          <p role="status" aria-live="polite" className="text-xs text-ink-secondary">
-            Showing <strong>{filteredOpportunities.length}</strong> of{" "}
-            {DEMO_OPPORTUNITIES.length} demonstration opportunities
+          <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
+            Showing{" "}
+            <strong className="text-ink">{filteredOpportunities.length}</strong>{" "}
+            of {DEMO_OPPORTUNITIES.length} demonstration opportunities
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <label
                 htmlFor="opps-sort"
-                className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted"
+                className="text-xs font-medium text-ink-secondary"
               >
-                Sort
+                Sort by
               </label>
               <select
                 id="opps-sort"
@@ -319,7 +319,7 @@ export function OpportunitiesView() {
                 onChange={(e) =>
                   setSortBy(e.target.value as "deadline_asc" | "title_asc")
                 }
-                className="rounded-[2px] border border-rule bg-surface px-2.5 py-1.5 text-xs text-ink"
+                className="rounded-[6px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink"
               >
                 <option value="deadline_asc">Deadline (Soonest)</option>
                 <option value="title_asc">Title (A–Z)</option>
@@ -337,7 +337,7 @@ export function OpportunitiesView() {
       </Surface>
 
       {filteredOpportunities.length === 0 ? (
-        <Surface className="p-8 text-center space-y-3">
+        <Surface className="p-10 text-center space-y-3">
           <h2 className="type-h3 text-ink">No matching opportunities</h2>
           <p className="text-sm text-ink-secondary">
             Try resetting the format, compensation, or work-arrangement filters.
@@ -352,39 +352,35 @@ export function OpportunitiesView() {
         <div className="space-y-10">
           {paidList.length > 0 ? (
             <section aria-labelledby="paid-opps-heading" className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
                 <div>
                   <h2 id="paid-opps-heading" className="type-h2 text-ink">
                     Paid Employment, Commissions &amp; Crew Calls ({paidList.length})
                   </h2>
-                  <p className="mt-0.5 text-xs text-ink-secondary">
-                    Scoped engagements with explicit day rates, salaries, retainers, or commissioning budgets.
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    Scoped roles with explicit day rates, salaries, retainers, or commissioning budgets.
                   </p>
                 </div>
                 <Badge tone="accent">Paid</Badge>
               </div>
-              <div className="space-y-4">
-                {paidList.map(renderOpportunityRow)}
-              </div>
+              <div className="space-y-4">{paidList.map(renderOpportunityRow)}</div>
             </section>
           ) : null}
 
           {collabList.length > 0 ? (
             <section aria-labelledby="collab-opps-heading" className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
                 <div>
                   <h2 id="collab-opps-heading" className="type-h2 text-ink">
                     Unpaid Creative Collaborations ({collabList.length})
                   </h2>
-                  <p className="mt-0.5 text-xs text-ink-secondary">
-                    Explicitly separated from paid employment: independent co-productions and equal-credit / revenue-share collaborations.
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    Kept strictly separate from paid employment: co-productions and equal-credit / revenue-share collaborations.
                   </p>
                 </div>
                 <Badge tone="editorial">Unpaid / Co-Owned</Badge>
               </div>
-              <div className="space-y-4">
-                {collabList.map(renderOpportunityRow)}
-              </div>
+              <div className="space-y-4">{collabList.map(renderOpportunityRow)}</div>
             </section>
           ) : null}
         </div>
@@ -410,7 +406,7 @@ export function OpportunitiesView() {
             event.clientY > rect.bottom;
           if (outside) closeOpportunity();
         }}
-        className="m-auto w-[min(42rem,calc(100dvw-2rem))] rounded-[2px] border border-rule-strong bg-surface p-0 text-ink shadow-none"
+        className="m-auto w-[min(42rem,calc(100dvw-2rem))] rounded-[6px] border border-rule-strong bg-surface p-0 text-ink shadow-[0_20px_50px_rgba(23,23,23,0.18)]"
       >
         {activeOpp ? (
           <div>
@@ -434,9 +430,9 @@ export function OpportunitiesView() {
                 autoFocus
                 onClick={closeOpportunity}
                 aria-label="Close opportunity detail"
-                className="touch-target inline-flex items-center justify-center rounded-[2px] border border-rule p-1.5 text-ink-secondary hover:bg-surface hover:text-ink"
+                className="touch-target inline-flex items-center justify-center rounded-[6px] border border-rule bg-surface p-1.5 text-ink-secondary hover:text-ink"
               >
-                <X aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                <X aria-hidden="true" className="size-4" strokeWidth={1.7} />
               </button>
             </div>
 
@@ -454,7 +450,7 @@ export function OpportunitiesView() {
                         : `/people/${activeOpp.issuerSlug}`
                     }
                     onClick={closeOpportunity}
-                    className="font-medium text-accent hover:underline"
+                    className="font-semibold text-accent hover:underline"
                   >
                     {activeOpp.issuerName}
                   </Link>
@@ -463,19 +459,19 @@ export function OpportunitiesView() {
 
               <dl className="grid grid-cols-1 gap-4 border-y border-rule py-4 text-xs sm:grid-cols-2">
                 <div>
-                  <dt className="font-mono uppercase tracking-wider text-ink-muted">
+                  <dt className="font-medium text-ink-secondary">
                     Compensation Disclosure
                   </dt>
-                  <dd className="mt-1 text-sm font-medium text-ink">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {activeOpp.compensationSummary}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono uppercase tracking-wider text-ink-muted">
+                  <dt className="font-medium text-ink-secondary">
                     Location &amp; Arrangement
                   </dt>
                   <dd className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink">
-                    <MapPin aria-hidden="true" className="size-3.5 text-ink-muted" />
+                    <MapPin aria-hidden="true" className="size-3.5 text-ink-secondary" />
                     <span>
                       {activeOpp.locationLabel} ·{" "}
                       {activeOpp.locationModel.replace("_", "-")}
@@ -483,7 +479,7 @@ export function OpportunitiesView() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono uppercase tracking-wider text-ink-muted">
+                  <dt className="font-medium text-ink-secondary">
                     Production Timeline
                   </dt>
                   <dd className="mt-1 text-sm text-ink">
@@ -491,11 +487,9 @@ export function OpportunitiesView() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono uppercase tracking-wider text-ink-muted">
-                    Deadline
-                  </dt>
+                  <dt className="font-medium text-ink-secondary">Deadline</dt>
                   <dd className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm text-ink">
-                    <Calendar aria-hidden="true" className="size-3.5 text-ink-muted" />
+                    <Calendar aria-hidden="true" className="size-3.5 text-ink-secondary" />
                     <span>{activeOpp.deadlineLabel}</span>
                   </dd>
                 </div>
@@ -515,7 +509,7 @@ export function OpportunitiesView() {
                     <li key={item} className="flex items-start gap-2.5">
                       <span
                         aria-hidden="true"
-                        className="mt-2 size-1.5 shrink-0 bg-accent"
+                        className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
                       />
                       <span>{item}</span>
                     </li>
@@ -524,8 +518,8 @@ export function OpportunitiesView() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-                <span className="font-mono text-[0.7rem] text-ink-muted">
-                  Demonstration brief · No live submission backend yet
+                <span className="text-xs text-ink-secondary">
+                  Demonstration brief · Auth required to apply
                 </span>
                 <div className="flex items-center gap-2.5">
                   <Button variant="ghost" size="sm" onClick={closeOpportunity}>
@@ -536,7 +530,7 @@ export function OpportunitiesView() {
                     variant="primary"
                     size="sm"
                     actionTitle={`Apply for "${activeOpp.title}"`}
-                    actionSummary="Submitting applications and attaching Portfolio Entries requires an authenticated CWID account, arriving in Milestone 3 with Supabase Auth and PostgreSQL."
+                    actionSummary="Submitting applications and attaching Portfolio Entries requires an authenticated CWID account, arriving in Milestone 3 with Supabase Auth."
                   />
                 </div>
               </div>

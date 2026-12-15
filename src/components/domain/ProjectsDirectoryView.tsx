@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Users } from "lucide-react";
 import {
   DEMO_PROJECTS,
   PROJECT_MEDIUM_LABELS,
@@ -105,13 +105,13 @@ export function ProjectsDirectoryView() {
 
   return (
     <div className="space-y-8">
-      <Surface tone="muted" className="p-5 sm:p-6 space-y-5">
+      <Surface className="p-5 sm:p-6 space-y-5">
         <search>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col gap-1.5 lg:col-span-2">
               <label
                 htmlFor="projects-search"
-                className="font-mono text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted"
+                className="text-xs font-medium text-ink-secondary"
               >
                 Search projects, contributors, or organisations
               </label>
@@ -121,7 +121,7 @@ export function ProjectsDirectoryView() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. Documentary, Meridian, Mei-Ling, Podcast…"
-                className="min-block-size-[2.5rem] w-full rounded-[2px] border border-rule bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted hover:border-rule-strong focus:border-accent"
+                className="min-block-size-[2.5rem] w-full rounded-[6px] border border-rule bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-secondary hover:border-rule-strong focus:border-accent"
               />
             </div>
 
@@ -149,16 +149,19 @@ export function ProjectsDirectoryView() {
           </div>
         </search>
 
-        {/* Category quick pills */}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick category filter">
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Quick category filter"
+        >
           <button
             type="button"
             onClick={() => setCategoryFilter("all")}
             aria-pressed={categoryFilter === "all"}
-            className={`rounded-[2px] border px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`rounded-[6px] border px-3 py-1.5 text-xs font-medium transition-colors ${
               categoryFilter === "all"
                 ? "border-accent bg-accent text-accent-ink"
-                : "border-rule bg-surface text-ink-secondary hover:border-rule-strong hover:text-ink"
+                : "border-rule bg-canvas text-ink-secondary hover:border-rule-strong hover:text-ink"
             }`}
           >
             All ({DEMO_PROJECTS.length})
@@ -169,10 +172,10 @@ export function ProjectsDirectoryView() {
               type="button"
               onClick={() => setCategoryFilter(cat.value)}
               aria-pressed={categoryFilter === cat.value}
-              className={`rounded-[2px] border px-2.5 py-1 font-mono text-xs transition-colors ${
+              className={`rounded-[6px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                 categoryFilter === cat.value
                   ? "border-accent bg-accent text-accent-ink"
-                  : "border-rule bg-surface text-ink-secondary hover:border-rule-strong hover:text-ink"
+                  : "border-rule bg-canvas text-ink-secondary hover:border-rule-strong hover:text-ink"
               }`}
             >
               {cat.label}
@@ -181,18 +184,18 @@ export function ProjectsDirectoryView() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-          <p role="status" aria-live="polite" className="text-xs text-ink-secondary">
-            Showing <strong>{filteredProjects.length}</strong> of{" "}
-            {DEMO_PROJECTS.length} demonstration projects
+          <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
+            Showing <strong className="text-ink">{filteredProjects.length}</strong>{" "}
+            of {DEMO_PROJECTS.length} demonstration projects
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <label
                 htmlFor="projects-sort"
-                className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-muted"
+                className="text-xs font-medium text-ink-secondary"
               >
-                Sort
+                Sort by
               </label>
               <select
                 id="projects-sort"
@@ -202,7 +205,7 @@ export function ProjectsDirectoryView() {
                     e.target.value as "year_desc" | "year_asc" | "title_asc",
                   )
                 }
-                className="rounded-[2px] border border-rule bg-surface px-2.5 py-1.5 text-xs text-ink"
+                className="rounded-[6px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink"
               >
                 <option value="year_desc">Newest First</option>
                 <option value="year_asc">Oldest First</option>
@@ -221,10 +224,10 @@ export function ProjectsDirectoryView() {
       </Surface>
 
       {filteredProjects.length === 0 ? (
-        <Surface className="p-8 text-center space-y-3">
-          <h2 className="type-h3 text-ink">No demonstration projects in this category</h2>
+        <Surface className="p-10 text-center space-y-3">
+          <h2 className="type-h3 text-ink">No demonstration projects match</h2>
           <p className="text-sm text-ink-secondary">
-            The selected category or query has no matching demonstration records yet. Clear filters to view all eight works.
+            Clear your filters to explore all eight creative projects.
           </p>
           <div>
             <Button variant="secondary" size="sm" onClick={resetFilters}>
@@ -233,7 +236,7 @@ export function ProjectsDirectoryView() {
           </div>
         </Surface>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project) => {
             const credits = getCreditsForProject(project.id);
             const commissioningOrg = project.commissioningOrganisationId
@@ -242,35 +245,32 @@ export function ProjectsDirectoryView() {
             const productionOrg = project.productionOrganisationId
               ? getOrganisationById(project.productionOrganisationId)
               : null;
+            const primaryOrg = commissioningOrg ?? productionOrg;
 
             return (
               <article
                 key={project.id}
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface"
+                className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
               >
                 <div>
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="block border-b border-rule"
-                  >
+                  <Link href={`/projects/${project.slug}`} className="block">
                     <Image
                       src={project.artworkUrl}
                       alt={`${project.title} project artwork`}
                       width={800}
                       height={500}
                       unoptimized
-                      className="aspect-[16/10] w-full object-cover"
+                      className="aspect-[16/10] w-full border-b border-rule object-cover"
                     />
                   </Link>
 
-                  <div className="p-6 space-y-3">
+                  <div className="p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge tone="outline">
-                        {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
-                        {project.releaseYear}
+                        {PROJECT_MEDIUM_LABELS[project.medium]}
                       </Badge>
-                      <span className="font-mono text-xs text-ink-muted">
-                        {project.runtimeOrFormat}
+                      <span className="font-mono text-xs text-ink-secondary">
+                        {project.releaseYear}
                       </span>
                     </div>
 
@@ -289,54 +289,46 @@ export function ProjectsDirectoryView() {
                   </div>
                 </div>
 
-                <div className="border-t border-rule bg-surface-muted/50 px-6 py-4 space-y-3">
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
-                    {commissioningOrg ? (
-                      <span className="text-ink-muted">
-                        Client / Commission:{" "}
-                        <Link
-                          href={`/organisations/${commissioningOrg.slug}`}
-                          className="font-medium text-ink hover:text-accent hover:underline"
-                        >
-                          {commissioningOrg.name}
-                        </Link>
-                      </span>
-                    ) : null}
-                    {productionOrg &&
-                    productionOrg.id !== commissioningOrg?.id ? (
-                      <span className="text-ink-muted">
-                        Production:{" "}
-                        <Link
-                          href={`/organisations/${productionOrg.slug}`}
-                          className="font-medium text-ink hover:text-accent hover:underline"
-                        >
-                          {productionOrg.name}
-                        </Link>
-                      </span>
-                    ) : null}
-                  </div>
+                <div className="border-t border-rule bg-surface-muted/50 px-5 py-4 space-y-3 text-xs">
+                  {primaryOrg ? (
+                    <p className="text-ink-secondary">
+                      With{" "}
+                      <Link
+                        href={`/organisations/${primaryOrg.slug}`}
+                        className="font-medium text-ink hover:text-accent hover:underline"
+                      >
+                        {primaryOrg.name}
+                      </Link>
+                    </p>
+                  ) : null}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                      {credits.map((credit) => (
-                        <li key={credit.id}>
-                          <Link
-                            href={`/people/${credit.contributorHandle}`}
-                            className="font-medium text-ink-secondary hover:text-accent hover:underline"
-                          >
-                            {credit.contributorName}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 font-medium text-ink-secondary">
+                      <Users aria-hidden="true" className="size-3.5" />
+                      <span>
+                        {credits.length} contributor{credits.length === 1 ? "" : "s"}
+                      </span>
+                    </span>
 
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1 shrink-0 font-mono text-xs font-medium text-accent hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
                     >
-                      <span>Project ledger</span>
+                      <span>View credits</span>
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </Link>
+                  </div>
+
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-rule pt-2.5">
+                    {credits.slice(0, 3).map((credit) => (
+                      <Link
+                        key={credit.id}
+                        href={`/people/${credit.contributorHandle}`}
+                        className="font-medium text-ink-secondary hover:text-accent hover:underline"
+                      >
+                        {credit.contributorName}
+                      </Link>
+                    ))}
                   </div>
                 </div>
               </article>
