@@ -1041,30 +1041,35 @@ BEGIN
   END IF;
 
   IF to_regclass('storage.objects') IS NOT NULL THEN
-    EXECUTE $p$
-      DROP POLICY IF EXISTS cwid_public_avatars_read ON storage.objects;
-      CREATE POLICY cwid_public_avatars_read ON storage.objects
-        FOR SELECT TO anon, authenticated
-        USING (bucket_id IN ('profile-avatars', 'organisation-logos', 'project-artwork'));
+    BEGIN
+      EXECUTE $p$
+        DROP POLICY IF EXISTS cwid_public_avatars_read ON storage.objects;
+        CREATE POLICY cwid_public_avatars_read ON storage.objects
+          FOR SELECT TO anon, authenticated
+          USING (bucket_id IN ('profile-avatars', 'organisation-logos', 'project-artwork'));
 
-      DROP POLICY IF EXISTS cwid_avatars_manage_own ON storage.objects;
-      CREATE POLICY cwid_avatars_manage_own ON storage.objects
-        FOR ALL TO authenticated
-        USING (bucket_id = 'profile-avatars' AND (storage.foldername(name))[1] = auth.uid()::text)
-        WITH CHECK (bucket_id = 'profile-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+        DROP POLICY IF EXISTS cwid_avatars_manage_own ON storage.objects;
+        CREATE POLICY cwid_avatars_manage_own ON storage.objects
+          FOR ALL TO authenticated
+          USING (bucket_id = 'profile-avatars' AND (storage.foldername(name))[1] = auth.uid()::text)
+          WITH CHECK (bucket_id = 'profile-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
 
-      DROP POLICY IF EXISTS cwid_verification_evidence_private ON storage.objects;
-      CREATE POLICY cwid_verification_evidence_private ON storage.objects
-        FOR ALL TO authenticated
-        USING (
-          bucket_id = 'verification-evidence'
-          AND (storage.foldername(name))[2] = auth.uid()::text
-        )
-        WITH CHECK (
-          bucket_id = 'verification-evidence'
-          AND (storage.foldername(name))[2] = auth.uid()::text
-        );
-    $p$;
+        DROP POLICY IF EXISTS cwid_verification_evidence_private ON storage.objects;
+        CREATE POLICY cwid_verification_evidence_private ON storage.objects
+          FOR ALL TO authenticated
+          USING (
+            bucket_id = 'verification-evidence'
+            AND (storage.foldername(name))[2] = auth.uid()::text
+          )
+          WITH CHECK (
+            bucket_id = 'verification-evidence'
+            AND (storage.foldername(name))[2] = auth.uid()::text
+          );
+      $p$;
+    EXCEPTION
+      WHEN insufficient_privilege THEN
+        RAISE NOTICE 'Skipping storage.objects policies (manage via Supabase Storage UI if needed).';
+    END;
   END IF;
 END;
 $$;
