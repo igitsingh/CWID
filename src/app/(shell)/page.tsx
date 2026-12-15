@@ -23,6 +23,7 @@ import {
   buttonClasses,
   SearchField,
   Surface,
+  WipWordmark,
 } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -75,10 +76,8 @@ export default function HomePage() {
       <section aria-labelledby="main-heading" className="space-y-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
           <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-3.5 py-1 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
-              <span className="font-display text-sm font-semibold tracking-tight text-ink">
-                wip<span className="text-accent">.</span>
-              </span>
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-rule bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(38,27,19,0.04)]">
+              <WipWordmark size="xs" />
               <span aria-hidden="true" className="text-rule-strong">
                 ·
               </span>

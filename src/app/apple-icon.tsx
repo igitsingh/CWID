@@ -14,20 +14,21 @@ export default function AppleIcon() {
         style={{
           width: "100%",
           height: "100%",
-          backgroundColor: "#171717",
-          color: "#F7F6F2",
+          backgroundColor: "#261912",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 34,
-          fontFamily: "Georgia, Times New Roman, serif",
-          fontSize: 78,
-          fontWeight: 600,
-          letterSpacing: "-0.045em",
+          borderRadius: 36,
         }}
       >
-        <span>wip</span>
-        <span style={{ color: "#B64A35" }}>.</span>
+        <svg viewBox="0 0 270 105" width="132" height="52">
+          <path d="M0 0 H123 L89 105 L61.5 61.5 L34 105 Z" fill="#FAF7EF" />
+          <path d="M135 0 H170 V101 H135 Z" fill="#FAF7EF" />
+          <path
+            d="M190 0 H232 C256 0 269 14 269 36 C269 56 254 70 224 71 V101 H190 Z"
+            fill="#FAF7EF"
+          />
+        </svg>
       </div>
     ),
     { ...size },

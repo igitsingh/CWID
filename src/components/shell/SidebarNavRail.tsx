@@ -89,11 +89,13 @@ export function SidebarNavRail() {
           )}
         >
           {collapsed ? (
-            <span className="inline-flex size-9 items-center justify-center rounded-[10px] bg-accent font-display text-lg font-semibold text-white">
-              w<span className="text-white/80">.</span>
+            <span className="inline-flex size-9 items-center justify-center rounded-[10px] bg-[#261912] p-1.5">
+              <svg viewBox="0 0 123 105" aria-hidden="true" className="h-4 w-auto fill-[#FAF7EF]">
+                <path d="M0 0 H123 L89 105 L61.5 61.5 L34 105 Z" />
+              </svg>
             </span>
           ) : (
-            <WipWordmark size="md" />
+            <WipWordmark size="sm" />
           )}
         </Link>
 

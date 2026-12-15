@@ -14,8 +14,8 @@ export default function OpenGraphImage() {
         style={{
           width: "100%",
           height: "100%",
-          backgroundColor: "#F7F6F2",
-          color: "#171717",
+          backgroundColor: "#FAF7EF",
+          color: "#261B13",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -27,24 +27,23 @@ export default function OpenGraphImage() {
         <div
           style={{
             display: "flex",
-            alignItems: "baseline",
-            gap: 18,
+            alignItems: "center",
+            gap: 20,
           }}
         >
-          <span
-            style={{
-              fontSize: 64,
-              fontWeight: 600,
-              letterSpacing: "-0.045em",
-            }}
-          >
-            wip<span style={{ color: "#B64A35" }}>.</span>
-          </span>
+          <svg viewBox="0 0 270 105" width="142" height="55">
+            <path d="M0 0 H123 L89 105 L61.5 61.5 L34 105 Z" fill="#261B13" />
+            <path d="M135 0 H170 V101 H135 Z" fill="#261B13" />
+            <path
+              d="M190 0 H232 C256 0 269 14 269 36 C269 56 254 70 224 71 V101 H190 Z"
+              fill="#261B13"
+            />
+          </svg>
           <span
             style={{
               fontSize: 22,
               fontFamily: "system-ui, sans-serif",
-              color: "#6B6B67",
+              color: "#75685C",
             }}
           >
             Work In Progress.
@@ -67,7 +66,7 @@ export default function OpenGraphImage() {
               fontSize: 28,
               lineHeight: 1.45,
               fontFamily: "system-ui, sans-serif",
-              color: "#6B6B67",
+              color: "#75685C",
             }}
           >
             A professional network built around work, not popularity.
@@ -79,11 +78,11 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #E5E3DD",
+            borderTop: "1px solid #E9E2D3",
             paddingTop: 26,
             fontFamily: "system-ui, sans-serif",
             fontSize: 20,
-            color: "#6B6B67",
+            color: "#75685C",
           }}
         >
           <span>WIP Profile · WIP Projects · WIP Credits · WIP Network · WIP Opportunities</span>

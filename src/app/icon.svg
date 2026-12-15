@@ -1,15 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="12" fill="#171717" />
-  <text
-    x="50%"
-    y="41"
-    text-anchor="middle"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="26"
-    font-weight="600"
-    letter-spacing="-1.2"
-    fill="#F7F6F2"
-  >
-    wip<tspan fill="#B64A35">.</tspan>
-  </text>
+  <rect width="64" height="64" rx="14" fill="#261912" />
+  <g transform="translate(8, 20.5) scale(0.178)">
+    <path d="M0 0 H123 L89 105 L61.5 61.5 L34 105 Z" fill="#FAF7EF" />
+    <path d="M135 0 H170 V101 H135 Z" fill="#FAF7EF" />
+    <path d="M190 0 H232 C256 0 269 14 269 36 C269 56 254 70 224 71 V101 H190 Z" fill="#FAF7EF" />
+  </g>
 </svg>
