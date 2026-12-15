@@ -17,6 +17,7 @@ import {
   getProjectById,
   getProjectsForOrganisation,
 } from "@/data/demo";
+import { HeroProjectMarquee } from "@/components/domain/HeroProjectMarquee";
 import {
   AuthActionButton,
   Badge,
@@ -124,68 +125,9 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Editorial Work Showcase Collage */}
-          <div className="grid grid-cols-2 gap-3.5 lg:col-span-6">
-            {heroPrimary ? (
-              <Link
-                href={`/projects/${heroPrimary.slug}`}
-                className="group relative col-span-2 overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_2px_8px_rgba(23,23,23,0.04)]"
-              >
-                <Image
-                  src={heroPrimary.artworkUrl}
-                  alt={`${heroPrimary.title} documentary still`}
-                  width={1920}
-                  height={1080}
-                  priority
-                  unoptimized
-                  className="block w-full h-auto bg-surface-muted transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <div className="flex items-center justify-between gap-4 border-t border-rule bg-surface px-4 py-3">
-                  <div>
-                    <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
-                      {heroPrimary.title}
-                    </p>
-                    <p className="text-xs text-ink-secondary">
-                      {PROJECT_MEDIUM_LABELS[heroPrimary.medium]} ·{" "}
-                      {heroPrimary.releaseYear} ·{" "}
-                      {getCreditsForProject(heroPrimary.id).length} credited contributors
-                    </p>
-                  </div>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-ink-secondary group-hover:text-accent"
-                  />
-                </div>
-              </Link>
-            ) : null}
-
-            {[heroSecondaryLeft, heroSecondaryRight].map((item) =>
-              item ? (
-                <Link
-                  key={item.id}
-                  href={`/projects/${item.slug}`}
-                  className="group overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_2px_8px_rgba(23,23,23,0.04)]"
-                >
-                  <Image
-                    src={item.artworkUrl}
-                    alt={`${item.title} production frame`}
-                    width={1920}
-                    height={1080}
-                    priority
-                    unoptimized
-                    className="block w-full h-auto bg-surface-muted transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                  <div className="border-t border-rule bg-surface px-3.5 py-2.5">
-                    <p className="truncate font-display text-base font-medium text-ink group-hover:text-accent">
-                      {item.title}
-                    </p>
-                    <p className="text-xs text-ink-secondary">
-                      {PROJECT_MEDIUM_LABELS[item.medium]}
-                    </p>
-                  </div>
-                </Link>
-              ) : null,
-            )}
+          {/* Animated 3-Row Vertical Project Marquee (All 8 Projects) */}
+          <div className="lg:col-span-6">
+            <HeroProjectMarquee projects={DEMO_PROJECTS} />
           </div>
         </div>
 

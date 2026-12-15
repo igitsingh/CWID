@@ -245,3 +245,46 @@ dialog::backdrop {
     outline-offset: -2px;
   }
 }
+
+@keyframes wip-marquee-up {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes wip-marquee-down {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.wip-marquee-up {
+  animation: wip-marquee-up 38s linear infinite;
+}
+
+.wip-marquee-down {
+  animation: wip-marquee-down 42s linear infinite;
+}
+
+.wip-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 86%,
+    transparent 100%
+  );
+}
