@@ -131,10 +131,10 @@ export function GlobalSearchView() {
                     <Image
                       src={project.artworkUrl}
                       alt={`${project.title} project artwork`}
-                      width={320}
-                      height={200}
+                      width={1920}
+                      height={1080}
                       unoptimized
-                      className="aspect-[16/10] w-full rounded-[2px] border border-rule object-cover sm:col-span-5"
+                      className="block w-full h-auto rounded-[4px] border border-rule bg-surface-muted sm:col-span-5 self-center"
                     />
                     <div className="flex flex-col justify-between gap-2 sm:col-span-7">
                       <div className="space-y-1.5">

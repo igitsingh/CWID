@@ -97,15 +97,15 @@ export default async function ProjectDetailPage({
       {/* Editorial Project Hero */}
       <Surface className="overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 border-b border-rule lg:border-b-0 lg:border-e">
+          <div className="lg:col-span-7 flex items-center bg-[#18120E] border-b border-rule lg:border-b-0 lg:border-e">
             <Image
               src={project.artworkUrl}
               alt={`${project.title} project artwork`}
-              width={960}
-              height={600}
+              width={1920}
+              height={1080}
               priority
               unoptimized
-              className="aspect-[16/10] h-full w-full lg:max-h-[34rem] object-cover"
+              className="block w-full h-auto"
             />
           </div>
 

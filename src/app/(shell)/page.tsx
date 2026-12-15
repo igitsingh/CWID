@@ -134,11 +134,11 @@ export default function HomePage() {
                 <Image
                   src={heroPrimary.artworkUrl}
                   alt={`${heroPrimary.title} documentary still`}
-                  width={960}
-                  height={540}
+                  width={1920}
+                  height={1080}
                   priority
                   unoptimized
-                  className="aspect-[16/9] w-full lg:max-h-[24rem] bg-surface-muted object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  className="block w-full h-auto bg-surface-muted transition-transform duration-300 group-hover:scale-[1.015]"
                 />
                 <div className="flex items-center justify-between gap-4 border-t border-rule bg-surface px-4 py-3">
                   <div>
@@ -169,11 +169,11 @@ export default function HomePage() {
                   <Image
                     src={item.artworkUrl}
                     alt={`${item.title} production frame`}
-                    width={640}
-                    height={360}
+                    width={1920}
+                    height={1080}
                     priority
                     unoptimized
-                    className="aspect-[16/10] w-full bg-surface-muted object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="block w-full h-auto bg-surface-muted transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   <div className="border-t border-rule bg-surface px-3.5 py-2.5">
                     <p className="truncate font-display text-base font-medium text-ink group-hover:text-accent">
@@ -374,10 +374,10 @@ export default function HomePage() {
                     <Image
                       src={project.artworkUrl}
                       alt={`${project.title} project artwork`}
-                      width={800}
-                      height={500}
+                      width={1920}
+                      height={1080}
                       unoptimized
-                      className="aspect-[16/10] w-full border-b border-rule object-cover"
+                      className="block w-full h-auto border-b border-rule bg-surface-muted"
                     />
                   </Link>
 

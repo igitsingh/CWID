@@ -222,44 +222,39 @@ export function ProfileWorkspacePreview() {
             </div>
           </div>
 
-          {/* TAB 1: WORK (Full-bleed visual tiles, fills 100% viewport height) */}
+          {/* TAB 1: WORK (Full uncropped thumbnails inside single viewport) */}
           {activeTab === "work" ? (
-            <div className="flex-1 grid grid-cols-1 gap-4 lg:grid-rows-[minmax(0,1.45fr)_minmax(0,1fr)] min-h-0">
-              {/* Top Row: Two Full-Bleed Cinema Posters */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 min-h-0">
+            <div className="flex-1 flex flex-col justify-between gap-3.5 min-h-0">
+              {/* Top Row: Two Uncropped 16:9 Cinema Posters */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
                 {kilnProject ? (
                   <Link
                     href={`/projects/${kilnProject.slug}`}
-                    className="group relative sm:col-span-7 h-64 sm:h-72 lg:h-full overflow-hidden rounded-[22px] bg-ink"
+                    className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <Image
-                      src={kilnProject.artworkUrl}
-                      alt={kilnProject.title}
-                      width={760}
-                      height={500}
-                      priority
-                      unoptimized
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10"
-                    />
-                    <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-                      <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                        {PROJECT_MEDIUM_LABELS[kilnProject.medium]} · {kilnProject.releaseYear}
-                      </span>
-                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-ink transition-transform group-hover:scale-105 group-hover:bg-accent group-hover:text-white">
-                        <ArrowUpRight aria-hidden="true" className="size-4" />
-                      </span>
+                    <div className="relative w-full overflow-hidden bg-black">
+                      <Image
+                        src={kilnProject.artworkUrl}
+                        alt={kilnProject.title}
+                        width={1920}
+                        height={1080}
+                        priority
+                        unoptimized
+                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
                     </div>
-                    <div className="absolute inset-x-4 bottom-4 space-y-1">
-                      <h2 className="font-display text-2xl font-medium text-white">
-                        {kilnProject.title}
-                      </h2>
-                      <p className="text-xs text-white/80">
-                        16mm &amp; mixed-daylight capture inside coastal kilns.
-                      </p>
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                          {PROJECT_MEDIUM_LABELS[kilnProject.medium]} · {kilnProject.releaseYear}
+                        </p>
+                        <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
+                          {kilnProject.title}
+                        </h2>
+                      </div>
+                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
+                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      </span>
                     </div>
                   </Link>
                 ) : null}
@@ -267,76 +262,66 @@ export function ProfileWorkspacePreview() {
                 {meridianProject ? (
                   <Link
                     href={`/projects/${meridianProject.slug}`}
-                    className="group relative sm:col-span-5 h-64 sm:h-72 lg:h-full overflow-hidden rounded-[22px] bg-ink"
+                    className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <Image
-                      src={meridianProject.artworkUrl}
-                      alt={meridianProject.title}
-                      width={640}
-                      height={500}
-                      priority
-                      unoptimized
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10"
-                    />
-                    <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-                      <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                        {PROJECT_MEDIUM_LABELS[meridianProject.medium]} · {meridianProject.releaseYear}
-                      </span>
-                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-ink transition-transform group-hover:scale-105 group-hover:bg-accent group-hover:text-white">
-                        <ArrowUpRight aria-hidden="true" className="size-4" />
-                      </span>
+                    <div className="relative w-full overflow-hidden bg-black">
+                      <Image
+                        src={meridianProject.artworkUrl}
+                        alt={meridianProject.title}
+                        width={1920}
+                        height={1080}
+                        priority
+                        unoptimized
+                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
                     </div>
-                    <div className="absolute inset-x-4 bottom-4 space-y-1">
-                      <h2 className="font-display text-2xl font-medium text-white">
-                        {meridianProject.title}
-                      </h2>
-                      <p className="text-xs text-white/80">
-                        Dusk T1.5 prime lens study in alpine workshops.
-                      </p>
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                          {PROJECT_MEDIUM_LABELS[meridianProject.medium]} · {meridianProject.releaseYear}
+                        </p>
+                        <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
+                          {meridianProject.title}
+                        </h2>
+                      </div>
+                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
+                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      </span>
                     </div>
                   </Link>
                 ) : null}
               </div>
 
-              {/* Bottom Row: 3rd Cinema Tile + Numbered Filmography + Terracotta Studio Card */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 min-h-0">
+              {/* Bottom Row: Uncropped 3rd Project Card + Numbered Filmography + Terracotta Studio Card */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
                 {afterlightProject ? (
                   <Link
                     href={`/projects/${afterlightProject.slug}`}
-                    className="group relative sm:col-span-4 h-48 lg:h-full overflow-hidden rounded-[22px] bg-ink"
+                    className="group sm:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)]"
                   >
-                    <Image
-                      src={afterlightProject.artworkUrl}
-                      alt={afterlightProject.title}
-                      width={480}
-                      height={320}
-                      unoptimized
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-                    />
-                    <div className="absolute inset-x-3.5 top-3 flex items-center justify-between">
-                      <span className="rounded-full bg-black/55 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                        Series · 2025
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 text-white/90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    <div className="w-full overflow-hidden bg-black">
+                      <Image
+                        src={afterlightProject.artworkUrl}
+                        alt={afterlightProject.title}
+                        width={1920}
+                        height={1012}
+                        unoptimized
+                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </div>
-                    <div className="absolute inset-x-3.5 bottom-3">
-                      <h3 className="font-display text-lg font-medium text-white">
-                        Afterlight (S1)
-                      </h3>
-                      <p className="text-[11px] text-white/75">
-                        Night-shift sodium &amp; tungsten look.
-                      </p>
+                    <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                          Series · 2025
+                        </p>
+                        <h3 className="truncate font-display text-base font-medium text-white">
+                          Afterlight (S1)
+                        </h3>
+                      </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-white/80 group-hover:text-white"
+                      />
                     </div>
                   </Link>
                 ) : null}
@@ -455,10 +440,10 @@ export function ProfileWorkspacePreview() {
                           <Image
                             src={project.artworkUrl}
                             alt={project.title}
-                            width={140}
-                            height={90}
+                            width={1920}
+                            height={1080}
                             unoptimized
-                            className="aspect-[16/10] w-20 rounded-[8px] border border-rule object-cover"
+                            className="block w-24 h-auto rounded-[6px] border border-rule"
                           />
                         </div>
                         <div className="sm:col-span-4">

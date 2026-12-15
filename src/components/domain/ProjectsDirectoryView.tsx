@@ -257,10 +257,10 @@ export function ProjectsDirectoryView() {
                     <Image
                       src={project.artworkUrl}
                       alt={`${project.title} project artwork`}
-                      width={800}
-                      height={500}
+                      width={1920}
+                      height={1080}
                       unoptimized
-                      className="aspect-[16/10] w-full border-b border-rule object-cover"
+                      className="block w-full h-auto border-b border-rule bg-surface-muted"
                     />
                   </Link>
 

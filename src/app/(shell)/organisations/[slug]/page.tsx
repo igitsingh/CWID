@@ -154,10 +154,10 @@ export default async function OrganisationProfilePage({
                       <Image
                         src={project.artworkUrl}
                         alt={`${project.title} project artwork`}
-                        width={640}
-                        height={400}
+                        width={1920}
+                        height={1080}
                         unoptimized
-                        className="aspect-[16/10] w-full border-b border-rule object-cover"
+                        className="block w-full h-auto border-b border-rule bg-surface-muted"
                       />
                     </Link>
                     <div className="p-5 space-y-2.5">

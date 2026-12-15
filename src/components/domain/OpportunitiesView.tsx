@@ -407,27 +407,23 @@ export function OpportunitiesView() {
         </div>
 
         <div className="relative overflow-hidden rounded-[16px] border border-rule bg-surface shadow-[0_3px_14px_rgba(38,27,19,0.03)]">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
+          <div className="relative w-full overflow-hidden bg-[#18120E]">
             <Image
               src="/media/projects/kiln-and-harbour.jpg"
               alt="How WIP briefs work"
-              width={480}
-              height={300}
+              width={1920}
+              height={1080}
               unoptimized
-              className="h-full w-full object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+              className="block w-full h-auto"
             />
             <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 backdrop-blur-md">
               <GlyphStamp glyph="w" className="h-2.5 text-white" />
             </span>
-            <p className="absolute inset-x-3.5 bottom-3 font-display text-base font-medium text-white">
-              how wip opportunities work
-            </p>
           </div>
           <div className="p-4 space-y-2 text-xs text-ink-secondary">
+            <p className="font-display text-base font-medium text-ink">
+              how wip opportunities work
+            </p>
             <p className="leading-relaxed">
               Every brief separates paid engagements from unpaid collaborations up
               front and anchors accepted roles directly to your WIP Credits record.
