@@ -3,20 +3,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Bell,
   Briefcase,
   Building2,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Compass,
+  Eye,
   FolderKanban,
   MessageSquare,
+  Settings,
+  Share2,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { WipWordmark } from "@/components/ui";
+import { AuthActionButton, WipWordmark } from "@/components/ui";
 
 const RAIL_LINKS = [
   { id: "home", label: "home", href: "/", icon: Compass },
@@ -50,17 +57,58 @@ function isActive(pathname: string, href: string): boolean {
 
 /**
  * Collapsible floating warm-cream sidebar inspired by modern creator workspaces.
- * Renders on desktop (lg+) with expanded labeled state and collapsed icon rail.
+ * Features a bottom-left account dock with an upward floating profile riseup card.
  */
 export function SidebarNavRail() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const riseupId = useId();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  async function handleShareProfile() {
+    const shareUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/people/tomasz-kowalski`
+        : "/people/tomasz-kowalski";
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
     <aside
       aria-label="Workspace navigation"
       className={cn(
-        "hidden lg:flex lg:flex-col lg:justify-between sticky top-4 h-[calc(100dvh-2rem)] shrink-0 rounded-[22px] border border-rule bg-surface shadow-[0_8px_28px_rgba(38,27,19,0.05)] transition-[width] duration-200 relative",
+        "hidden lg:flex lg:flex-col lg:justify-between sticky top-4 z-30 h-[calc(100dvh-2rem)] shrink-0 rounded-[22px] border border-rule bg-surface shadow-[0_8px_28px_rgba(38,27,19,0.05)] transition-[width] duration-200 relative",
         collapsed ? "w-[4.5rem] px-2.5 py-4" : "w-[14.25rem] px-3.5 py-4",
       )}
     >
@@ -133,8 +181,125 @@ export function SidebarNavRail() {
         </nav>
       </div>
 
-      {/* Bottom Account / Profile Dock */}
-      <div className="border-t border-rule pt-3 space-y-2.5">
+      {/* Bottom Account Dock + Profile Riseup Card */}
+      <div ref={dockRef} className="relative border-t border-rule pt-3 space-y-2">
+        {/* Riseup Menu Card */}
+        {menuOpen ? (
+          <div
+            id={riseupId}
+            role="region"
+            aria-label="Profile quick menu"
+            className="absolute bottom-full left-0 z-40 mb-2.5 w-[15.25rem] rounded-[18px] border border-rule bg-surface p-2 shadow-[0_16px_42px_rgba(38,27,19,0.14)]"
+          >
+            {/* Riseup Header */}
+            <div className="border-b border-rule px-3 py-2.5">
+              <p className="text-[13px] font-semibold text-ink">
+                Tomasz Kowalski
+              </p>
+              <p className="font-mono text-[11px] text-ink-secondary">
+                @tomasz-kowalski
+              </p>
+            </div>
+
+            {/* Menu Actions */}
+            <nav aria-label="Account actions" className="py-1.5 space-y-0.5">
+              <Link
+                href="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <Eye aria-hidden="true" className="size-4 text-ink-secondary" />
+                <span>view my profile</span>
+              </Link>
+
+              <Link
+                href="/people/tomasz-kowalski"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <span className="flex items-center gap-2.5">
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 text-ink-secondary"
+                  />
+                  <span>public wip page</span>
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleShareProfile}
+                className="flex w-full items-center justify-between gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <span className="flex items-center gap-2.5">
+                  {copied ? (
+                    <Check aria-hidden="true" className="size-4 text-positive" />
+                  ) : (
+                    <Share2
+                      aria-hidden="true"
+                      className="size-4 text-ink-secondary"
+                    />
+                  )}
+                  <span>{copied ? "link copied" : "share wip profile"}</span>
+                </span>
+              </button>
+
+              <Link
+                href="/messages"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <MessageSquare
+                  aria-hidden="true"
+                  className="size-4 text-ink-secondary"
+                />
+                <span>messages</span>
+              </Link>
+
+              <Link
+                href="/notifications"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <Bell aria-hidden="true" className="size-4 text-ink-secondary" />
+                <span>notifications</span>
+              </Link>
+
+              <div className="px-1 pt-0.5">
+                <AuthActionButton
+                  label="settings & visibility"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start px-2 py-2 text-[13px] font-medium text-ink"
+                  actionTitle="WIP Account Settings"
+                  actionSummary="Profile privacy, default credit visibility, and compensation settings are managed once signed in with Supabase Auth."
+                />
+              </div>
+            </nav>
+
+            {/* Bottom Mode + Sign-In Row */}
+            <div className="border-t border-rule pt-1.5 mt-0.5 space-y-1">
+              <div className="flex items-center justify-between px-3 py-1 text-[11px]">
+                <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                  <Settings aria-hidden="true" className="size-3.5" />
+                  <span>workspace</span>
+                </span>
+                <span className="font-mono text-ink-secondary">demo</span>
+              </div>
+
+              <AuthActionButton
+                label="sign in / create profile"
+                variant="primary"
+                size="sm"
+                className="w-full justify-center rounded-[10px]"
+                actionTitle="Sign In or Build Your WIP Profile"
+                actionSummary="Sign in to save your WIP Profile, manage contributor credits, and apply to briefs across WIP."
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {/* Status Bar above Trigger when Expanded */}
         {!collapsed ? (
           <div className="flex items-center justify-between px-2 text-[11px]">
             <span className="rounded-full bg-surface-muted px-2 py-0.5 font-medium text-ink-secondary">
@@ -149,14 +314,18 @@ export function SidebarNavRail() {
           </div>
         ) : null}
 
-        <Link
-          href="/profile"
-          title="My WIP Profile — Tomasz Kowalski"
-          aria-current={pathname === "/profile" ? "page" : undefined}
+        {/* Trigger Button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-controls={riseupId}
+          aria-label="Open account menu"
+          title={collapsed ? "Tomasz Kowalski · Account menu" : undefined}
           className={cn(
-            "flex items-center gap-2.5 rounded-[12px] p-1.5 transition-colors",
+            "flex w-full items-center gap-2.5 rounded-[12px] p-1.5 text-left transition-colors",
             collapsed && "justify-center",
-            pathname === "/profile"
+            menuOpen || pathname === "/profile"
               ? "bg-surface-muted border border-rule"
               : "hover:bg-surface-muted/70",
           )}
@@ -170,14 +339,27 @@ export function SidebarNavRail() {
             className="size-8.5 shrink-0 rounded-[9px] border border-rule object-cover object-top"
           />
           {!collapsed ? (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] text-ink-secondary">account</p>
-              <p className="truncate text-xs font-semibold text-ink">
-                Tomasz Kowalski
-              </p>
-            </div>
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] text-ink-secondary">account</p>
+                <p className="truncate text-xs font-semibold text-ink">
+                  Tomasz Kowalski
+                </p>
+              </div>
+              {menuOpen ? (
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-ink-secondary"
+                />
+              ) : (
+                <ChevronUp
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-ink-secondary"
+                />
+              )}
+            </>
           ) : null}
-        </Link>
+        </button>
       </div>
     </aside>
   );
