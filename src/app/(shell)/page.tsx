@@ -26,7 +26,9 @@ import {
 } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "WIP — Work In Progress.",
+  title: {
+    absolute: "WIP — Work In Progress.",
+  },
   description:
     "Your work. Your people. Your story. A professional network built around work, not popularity.",
 };

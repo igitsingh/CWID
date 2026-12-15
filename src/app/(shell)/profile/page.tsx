@@ -1,23 +1,12 @@
 import type { Metadata } from "next";
 import { ProfileWorkspacePreview } from "@/components/domain/ProfileWorkspacePreview";
-import { SectionHeader } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "My Profile",
+  title: "Tomasz Kowalski — WIP Profile",
   description:
-    "Preview your WIP Profile—contributor-controlled WIP Credits visibility, compensation privacy, and personal portfolio curation.",
+    "Director of Photography · 16mm, large-format digital, and architectural lighting. Curated work, verified project credits, and studio affiliations on WIP.",
 };
 
 export default function MyProfilePage() {
-  return (
-    <div className="space-y-8">
-      <SectionHeader
-        indexCode="WIP Profile"
-        title="My Profile"
-        lead="Preview how WIP separates your personal Portfolio Entries from shared WIP Projects and gives you sole authority over WIP Credits visibility and compensation privacy."
-        statusLabel="Demonstration Workspace"
-      />
-      <ProfileWorkspacePreview />
-    </div>
-  );
+  return <ProfileWorkspacePreview />;
 }
