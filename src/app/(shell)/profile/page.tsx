@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ProfileWorkspacePreview } from "@/components/domain/ProfileWorkspacePreview";
 
 export const metadata: Metadata = {
-  title: "Tomasz Kowalski — WIP Profile",
+  title: "Sachin Singh — WIP Profile",
   description:
-    "Director of Photography · 16mm, large-format digital, and architectural lighting. Curated work, verified project credits, and studio affiliations on WIP.",
+    "Film & Commercial Editor crafting employer branding films, narrative pacing, and post-production. Curated work and project credits on WIP.",
 };
 
 export default function MyProfilePage() {

@@ -78,8 +78,8 @@ export function SidebarNavRail() {
       (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
       user?.email?.split("@")[0] ||
       "WIP Member"
-    : "Tomasz Kowalski";
-  const handleSlug = isSignedIn ? profile?.handle ?? null : "tomasz-kowalski";
+    : "Sachin Singh";
+  const handleSlug = isSignedIn ? profile?.handle ?? null : "sachin-singh";
   const publicHref = handleSlug ? `/people/${handleSlug}` : "/onboarding";
   const workspaceStatusLabel = isSignedIn ? "signed in" : isConfigured ? "guest" : "demo";
 
@@ -402,8 +402,8 @@ export function SidebarNavRail() {
             </span>
           ) : (
             <Image
-              src="/media/people/tomasz-kowalski.jpg"
-              alt="Tomasz Kowalski"
+              src="/media/people/sachin-singh.svg"
+              alt="Sachin Singh"
               width={34}
               height={34}
               unoptimized

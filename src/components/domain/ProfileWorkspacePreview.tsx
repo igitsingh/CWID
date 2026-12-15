@@ -17,31 +17,38 @@ import {
   getPersonByHandle,
   getProjectById,
 } from "@/data/demo";
+import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
 
 type ProfileTab = "work" | "credits" | "about";
 
 const SHORT_CRAFT_PILLS = [
-  "16mm Film",
-  "Alexa Mini LF",
-  "Natural Light",
-  "Anamorphic",
+  "Offline Edit",
+  "Brand Films",
+  "Sound & Pacing",
+  "Color Finishing",
 ] as const;
 
 export function ProfileWorkspacePreview() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
+  const { user, profile: liveProfile } = useAuthSession();
 
-  const person = getPersonByHandle("tomasz-kowalski");
+  const person = getPersonByHandle("sachin-singh");
   if (!person) return null;
+
+  const displayName = user && liveProfile ? liveProfile.display_name : person.displayName;
+  const displayHandle = user && liveProfile ? liveProfile.handle : person.handle;
+  const displayHeadline =
+    user && liveProfile && liveProfile.headline ? liveProfile.headline : person.statement;
 
   const credits = getCreditsForPerson(person.id);
   const collaborators = getCollaboratorsForPerson(person.id);
   const organisations = getOrganisationsForPerson(person.id);
 
-  const primaryProject = getProjectById("proj-meridian-09");
-  const secondaryProject = getProjectById("proj-afterlight");
-  const thirdProject = getProjectById("proj-monsoon-soundings");
+  const primaryProject = getProjectById("proj-kiln-and-harbour");
+  const secondaryProject = getProjectById("proj-meridian-09");
+  const thirdProject = getProjectById("proj-loom-and-mineral");
 
   return (
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
@@ -74,7 +81,7 @@ export function ProfileWorkspacePreview() {
                   <span>{AVAILABILITY_LABELS[person.availability].toLowerCase()}</span>
                 </span>
                 <span className="rounded-full bg-black/65 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
-                  @{person.handle}
+                  @{displayHandle}
                 </span>
               </div>
             </div>
@@ -87,16 +94,15 @@ export function ProfileWorkspacePreview() {
                   tabIndex={-1}
                   className="text-[1.85rem] leading-[1.08] font-semibold tracking-tight text-[#FAF7EF] focus:outline-none"
                 >
-                  {person.displayName.toLowerCase()}
+                  {displayName.toLowerCase()}
                 </h1>
                 <p className="font-display italic text-[1.15rem] leading-snug text-[#F0D3C6]">
-                  director of photography · {person.locationLabel.toLowerCase()}
+                  {person.primaryDiscipline.toLowerCase()} · {person.locationLabel.toLowerCase()}
                 </p>
               </div>
 
               <p className="text-[13px] leading-snug text-white/80">
-                16mm, large-format digital, and natural-light architecture for
-                docs, brand films &amp; series.
+                {displayHeadline}
               </p>
 
               <div className="flex flex-wrap gap-1.5 pt-0.5">

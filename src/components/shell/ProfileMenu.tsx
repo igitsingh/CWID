@@ -25,12 +25,12 @@ export function ProfileMenu() {
       (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
       user?.email?.split("@")[0] ||
       "WIP Member"
-    : "Tomasz Kowalski";
+    : "Sachin Singh";
   const publicHref = isSignedIn
     ? profile
       ? `/people/${profile.handle}`
       : "/onboarding"
-    : "/people/tomasz-kowalski";
+    : "/people/sachin-singh";
 
   function closeMenu() {
     const popover = popoverRef.current;
@@ -75,8 +75,8 @@ export function ProfileMenu() {
           </span>
         ) : (
           <Image
-            src="/media/people/tomasz-kowalski.jpg"
-            alt="Demo profile avatar"
+            src="/media/people/sachin-singh.svg"
+            alt="Sachin Singh"
             width={26}
             height={26}
             priority
@@ -116,7 +116,7 @@ export function ProfileMenu() {
               ? profile
                 ? `@${profile.handle}`
                 : "Profile setup pending"
-              : "Director of Photography · Demo session"}
+              : "Editor · @sachin-singh"}
           </p>
         </div>
 
