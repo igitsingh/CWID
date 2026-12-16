@@ -2,6 +2,23 @@ import type { ProjectRecord } from "@/modules/projects";
 
 export const DEMO_PROJECTS: readonly ProjectRecord[] = [
   {
+    id: "proj-aliens-guide-new-india",
+    slug: "aliens-guide-new-india",
+    title: "An Alien's Guide to New India",
+    medium: "documentary",
+    releaseYear: 2026,
+    releaseStatus: "released",
+    logline:
+      "Official selection at Indian Film Festival of Melbourne 365 (Australian Premiere). Edited by Sachin Singh with post-production by HOUSE OF FLOYDS.",
+    description:
+      "Streaming at Indian Film Festival of Melbourne 365 (Australian Premiere): https://iffm.com.au/iffm365/online/welcome.php — Post-production by HOUSE OF FLOYDS.",
+    artworkUrl: "/media/projects/aliens-guide-new-india.png",
+    runtimeOrFormat: "IFFM 365 · Australian Premiere",
+    commissioningOrganisationId: "org-house-of-floyds",
+    productionOrganisationId: "org-house-of-floyds",
+    associatedOrganisationIds: [],
+  },
+  {
     id: "proj-build-with-purpose",
     slug: "build-with-purpose",
     title: "EMPLOYER BRANDING FOR TRING APPS",

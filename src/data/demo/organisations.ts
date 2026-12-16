@@ -2,6 +2,26 @@ import type { OrganisationRecord } from "@/modules/organisations";
 
 export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
   {
+    id: "org-house-of-floyds",
+    slug: "house-of-floyds",
+    name: "HOUSE OF FLOYDS",
+    organisationType: "studio",
+    headquartersLabel: "India",
+    websiteLabel: "houseoffloyds.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Post-production house led by Sachin Singh, credited on An Alien's Guide to New India (IFFM 365).",
+    description:
+      "HOUSE OF FLOYDS is a post-production studio delivering editorial, narrative assembly, and finishing for documentary films, brand campaigns, and festival releases.",
+    team: [
+      {
+        personId: "person-sachin-singh",
+        roleTitle: "Editor",
+        department: "Editorial",
+      },
+    ],
+  },
+  {
     id: "org-ecultify-advertising",
     slug: "ecultify-advertising",
     name: "eCultify Advertising",

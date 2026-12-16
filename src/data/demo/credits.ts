@@ -1,6 +1,23 @@
 import type { CreditRecord } from "@/modules/projects";
 
 export const DEMO_CREDITS: readonly CreditRecord[] = [
+  // 0. An Alien's Guide to New India (IFFM 365)
+  {
+    id: "credit-agni-sachin",
+    projectId: "proj-aliens-guide-new-india",
+    contributorId: "person-sachin-singh",
+    contributorHandle: "isachinsingh",
+    contributorName: "Sachin Singh",
+    roleTitle: "Editor",
+    department: "Editorial",
+    contributionNote:
+      "Editor for An Alien's Guide to New India (Australian Premiere at IFFM 365), with post-production credit to HOUSE OF FLOYDS.",
+    acceptanceState: "accepted",
+    visibility: "public",
+    compensation: {
+      disclosed: false,
+    },
+  },
   // 1. EMPLOYER BRANDING FOR TRING APPS
   {
     id: "credit-bwp-1",
