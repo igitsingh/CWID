@@ -286,6 +286,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
   {
@@ -314,6 +315,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
   {
@@ -342,6 +344,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
   {
@@ -370,6 +373,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
   {
@@ -403,6 +407,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
   {
@@ -436,6 +441,7 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
     ],
     portfolioLinks: [
       { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+      { label: "LinkedIn Profile", urlLabel: "linkedin.com/in/isachinsingh" },
     ],
   },
 ];

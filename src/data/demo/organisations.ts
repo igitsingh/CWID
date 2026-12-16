@@ -2,6 +2,72 @@ import type { OrganisationRecord } from "@/modules/organisations";
 
 export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
   {
+    id: "org-oaktree-sports",
+    slug: "oaktree-sports",
+    name: "Oaktree Sports",
+    organisationType: "agency",
+    headquartersLabel: "India",
+    websiteLabel: "oaktreesports.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary:
+      "Sports marketing & creative agency behind Mumbai Indians x Nutrizoe.",
+    description:
+      "Oaktree Sports partners with sports franchises and consumer brands on commercial campaigns and branded content.",
+    team: [],
+  },
+  {
+    id: "org-podar",
+    slug: "podar-podcast",
+    name: "Podar",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "podareducation.org",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary: "Education network behind The Parenting Prep Podcast.",
+    description:
+      "Podar Education Network partnered with eCultify Advertising on The Parenting Prep Podcast.",
+    team: [],
+  },
+  {
+    id: "org-track-3d",
+    slug: "track-3d",
+    name: "Track 3D",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "track3d.ai",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary: "3D construction intelligence platform.",
+    description:
+      "Track 3D commissioned digital product & brand video production edited by Sachin Singh.",
+    team: [],
+  },
+  {
+    id: "org-mi-nutrizoe",
+    slug: "mumbai-indians-nutrizoe",
+    name: "Mumbai Indians x Nutrizoe",
+    organisationType: "brand",
+    headquartersLabel: "Mumbai, India",
+    websiteLabel: "nutrizoe.com",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary: "Co-branded sports & nutrition campaign produced with Oaktree Sports.",
+    description:
+      "Mumbai Indians x Nutrizoe commercial campaign produced by Oaktree Sports and edited by Sachin Singh.",
+    team: [],
+  },
+  {
+    id: "org-nehru-international",
+    slug: "nehru-international-public-school",
+    name: "Nehru International Public School",
+    organisationType: "brand",
+    headquartersLabel: "India",
+    websiteLabel: "nips.example",
+    logoUrl: "/media/orgs/tring-apps.svg",
+    focusSummary: "Educational institution featured in eCultify Advertising campaign.",
+    description:
+      "Nehru International Public School partnered with eCultify Advertising for brand film & documentary production.",
+    team: [],
+  },
+  {
     id: "org-house-of-floyds",
     slug: "house-of-floyds",
     name: "HOUSE OF FLOYDS",
