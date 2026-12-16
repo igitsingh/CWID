@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
       message:
         credits.length > 0
           ? `Found ${credits.length} public credits from ${imdbId}.`
-          : "Connected IMDb profile, but no public credits were exposed to automated fetch. Paste your credit lines below to import them.",
+          : "IMDb blocks automated server-side reads. Paste your credit lines below to import them into WIP.",
     });
   } catch {
     return NextResponse.json(
