@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ParsedImdbCredit } from "@/app/api/connectors/imdb/route";
 import {
   ArrowUpRight,
@@ -76,22 +76,21 @@ export function ProfileWorkspacePreview() {
     },
   ];
 
-  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>(
-    (liveProfile?.handle ?? "isachinsingh") === "isachinsingh" ? DEFAULT_IMDB_CREDITS : [],
-  );
-
   const storageKey = `wip_imdb_credits_${liveProfile?.handle ?? "isachinsingh"}`;
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(storageKey);
-      if (saved) {
-        setImdbCredits(JSON.parse(saved) as ParsedImdbCredit[]);
+  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = window.localStorage.getItem(storageKey);
+        if (saved) return JSON.parse(saved) as ParsedImdbCredit[];
+      } catch {
+        // ignore invalid storage
       }
-    } catch {
-      // ignore invalid storage
     }
-  }, [storageKey]);
+    return (liveProfile?.handle ?? "isachinsingh") === "isachinsingh"
+      ? DEFAULT_IMDB_CREDITS
+      : [];
+  });
 
   function handleImportImdb(incoming: readonly ParsedImdbCredit[]) {
     setImdbCredits((prev) => {

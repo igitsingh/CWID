@@ -382,19 +382,20 @@ function applyPalette(palette: WipPalette) {
 }
 
 export function ThemePaletteSwitcher() {
-  const { isPro, upgradeToPro } = useAuthSession();
+  const { isPro } = useAuthSession();
   const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState("buttercream");
+  const [activeId, setActiveId] = useState(() => {
+    if (typeof window === "undefined") return "buttercream";
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return WIP_PALETTES.some((p) => p.id === saved) && saved ? saved : "buttercream";
+  });
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return;
-    const found = WIP_PALETTES.find((p) => p.id === saved);
+    const found = WIP_PALETTES.find((p) => p.id === activeId);
     if (found) {
-      setActiveId(found.id);
       applyPalette(found);
     }
-  }, []);
+  }, [activeId]);
 
   function selectPalette(palette: WipPalette) {
     setActiveId(palette.id);

@@ -57,26 +57,24 @@ export function AuthSessionProvider({ children }: { readonly children: ReactNode
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<ClientProfileSummary | null>(null);
-  const [plan, setPlan] = useState<WipPlan>("free");
+  const [upgradedHandle, setUpgradedHandle] = useState<string | null>(null);
 
-  useEffect(() => {
+  const plan: WipPlan = useMemo(() => {
     const handle = profile?.handle ?? null;
-    if (handle === "isachinsingh") {
-      setPlan("pro");
-      return;
+    if (!handle) return "free";
+    if (handle === "isachinsingh" || upgradedHandle === handle) return "pro";
+    if (typeof window !== "undefined") {
+      return window.localStorage.getItem(`wip_plan_${handle}`) === "pro" ? "pro" : "free";
     }
-    if (handle) {
-      const saved = window.localStorage.getItem(`wip_plan_${handle}`);
-      setPlan(saved === "pro" ? "pro" : "free");
-    } else {
-      setPlan("free");
-    }
-  }, [profile?.handle]);
+    return "free";
+  }, [profile?.handle, upgradedHandle]);
 
   const upgradeToPro = useCallback(() => {
     const handle = profile?.handle ?? "guest";
-    window.localStorage.setItem(`wip_plan_${handle}`, "pro");
-    setPlan("pro");
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(`wip_plan_${handle}`, "pro");
+    }
+    setUpgradedHandle(handle);
   }, [profile?.handle]);
 
   useEffect(() => {
