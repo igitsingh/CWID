@@ -1,8 +1,11 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
+import { DEMO_PEOPLE } from "@/data/demo";
 import { cn } from "@/lib/cn";
 
 export interface SearchFieldProps {
@@ -24,10 +27,50 @@ export function SearchField({
 }: SearchFieldProps) {
   const router = useRouter();
   const inputId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(initialQuery);
+  const [open, setOpen] = useState(false);
+
+  const matchedPeople = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const startsWith = DEMO_PEOPLE.filter(
+      (p) =>
+        p.displayName.toLowerCase().startsWith(q) ||
+        p.handle.toLowerCase().startsWith(q),
+    );
+    const wordStartsWith = DEMO_PEOPLE.filter(
+      (p) =>
+        !startsWith.includes(p) &&
+        p.displayName
+          .toLowerCase()
+          .split(/\s+/)
+          .some((part) => part.startsWith(q)),
+    );
+    return [...startsWith, ...wordStartsWith].slice(0, 6);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setOpen(false);
     const trimmed = query.trim();
     if (onQuerySubmit) {
       onQuerySubmit(trimmed);
@@ -40,7 +83,7 @@ export function SearchField({
   }
 
   return (
-    <search className={cn("relative", className)}>
+    <search ref={containerRef} className={cn("relative", className)}>
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <label htmlFor={inputId} className="visually-hidden">
           {label}
@@ -56,8 +99,13 @@ export function SearchField({
             name="q"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onFocus={() => setOpen(true)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpen(true);
+            }}
             placeholder={placeholder}
+            autoComplete="off"
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -82,6 +130,40 @@ export function SearchField({
           </button>
         )}
       </form>
+
+      {open && matchedPeople.length > 0 ? (
+        <div
+          role="listbox"
+          aria-label="Matching people"
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-[12px] border border-rule-strong bg-surface p-1.5 shadow-[0_16px_40px_rgba(38,27,19,0.14)]"
+        >
+          {matchedPeople.map((person) => (
+            <Link
+              key={person.id}
+              href={`/people/${person.handle}`}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-[8px] px-2.5 py-2 transition-colors hover:bg-surface-muted"
+            >
+              <Image
+                src={person.avatarUrl}
+                alt={person.displayName}
+                width={30}
+                height={30}
+                unoptimized
+                className="size-7.5 shrink-0 rounded-[6px] border border-rule object-cover object-top"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-ink">
+                  {person.displayName}
+                </p>
+                <p className="truncate text-[11px] text-ink-secondary">
+                  {person.primaryDiscipline} · @{person.handle}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </search>
   );
 }
