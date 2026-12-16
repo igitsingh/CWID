@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { ParsedImdbCredit } from "@/app/api/connectors/imdb/route";
 import {
   ArrowUpRight,
   Camera,
@@ -19,6 +20,7 @@ import {
 } from "@/data/demo";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { EditProfileModal } from "@/components/domain/EditProfileModal";
+import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
 import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
@@ -35,6 +37,33 @@ const SHORT_CRAFT_PILLS = [
 export function ProfileWorkspacePreview() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const { user, profile: liveProfile } = useAuthSession();
+  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>([]);
+
+  const storageKey = `wip_imdb_credits_${liveProfile?.handle ?? "isachinsingh"}`;
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        setImdbCredits(JSON.parse(saved) as ParsedImdbCredit[]);
+      }
+    } catch {
+      // ignore invalid storage
+    }
+  }, [storageKey]);
+
+  function handleImportImdb(incoming: readonly ParsedImdbCredit[]) {
+    setImdbCredits((prev) => {
+      const existingTitles = new Set(prev.map((c) => c.title.toLowerCase()));
+      const merged = [
+        ...prev,
+        ...incoming.filter((c) => !existingTitles.has(c.title.toLowerCase())),
+      ];
+      window.localStorage.setItem(storageKey, JSON.stringify(merged));
+      return merged;
+    });
+    setActiveTab("credits");
+  }
 
   const person = getPersonByHandle("isachinsingh");
   if (!person) return null;
@@ -228,6 +257,7 @@ export function ProfileWorkspacePreview() {
             </div>
 
             <div className="flex items-center gap-2">
+              <ImdbConnectorModal onImportCredits={handleImportImdb} />
               <ThemePaletteSwitcher />
               {organisations[0] ? (
                 <div className="hidden sm:flex items-center gap-2">
@@ -491,6 +521,37 @@ export function ProfileWorkspacePreview() {
                       </Link>
                     );
                   })}
+                  {imdbCredits.map((item, idx) => (
+                    <a
+                      key={item.id}
+                      href={item.imdbUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group grid gap-3 py-3.5 sm:grid-cols-12 sm:items-center transition-colors hover:bg-surface-muted/40 px-2 rounded-[10px]"
+                    >
+                      <div className="sm:col-span-2 flex items-center gap-2 font-mono text-xs text-ink-secondary">
+                        <span>{String(credits.length + idx + 1).padStart(2, "0")}</span>
+                        <span>·</span>
+                        <span>{item.year}</span>
+                      </div>
+                      <div className="sm:col-span-4">
+                        <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
+                          {item.title}
+                        </p>
+                        <p className="text-xs font-semibold text-accent">
+                          {item.role}
+                        </p>
+                      </div>
+                      <p className="sm:col-span-4 text-xs leading-relaxed text-ink-secondary">
+                        Imported from IMDb profile
+                      </p>
+                      <div className="sm:col-span-2 flex sm:justify-end">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
+                          <span>IMDb</span>
+                        </span>
+                      </div>
+                    </a>
+                  ))}
                 </div>
               </div>
 

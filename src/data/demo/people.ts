@@ -284,7 +284,9 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Picture editor on commissioned brand films including Naukri.com (InfoEdge).",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
   {
     id: "person-vaibhav-ramchandani",
@@ -310,7 +312,9 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Cinematographer on TVARAN — Introductory Brand Film for VILLGRO & CISCO.",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
   {
     id: "person-mayur",
@@ -336,7 +340,9 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Co-Founder @ eCultify Advertising; led THE JEWEL HOUSE Valentine's Day campaign.",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
   {
     id: "person-vivek",
@@ -362,7 +368,9 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Co-Founder @ eCultify Advertising; led THE JEWEL HOUSE Valentine's Day campaign.",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
   {
     id: "person-sarthak-modi",
@@ -393,7 +401,9 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Directed EMPLOYER BRANDING FOR TRING APPS for Naukri.com (InfoEdge).",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
   {
     id: "person-shiv",
@@ -424,6 +434,8 @@ export const DEMO_PEOPLE: readonly PersonProfile[] = [
         summary: "Creative Director for Naukri.com (InfoEdge) employer branding production.",
       },
     ],
-    portfolioLinks: [],
+    portfolioLinks: [
+      { label: "IMDb Profile (nm10663511)", urlLabel: "imdb.com/name/nm10663511" },
+    ],
   },
 ];
