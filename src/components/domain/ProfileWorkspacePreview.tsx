@@ -37,7 +37,47 @@ const SHORT_CRAFT_PILLS = [
 export function ProfileWorkspacePreview() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const { user, profile: liveProfile } = useAuthSession();
-  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>([]);
+  const DEFAULT_IMDB_CREDITS: readonly ParsedImdbCredit[] = [
+    {
+      id: "imdb-nm10663511-1",
+      title: "Patna Shukla",
+      year: "2024",
+      role: "Assistant Editor",
+      imdbUrl: "https://www.imdb.com/name/nm10663511/",
+    },
+    {
+      id: "imdb-nm10663511-2",
+      title: "Trial by Fire",
+      year: "2023",
+      role: "Assistant Editor · 7 episodes",
+      imdbUrl: "https://www.imdb.com/name/nm10663511/",
+    },
+    {
+      id: "imdb-nm10663511-3",
+      title: "Planet Zero",
+      year: "2023",
+      role: "Editor · Short",
+      imdbUrl: "https://www.imdb.com/name/nm10663511/",
+    },
+    {
+      id: "imdb-nm10663511-4",
+      title: "Moh Maya Machine",
+      year: "2022",
+      role: "Editor · 1 episode",
+      imdbUrl: "https://www.imdb.com/name/nm10663511/",
+    },
+    {
+      id: "imdb-nm10663511-5",
+      title: "Chamber of Reflection",
+      year: "2023",
+      role: "Actor (The Doctor) · Short",
+      imdbUrl: "https://www.imdb.com/name/nm10663511/",
+    },
+  ];
+
+  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>(
+    (liveProfile?.handle ?? "isachinsingh") === "isachinsingh" ? DEFAULT_IMDB_CREDITS : [],
+  );
 
   const storageKey = `wip_imdb_credits_${liveProfile?.handle ?? "isachinsingh"}`;
 

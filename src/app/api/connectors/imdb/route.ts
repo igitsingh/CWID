@@ -49,30 +49,80 @@ export async function POST(request: NextRequest) {
     }
 
     const credits: ParsedImdbCredit[] = [];
-    const jsonLdMatches = html.matchAll(
-      /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+    // 1. Parse __NEXT_DATA__ (modern IMDb Next.js pages)
+    const nextDataMatch = html.match(
+      /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i,
     );
-
-    for (const block of jsonLdMatches) {
+    if (nextDataMatch?.[1]) {
       try {
-        const parsed = JSON.parse(block[1] ?? "{}") as {
-          mainEntity?: { name?: string };
-          knownFor?: Array<{ name?: string; url?: string; datePublished?: string }>;
+        const nextJson = JSON.parse(nextDataMatch[1]) as {
+          props?: {
+            pageProps?: {
+              mainColumnData?: {
+                categories?: Array<{
+                  name?: string;
+                  section?: {
+                    items?: Array<{
+                      id?: string;
+                      rowTitle?: string;
+                      subText?: string;
+                      year?: number | string;
+                    }>;
+                  };
+                }>;
+              };
+            };
+          };
         };
-        if (Array.isArray(parsed.knownFor)) {
-          for (const item of parsed.knownFor) {
-            if (!item.name) continue;
+
+        const categories = nextJson.props?.pageProps?.mainColumnData?.categories ?? [];
+        for (const cat of categories) {
+          const items = cat.section?.items ?? [];
+          for (const item of items) {
+            if (!item.rowTitle) continue;
             credits.push({
-              id: `imdb-${imdbId}-${credits.length + 1}`,
-              title: item.name,
-              year: item.datePublished ? item.datePublished.slice(0, 4) : "IMDb",
-              role: "Credited on IMDb",
-              imdbUrl: item.url ? `https://www.imdb.com${item.url}` : canonicalUrl,
+              id: `imdb-${imdbId}-${item.id ?? credits.length + 1}`,
+              title: item.rowTitle,
+              year: item.year ? String(item.year) : "IMDb",
+              role: item.subText || cat.name || "Credited on IMDb",
+              imdbUrl: item.id
+                ? `https://www.imdb.com/title/${item.id}/`
+                : canonicalUrl,
             });
           }
         }
       } catch {
-        // Ignore malformed JSON-LD blocks
+        // Ignore malformed __NEXT_DATA__
+      }
+    }
+
+    // 2. Fallback: parse JSON-LD knownFor
+    if (credits.length === 0) {
+      const jsonLdMatches = html.matchAll(
+        /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+      );
+
+      for (const block of jsonLdMatches) {
+        try {
+          const parsed = JSON.parse(block[1] ?? "{}") as {
+            mainEntity?: { name?: string };
+            knownFor?: Array<{ name?: string; url?: string; datePublished?: string }>;
+          };
+          if (Array.isArray(parsed.knownFor)) {
+            for (const item of parsed.knownFor) {
+              if (!item.name) continue;
+              credits.push({
+                id: `imdb-${imdbId}-${credits.length + 1}`,
+                title: item.name,
+                year: item.datePublished ? item.datePublished.slice(0, 4) : "IMDb",
+                role: "Credited on IMDb",
+                imdbUrl: item.url ? `https://www.imdb.com${item.url}` : canonicalUrl,
+              });
+            }
+          }
+        } catch {
+          // Ignore malformed JSON-LD blocks
+        }
       }
     }
 
