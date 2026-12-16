@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Camera,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
@@ -103,6 +104,14 @@ export function ProfileWorkspacePreview() {
       return merged;
     });
     setActiveTab("credits");
+  }
+
+  function handleRemoveImdbCredit(id: string) {
+    setImdbCredits((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      return next;
+    });
   }
 
   const person = getPersonByHandle("isachinsingh");
@@ -562,11 +571,8 @@ export function ProfileWorkspacePreview() {
                     );
                   })}
                   {imdbCredits.map((item, idx) => (
-                    <a
+                    <div
                       key={item.id}
-                      href={item.imdbUrl}
-                      target="_blank"
-                      rel="noreferrer"
                       className="group grid gap-3 py-3.5 sm:grid-cols-12 sm:items-center transition-colors hover:bg-surface-muted/40 px-2 rounded-[10px]"
                     >
                       <div className="sm:col-span-2 flex items-center gap-2 font-mono text-xs text-ink-secondary">
@@ -574,23 +580,37 @@ export function ProfileWorkspacePreview() {
                         <span>·</span>
                         <span>{item.year}</span>
                       </div>
-                      <div className="sm:col-span-4">
+                      <a
+                        href={item.imdbUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="sm:col-span-4"
+                      >
                         <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
                           {item.title}
                         </p>
                         <p className="text-xs font-semibold text-accent">
                           {item.role}
                         </p>
-                      </div>
+                      </a>
                       <p className="sm:col-span-4 text-xs leading-relaxed text-ink-secondary">
                         Imported from IMDb profile
                       </p>
-                      <div className="sm:col-span-2 flex sm:justify-end">
+                      <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
                         <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
                           <span>IMDb</span>
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImdbCredit(item.id)}
+                          aria-label={`Remove ${item.title} from IMDb credits`}
+                          title="Remove IMDb credit"
+                          className="rounded-full p-1 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-accent"
+                        >
+                          <Trash2 aria-hidden="true" className="size-3.5" />
+                        </button>
                       </div>
-                    </a>
+                    </div>
                   ))}
                 </div>
               </div>
