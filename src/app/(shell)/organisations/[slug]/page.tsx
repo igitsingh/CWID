@@ -69,7 +69,7 @@ export default async function OrganisationProfilePage({
               height={104}
               priority
               unoptimized
-              className="size-24 sm:size-26 shrink-0 rounded-[6px] border border-rule object-cover"
+              className="size-24 sm:size-26 shrink-0 rounded-[6px] border border-rule bg-surface object-contain p-2"
             />
 
             <div className="space-y-2.5">
