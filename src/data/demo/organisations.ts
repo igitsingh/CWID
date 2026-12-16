@@ -8,7 +8,7 @@ export const DEMO_ORGANISATIONS: readonly OrganisationRecord[] = [
     organisationType: "studio",
     headquartersLabel: "India",
     websiteLabel: "houseoffloyds.com",
-    logoUrl: "/media/orgs/tring-apps.svg",
+    logoUrl: "/media/orgs/house-of-floyds.png",
     focusSummary:
       "Post-production house led by Sachin Singh, credited on An Alien's Guide to New India (IFFM 365).",
     description:
