@@ -82,43 +82,23 @@ export async function completeOnboardingAction(
     redirect("/profile");
   }
 
-  const { error: insertProfileError } = await supabase.from("profiles").insert({
-    id: user.id,
-    handle,
-    display_name: displayName,
-    headline,
-    availability,
-    visibility: "public",
+  const cityPart = locationLabel.length > 0 ? locationLabel.split(/[,·/]/)[0]?.trim() ?? "" : "";
+
+  const { error: onboardingRpcError } = await supabase.rpc("complete_wip_onboarding", {
+    p_handle: handle,
+    p_display_name: displayName,
+    p_headline: headline,
+    p_availability: availability,
+    p_role_id: roleId,
+    p_location_city: cityPart,
+    p_location_label: locationLabel,
   });
 
-  if (insertProfileError) {
-    if (insertProfileError.code === "23505") {
+  if (onboardingRpcError) {
+    if (onboardingRpcError.code === "23505") {
       return { error: `@${handle} is already taken. Try a different handle.` };
     }
-    return { error: insertProfileError.message };
-  }
-
-  const { error: roleInsertError } = await supabase.from("profile_roles").insert({
-    profile_id: user.id,
-    role_id: roleId,
-    is_primary: true,
-    display_order: 0,
-  });
-
-  if (roleInsertError) {
-    return {
-      error: `Profile created, but saving primary discipline failed: ${roleInsertError.message}`,
-    };
-  }
-
-  if (locationLabel.length > 0) {
-    const cityPart = locationLabel.split(/[,·/]/)[0]?.trim() ?? "";
-    await supabase.from("profile_locations").insert({
-      profile_id: user.id,
-      city: cityPart,
-      label: locationLabel,
-      is_primary: true,
-    });
+    return { error: onboardingRpcError.message };
   }
 
   revalidatePath("/", "layout");

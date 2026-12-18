@@ -71,6 +71,8 @@ export interface CreditRecord {
   /** Controlled solely by the contributor once the credit is accepted. */
   readonly contributionNote: string;
   readonly acceptanceState: CreditAcceptanceState;
+  /** Distinguishes self-attested/accepted credits from independently confirmed cross-party credits. */
+  readonly confirmationState?: "self_attested" | "accepted" | "confirmed";
   readonly visibility: CreditVisibility;
   /** Optional and private by default unless explicitly disclosed by the contributor. */
   readonly compensation: CompensationDisclosure;

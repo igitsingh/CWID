@@ -36,8 +36,41 @@ const SHORT_CRAFT_PILLS = [
 ] as const;
 
 export function ProfileWorkspacePreview() {
-  const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const { user, profile: liveProfile } = useAuthSession();
+  const isFlagshipDemoIdentity = !user || liveProfile?.handle === "isachinsingh";
+  const activeHandle = user
+    ? (liveProfile?.handle ?? user.email?.split("@")[0]?.toLowerCase() ?? "member")
+    : "isachinsingh";
+  const storageKey = `wip_imdb_credits_${activeHandle}`;
+
+  return (
+    <ProfileWorkspaceBody
+      key={`${storageKey}:${isFlagshipDemoIdentity ? "demo" : "member"}`}
+      storageKey={storageKey}
+      activeHandle={activeHandle}
+      isFlagshipDemoIdentity={isFlagshipDemoIdentity}
+      user={user}
+      liveProfile={liveProfile}
+    />
+  );
+}
+
+interface ProfileWorkspaceBodyProps {
+  readonly storageKey: string;
+  readonly activeHandle: string;
+  readonly isFlagshipDemoIdentity: boolean;
+  readonly user: ReturnType<typeof useAuthSession>["user"];
+  readonly liveProfile: ReturnType<typeof useAuthSession>["profile"];
+}
+
+function ProfileWorkspaceBody({
+  storageKey,
+  activeHandle,
+  isFlagshipDemoIdentity,
+  user,
+  liveProfile,
+}: ProfileWorkspaceBodyProps) {
+  const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const DEFAULT_IMDB_CREDITS: readonly ParsedImdbCredit[] = [
     {
       id: "imdb-nm10663511-1",
@@ -76,8 +109,6 @@ export function ProfileWorkspacePreview() {
     },
   ];
 
-  const storageKey = `wip_imdb_credits_${liveProfile?.handle ?? "isachinsingh"}`;
-
   const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>(() => {
     if (typeof window !== "undefined") {
       try {
@@ -87,9 +118,7 @@ export function ProfileWorkspacePreview() {
         // ignore invalid storage
       }
     }
-    return (liveProfile?.handle ?? "isachinsingh") === "isachinsingh"
-      ? DEFAULT_IMDB_CREDITS
-      : [];
+    return isFlagshipDemoIdentity ? DEFAULT_IMDB_CREDITS : [];
   });
 
   function handleImportImdb(incoming: readonly ParsedImdbCredit[]) {
@@ -113,21 +142,41 @@ export function ProfileWorkspacePreview() {
     });
   }
 
-  const person = getPersonByHandle("isachinsingh");
-  if (!person) return null;
+  const demoPerson = getPersonByHandle("isachinsingh");
+  if (!demoPerson) return null;
 
-  const displayName = user && liveProfile ? liveProfile.display_name : person.displayName;
-  const displayHandle = user && liveProfile ? liveProfile.handle : person.handle;
-  const displayHeadline =
-    user && liveProfile && liveProfile.headline ? liveProfile.headline : person.statement;
+  const displayName = user
+    ? (liveProfile?.display_name ?? user.email?.split("@")[0] ?? "WIP Member")
+    : demoPerson.displayName;
+  const displayHandle = activeHandle;
+  const displayHeadline = user
+    ? (liveProfile?.headline?.trim() ||
+        "WIP member workspace — complete your credits and reel portfolio.")
+    : demoPerson.statement;
+  const displayAvailability =
+    user && liveProfile
+      ? AVAILABILITY_LABELS[liveProfile.availability]
+      : AVAILABILITY_LABELS[demoPerson.availability];
+  const displaySubtitle = isFlagshipDemoIdentity
+    ? `${demoPerson.primaryDiscipline.toLowerCase()} · ${demoPerson.locationLabel.toLowerCase()}`
+    : (liveProfile?.headline?.trim() || "creative contributor · wip workspace").toLowerCase();
 
-  const credits = getCreditsForPerson(person.id);
-  const collaborators = getCollaboratorsForPerson(person.id);
-  const organisations = getOrganisationsForPerson(person.id);
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "W";
 
-  const primaryProject = getProjectById("proj-kiln-and-harbour");
-  const secondaryProject = getProjectById("proj-meridian-09");
-  const thirdProject = getProjectById("proj-loom-and-mineral");
+  const credits = isFlagshipDemoIdentity ? getCreditsForPerson(demoPerson.id) : [];
+  const collaborators = isFlagshipDemoIdentity ? getCollaboratorsForPerson(demoPerson.id) : [];
+  const organisations = isFlagshipDemoIdentity ? getOrganisationsForPerson(demoPerson.id) : [];
+  const craftPills = isFlagshipDemoIdentity ? SHORT_CRAFT_PILLS : [];
+
+  const primaryProject = isFlagshipDemoIdentity ? getProjectById("proj-kiln-and-harbour") : undefined;
+  const secondaryProject = isFlagshipDemoIdentity ? getProjectById("proj-meridian-09") : undefined;
+  const thirdProject = isFlagshipDemoIdentity ? getProjectById("proj-loom-and-mineral") : undefined;
 
   return (
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
@@ -137,15 +186,26 @@ export function ProfileWorkspacePreview() {
           <div className="flex flex-1 flex-col min-h-0">
             {/* Seamless Portrait Bleed filling available height cleanly */}
             <div className="relative h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[210px] w-full overflow-hidden">
-              <Image
-                src={person.avatarUrl}
-                alt={person.displayName}
-                width={560}
-                height={520}
-                priority
-                unoptimized
-                className="h-full w-full object-cover object-top"
-              />
+              {isFlagshipDemoIdentity ? (
+                <Image
+                  src={demoPerson.avatarUrl}
+                  alt={displayName}
+                  width={560}
+                  height={520}
+                  priority
+                  unoptimized
+                  className="h-full w-full object-cover object-top"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#3B2213] via-[#261912] to-[#17110D] p-6">
+                  <div className="flex size-24 items-center justify-center rounded-full border border-white/20 bg-white/10 font-display text-4xl font-medium text-[#FAF7EF]">
+                    {initials}
+                  </div>
+                  <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-white/60">
+                    WIP Member Identity
+                  </p>
+                </div>
+              )}
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#261912] via-[#261912]/15 to-transparent"
@@ -157,7 +217,7 @@ export function ProfileWorkspacePreview() {
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-emerald-400"
                   />
-                  <span>{AVAILABILITY_LABELS[person.availability].toLowerCase()}</span>
+                  <span>{displayAvailability.toLowerCase()}</span>
                 </span>
                 <span className="rounded-full bg-black/65 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
                   @{displayHandle}
@@ -176,7 +236,7 @@ export function ProfileWorkspacePreview() {
                   {displayName.toLowerCase()}
                 </h1>
                 <p className="font-display italic text-[1.15rem] leading-snug text-[#F0D3C6]">
-                  {person.primaryDiscipline.toLowerCase()} · {person.locationLabel.toLowerCase()}
+                  {displaySubtitle}
                 </p>
               </div>
 
@@ -184,16 +244,18 @@ export function ProfileWorkspacePreview() {
                 {displayHeadline}
               </p>
 
-              <div className="flex flex-wrap gap-1.5 pt-0.5">
-                {SHORT_CRAFT_PILLS.map((pill) => (
-                  <span
-                    key={pill}
-                    className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/85"
-                  >
-                    {pill}
-                  </span>
-                ))}
-              </div>
+              {craftPills.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {craftPills.map((pill) => (
+                    <span
+                      key={pill}
+                      className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/85"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -201,37 +263,55 @@ export function ProfileWorkspacePreview() {
           <div className="border-t border-white/10 px-5 py-4 space-y-3.5 bg-white/[0.02]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex -space-x-2">
-                  {collaborators.slice(0, 4).map((collab) => (
-                    <Link
-                      key={collab.id}
-                      href={`/people/${collab.handle}`}
-                      title={`${collab.displayName} · ${collab.primaryDiscipline}`}
-                      className="block rounded-full ring-2 ring-[#171717] transition-transform hover:z-10 hover:scale-110"
-                    >
-                      <Image
-                        src={collab.avatarUrl}
-                        alt={collab.displayName}
-                        width={26}
-                        height={26}
-                        unoptimized
-                        className="size-6.5 rounded-full object-cover"
-                      />
-                    </Link>
-                  ))}
-                </div>
-                <span className="text-[11px] text-white/65">
-                  Credited with {collaborators.length}
-                </span>
+                {collaborators.length > 0 ? (
+                  <>
+                    <div className="flex -space-x-2">
+                      {collaborators.slice(0, 4).map((collab) => (
+                        <Link
+                          key={collab.id}
+                          href={`/people/${collab.handle}`}
+                          title={`${collab.displayName} · ${collab.primaryDiscipline}`}
+                          className="block rounded-full ring-2 ring-[#171717] transition-transform hover:z-10 hover:scale-110"
+                        >
+                          <Image
+                            src={collab.avatarUrl}
+                            alt={collab.displayName}
+                            width={26}
+                            height={26}
+                            unoptimized
+                            className="size-6.5 rounded-full object-cover"
+                          />
+                        </Link>
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-white/65">
+                      Credited with {collaborators.length}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-[11px] text-white/65">
+                    0 project collaborators yet
+                  </span>
+                )}
               </div>
 
-              <Link
-                href={`/people/${person.handle}`}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white"
-              >
-                <span>Public page</span>
-                <ArrowUpRight aria-hidden="true" className="size-3" />
-              </Link>
+              {isFlagshipDemoIdentity ? (
+                <Link
+                  href={`/people/${displayHandle}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white"
+                >
+                  <span>Public page</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3" />
+                </Link>
+              ) : (
+                <Link
+                  href="/people"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white"
+                >
+                  <span>Directory</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3" />
+                </Link>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -240,16 +320,23 @@ export function ProfileWorkspacePreview() {
                 variant="primary"
                 size="sm"
                 className="w-full justify-center rounded-full border-0 bg-accent text-white hover:bg-accent-hover"
-                actionTitle={`Contact ${person.displayName}`}
+                actionTitle={`Contact ${displayName}`}
                 actionSummary="Direct production bookings and creative briefs open once your WIP session is authenticated."
               />
               {user && liveProfile ? (
                 <EditProfileModal
                   initialDisplayName={liveProfile.display_name}
                   initialHeadline={liveProfile.headline}
-                  initialStatement={person.statement}
+                  initialStatement={displayHeadline}
                   initialAvailability={liveProfile.availability}
                 />
+              ) : user && !liveProfile ? (
+                <Link
+                  href="/onboarding"
+                  className="inline-flex w-full items-center justify-center rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:border-white/35 hover:bg-white/15"
+                >
+                  Finish Setup
+                </Link>
               ) : (
                 <AuthActionButton
                   label="Edit Profile"
@@ -279,7 +366,7 @@ export function ProfileWorkspacePreview() {
               {(
                 [
                   { id: "work", label: "work" },
-                  { id: "credits", label: `credits · ${credits.length}` },
+                  { id: "credits", label: `credits · ${credits.length + imdbCredits.length}` },
                   { id: "about", label: "crew & gear" },
                 ] as const
               ).map((tab) => {
@@ -324,6 +411,42 @@ export function ProfileWorkspacePreview() {
 
           {/* TAB 1: WORK (Full uncropped thumbnails inside single viewport) */}
           {activeTab === "work" ? (
+            !isFlagshipDemoIdentity ? (
+              <div className="flex-1 flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-6 sm:p-8">
+                <div className="max-w-xl space-y-3">
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
+                    Your WIP Showcase · @{displayHandle}
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink">
+                    Build your verifiable reel and project credits.
+                  </h2>
+                  <p className="text-sm leading-relaxed text-ink-secondary">
+                    Projects and credits you create, claim, or accept appear here on
+                    your workspace. Start by connecting external IMDb credits or
+                    exploring existing WIP productions.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("credits")}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#3B2213] px-4 py-2 text-xs font-semibold text-[#FDFBF6] hover:bg-accent transition-colors"
+                    >
+                      View Credits Ledger ({credits.length + imdbCredits.length})
+                    </button>
+                    <Link
+                      href="/projects"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-canvas px-4 py-2 text-xs font-semibold text-ink hover:border-ink transition-colors"
+                    >
+                      <span>Explore WIP Projects</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+                <p className="border-t border-rule pt-4 text-xs text-ink-secondary">
+                  Signed in as {displayName}. No sample data from other creator accounts is shown on your profile.
+                </p>
+              </div>
+            ) : (
             <div className="flex-1 flex flex-col justify-between gap-3.5 min-h-0">
               {/* Top Row: Two Uncropped 16:9 Cinema Posters */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
@@ -507,20 +630,27 @@ export function ProfileWorkspacePreview() {
                 </div>
               </div>
             </div>
+            )
           ) : null}
 
           {/* TAB 2: CREDITS LEDGER */}
           {activeTab === "credits" ? (
             <div className="flex-1 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5">
               <div className="space-y-3">
-                <div className="flex items-baseline justify-between border-b border-rule pb-2.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2.5">
                   <h2 className="font-display text-2xl font-medium text-ink">
                     Filmography &amp; WIP Credits
                   </h2>
                   <span className="font-mono text-[11px] text-ink-secondary">
-                    Contributor-owned
+                    Self-attested &amp; accepted credits · Contributor-owned
                   </span>
                 </div>
+
+                {credits.length === 0 && imdbCredits.length === 0 ? (
+                  <p className="py-8 text-sm text-ink-secondary">
+                    No credits recorded on @{displayHandle} yet. Use “Connect IMDb” above or accept a project credit invitation to populate your ledger.
+                  </p>
+                ) : null}
 
                 <div className="divide-y divide-rule">
                   {credits.map((credit, idx) => {
@@ -561,9 +691,22 @@ export function ProfileWorkspacePreview() {
                           {credit.contributionNote}
                         </p>
                         <div className="sm:col-span-2 flex sm:justify-end">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-positive-tint px-2.5 py-0.5 text-[11px] font-medium text-positive">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                              credit.confirmationState === "confirmed"
+                                ? "bg-positive-tint text-positive"
+                                : "bg-surface-subtle text-ink",
+                            )}
+                          >
                             <CheckCircle2 aria-hidden="true" className="size-3" />
-                            <span>Confirmed</span>
+                            <span>
+                              {credit.confirmationState === "confirmed"
+                                ? "Independently Confirmed"
+                                : credit.confirmationState === "self_attested"
+                                  ? "Self-attested"
+                                  : "Accepted Credit"}
+                            </span>
                           </span>
                         </div>
                       </Link>
@@ -597,7 +740,7 @@ export function ProfileWorkspacePreview() {
                       </p>
                       <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
                         <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
-                          <span>IMDb</span>
+                          <span>Self-attested · IMDb</span>
                         </span>
                         <button
                           type="button"
@@ -615,13 +758,23 @@ export function ProfileWorkspacePreview() {
               </div>
 
               <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
-                Credits and descriptions are controlled solely by {person.displayName}.
+                Credits and descriptions are controlled solely by {displayName}. Accepted and self-attested credits record valid experience; independently confirmed status reflects external collaborator or studio sign-off.
               </p>
             </div>
           ) : null}
 
           {/* TAB 3: CREW & GEAR */}
           {activeTab === "about" ? (
+            !isFlagshipDemoIdentity ? (
+              <div className="flex-1 rounded-[20px] border border-rule bg-surface p-6 space-y-3">
+                <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
+                  Experience, Toolkit &amp; Crew
+                </h2>
+                <p className="text-sm text-ink-secondary">
+                  Add your primary discipline, toolkit, and credited collaborators as you join WIP productions.
+                </p>
+              </div>
+            ) : (
             <div className="flex-1 grid grid-cols-1 gap-3.5 md:grid-cols-12">
               <div className="md:col-span-7 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5 space-y-4">
                 <div className="space-y-3">
@@ -629,7 +782,7 @@ export function ProfileWorkspacePreview() {
                     Experience &amp; Camera Systems
                   </h2>
                   <div className="divide-y divide-rule">
-                    {person.experience.map((exp) => (
+                    {demoPerson.experience.map((exp) => (
                       <div key={exp.id} className="py-2.5 space-y-0.5">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="text-sm font-semibold text-ink">
@@ -658,7 +811,7 @@ export function ProfileWorkspacePreview() {
                     Toolkit
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {person.skills.map((skill) => (
+                    {demoPerson.skills.map((skill) => (
                       <span
                         key={skill}
                         className="rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink"
@@ -727,6 +880,7 @@ export function ProfileWorkspacePreview() {
                 ) : null}
               </div>
             </div>
+            )
           ) : null}
         </section>
       </div>

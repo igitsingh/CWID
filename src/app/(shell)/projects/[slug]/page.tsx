@@ -216,8 +216,10 @@ export default async function ProjectDetailPage({
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
               Each contributor controls their own role description, visibility,
-              and optional compensation disclosure. Confirmation labels reflect
-              demonstration records.
+              and optional compensation disclosure. Self-attested and accepted
+              credits represent valid contributor-owned experience; independently
+              confirmed labels reflect cross-party or organisation sign-off
+              (demonstration records).
             </p>
           </div>
         </div>
@@ -278,16 +280,24 @@ export default async function ProjectDetailPage({
                         <div className="flex flex-wrap gap-1.5 lg:justify-end">
                           <Badge
                             tone={
-                              credit.acceptanceState === "accepted"
+                              credit.confirmationState === "confirmed"
                                 ? "accent"
-                                : "editorial"
+                                : credit.acceptanceState === "accepted"
+                                  ? "editorial"
+                                  : "outline"
                             }
                           >
                             <CheckCircle2 aria-hidden="true" className="size-3" />
                             <span>
-                              {credit.acceptanceState === "accepted"
-                                ? "Confirmed (Demo)"
-                                : "Pending (Demo)"}
+                              {credit.confirmationState === "confirmed"
+                                ? "Independently Confirmed (Demo)"
+                                : credit.confirmationState === "self_attested"
+                                  ? "Self-attested (Demo)"
+                                  : credit.acceptanceState === "accepted"
+                                    ? "Accepted Credit (Demo)"
+                                    : credit.acceptanceState === "disputed"
+                                      ? "Disputed"
+                                      : "Proposed (Demo)"}
                             </span>
                           </Badge>
                           <Badge tone="outline">

@@ -98,12 +98,9 @@ for migration in "${MIGRATIONS_DIR}"/*.sql; do
   "${PSQL[@]}" -d "${TEST_DB}" -f "${migration}" >/dev/null
 done
 
-# Grant table privileges mirroring Supabase default schema privileges
+# Preserve exact production GRANT/REVOKE state from migrations 0005 & 0007
 "${PSQL[@]}" -d "${TEST_DB}" >/dev/null <<'SQL'
 GRANT USAGE ON SCHEMA extensions TO anon, authenticated, service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 SQL
 

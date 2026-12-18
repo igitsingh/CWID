@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ProfileWorkspacePreview } from "@/components/domain/ProfileWorkspacePreview";
 
 export const metadata: Metadata = {
-  title: "Sachin Singh — WIP Profile",
+  title: "My WIP Profile — Work In Progress",
   description:
-    "Film & Commercial Editor crafting employer branding films, narrative pacing, and post-production. Curated work and project credits on WIP.",
+    "Manage your WIP professional identity, curated creative work, contributor-owned project credits, and profile themes.",
 };
 
 export default function MyProfilePage() {

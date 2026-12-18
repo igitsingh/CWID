@@ -1350,6 +1350,33 @@ export interface Database {
           release_year: number;
         }[];
       };
+      complete_wip_onboarding: {
+        Args: {
+          p_handle: string;
+          p_display_name: string;
+          p_headline: string;
+          p_availability: AvailabilityStatus;
+          p_role_id: string;
+          p_location_city?: string;
+          p_location_label?: string;
+        };
+        Returns: string;
+      };
+      transfer_organisation_ownership: {
+        Args: {
+          p_organisation_id: string;
+          p_new_owner_profile_id: string;
+        };
+        Returns: string;
+      };
+      manage_dispute_asset_suspension: {
+        Args: {
+          p_dispute_id: string;
+          p_suspend: boolean;
+          p_reason?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       visibility_level: VisibilityLevel;
