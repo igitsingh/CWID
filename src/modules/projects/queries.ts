@@ -359,7 +359,7 @@ export async function getPublicProjectBySlug(
       const { data: projectRow, error } = await supabase
         .from("projects")
         .select(
-          "id, slug, title, category_id, release_year, release_status, logline, description, runtime_or_format, artwork_storage_path",
+          "id, slug, title, category_id, release_year, release_status, visibility, logline, description, runtime_or_format, artwork_storage_path, created_by",
         )
         .eq("slug", slug)
         .eq("visibility", "public")
@@ -509,6 +509,7 @@ export async function getPublicProjectBySlug(
             medium: mapDbProjectMedium(categoryRes.data?.slug),
             releaseYear: projectRow.release_year,
             releaseStatus: projectRow.release_status,
+            visibility: projectRow.visibility,
             logline: projectRow.logline,
             description: projectRow.description,
             artworkUrl: resolvePublicMediaUrl(
@@ -517,6 +518,7 @@ export async function getPublicProjectBySlug(
               DEFAULT_PROJECT_ARTWORK,
             ),
             runtimeOrFormat: projectRow.runtime_or_format,
+            createdBy: projectRow.created_by,
             commissioningOrganisationId: commissioning?.id ?? null,
             productionOrganisationId: production?.id ?? null,
             associatedOrganisationIds: organisations

@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ExternalLink,
+  Layers,
   MapPin,
 } from "lucide-react";
 import { DEMO_PEOPLE } from "@/data/demo";
@@ -17,6 +18,7 @@ import {
   PROJECT_MEDIUM_LABELS,
 } from "@/lib/labels";
 import { getPublicProfileByHandle } from "@/modules/people/queries";
+import { getPublicListedSlatesForOwner } from "@/modules/people/slates";
 import { resolveCreditStatusDisplay } from "@/modules/projects";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
@@ -52,6 +54,10 @@ async function PersonProfileContent({
   }
 
   const { source, person, creditItems, organisations, collaborators } = dataset;
+  const publicSlates =
+    source === "supabase"
+      ? await getPublicListedSlatesForOwner(person.id, person.handle, person.displayName)
+      : [];
   const portfolioEntries = creditItems.filter((item) => item.portfolioEntry !== null);
 
   return (
@@ -235,6 +241,61 @@ async function PersonProfileContent({
               </div>
             )}
           </section>
+
+          {/* Public WIP Slates */}
+          {publicSlates.length > 0 ? (
+            <section aria-labelledby="public-slates-heading" className="space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+                <div>
+                  <h2 id="public-slates-heading" className="type-h2 text-ink">
+                    WIP Slates ({publicSlates.length})
+                  </h2>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    Focused collections curated by {person.displayName} for specific briefs and collaborators.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {publicSlates.map((slate) => (
+                  <Link
+                    key={slate.id}
+                    href={`/people/${person.handle}/slates/${slate.slug}`}
+                    className="group flex flex-col justify-between rounded-[8px] border border-rule bg-surface p-5 shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-colors hover:border-accent"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge tone="editorial">
+                          <Layers aria-hidden="true" className="size-3" />
+                          <span>WIP Slate</span>
+                        </Badge>
+                        <span className="font-mono text-xs text-ink-secondary">
+                          {slate.items.length} credit{slate.items.length === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-xl font-medium text-ink group-hover:text-accent">
+                        {slate.title}
+                      </h3>
+                      {slate.focusLabel ? (
+                        <p className="text-xs font-medium text-accent">
+                          {slate.focusLabel}
+                        </p>
+                      ) : null}
+                      {slate.pitchNote ? (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+                          {slate.pitchNote}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                      <span>Open Slate</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {/* Complete Project Credits */}
           <section aria-labelledby="credits-heading" className="space-y-4">

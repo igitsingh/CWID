@@ -8,7 +8,11 @@ import { DEMO_PROJECTS } from "@/data/demo";
 import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
 import { resolveCreditStatusDisplay, type CreditRecord } from "@/modules/projects";
 import { getPublicProjectBySlug, type LiveCreditRecord } from "@/modules/projects/queries";
-import { AuthActionButton, Badge, Surface } from "@/components/ui";
+import {
+  CreditRowEditControl,
+  ProjectHeroManagementControls,
+} from "@/components/domain/ProjectManagementControls";
+import { Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
   return DEMO_PROJECTS.map((project) => ({ slug: project.slug }));
@@ -218,12 +222,21 @@ async function ProjectDetailContent({
                 ) : null}
               </dl>
 
-              <AuthActionButton
-                label="Propose Credit or Request Amendment"
-                variant="primary"
-                className="w-full sm:w-auto"
-                actionTitle="Propose a Credit on This Project"
-                actionSummary="Submitting credit invitations or amendment requests requires an authenticated WIP session. Accepted WIP Credits remain under each contributor's individual control."
+              <ProjectHeroManagementControls
+                isDemo={source === "demo"}
+                projectId={project.id}
+                projectSlug={project.slug}
+                createdBy={project.createdBy}
+                title={project.title}
+                medium={project.medium}
+                releaseYear={project.releaseYear}
+                releaseStatus={project.releaseStatus}
+                visibility={project.visibility}
+                logline={project.logline}
+                description={project.description}
+                runtimeOrFormat={project.runtimeOrFormat}
+                primaryLinkLabel={links[0]?.label}
+                primaryLinkUrl={links[0]?.url}
               />
             </div>
           </div>
@@ -315,6 +328,18 @@ async function ProjectDetailContent({
                             <Badge tone="outline">
                               {credit.visibility.replace("_", " ")}
                             </Badge>
+                            <CreditRowEditControl
+                              isDemo={credit.isDemo}
+                              creditId={credit.id}
+                              contributorId={credit.contributorId}
+                              projectSlug={project.slug}
+                              projectTitle={project.title}
+                              roleTitle={credit.roleTitle}
+                              department={credit.department}
+                              contributionNote={credit.contributionNote}
+                              visibility={credit.visibility}
+                              isConfirmed={statusDisplay.isIndependentlyConfirmed}
+                            />
                           </div>
                           <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
                             <Lock aria-hidden="true" className="size-3 shrink-0" />

@@ -5,13 +5,18 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { ParsedImdbCredit } from "@/app/api/connectors/imdb/route";
 import {
+  deleteSlateAction,
   importImdbCreditsToSupabaseAction,
   withdrawSelfCreditAction,
 } from "@/app/profile/actions";
 import {
   ArrowUpRight,
   Camera,
+  Check,
   CheckCircle2,
+  Copy,
+  Layers,
+  Lock,
   Trash2,
 } from "lucide-react";
 import {
@@ -26,17 +31,21 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { resolvePublicMediaUrl } from "@/lib/supabase/media";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { AddProjectCreditModal } from "@/components/domain/AddProjectCreditModal";
+import { EditCreditModal } from "@/components/domain/EditCreditModal";
 import { EditProfileModal } from "@/components/domain/EditProfileModal";
+import { EditProjectModal } from "@/components/domain/EditProjectModal";
 import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
+import { SlateBuilderModal } from "@/components/domain/SlateBuilderModal";
 import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
 import type { OrganisationRecord, OrganisationType } from "@/modules/organisations";
 import type { ExperienceItem, PersonProfile } from "@/modules/people";
+import type { ProfileSlateRecord, SlateCreditItem } from "@/modules/people/slates";
 import { resolveCreditStatusDisplay, type ProjectMedium, type ProjectRecord } from "@/modules/projects";
 import type { LiveCreditRecord } from "@/modules/projects/queries";
 
-type ProfileTab = "work" | "credits" | "about";
+type ProfileTab = "work" | "credits" | "slates" | "about";
 
 const SHORT_CRAFT_PILLS = [
   "Offline Edit",
@@ -52,9 +61,14 @@ interface LiveMemberWorkspaceState {
   readonly craftPills: readonly string[];
   readonly skills: readonly string[];
   readonly experience: readonly ExperienceItem[];
-  readonly creditItems: readonly { credit: LiveCreditRecord; project: ProjectRecord }[];
+  readonly creditItems: readonly {
+    credit: LiveCreditRecord;
+    project: ProjectRecord;
+    primaryLink?: { label: string; url: string };
+  }[];
   readonly organisations: readonly Pick<OrganisationRecord, "id" | "slug" | "name" | "organisationType">[];
   readonly collaborators: readonly Pick<PersonProfile, "id" | "handle" | "displayName" | "primaryDiscipline" | "avatarUrl">[];
+  readonly slates: readonly ProfileSlateRecord[];
 }
 
 const EMPTY_MEMBER_WORKSPACE: LiveMemberWorkspaceState = {
@@ -67,6 +81,7 @@ const EMPTY_MEMBER_WORKSPACE: LiveMemberWorkspaceState = {
   creditItems: [],
   organisations: [],
   collaborators: [],
+  slates: [],
 };
 
 function mapOrgType(slug: string | undefined): OrganisationType {
@@ -121,6 +136,7 @@ function ProfileWorkspaceBody({
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [copiedSlateId, setCopiedSlateId] = useState<string | null>(null);
   const [memberWorkspace, setMemberWorkspace] = useState<LiveMemberWorkspaceState>({
     ...EMPTY_MEMBER_WORKSPACE,
     loading: !isGuestDemo,
@@ -216,7 +232,7 @@ function ProfileWorkspaceBody({
             ? supabase
                 .from("projects")
                 .select(
-                  "id, slug, title, category_id, release_year, release_status, logline, description, runtime_or_format, artwork_storage_path",
+                  "id, slug, title, category_id, release_year, release_status, visibility, logline, description, runtime_or_format, artwork_storage_path, created_by",
                 )
                 .in("id", projectIds)
                 .is("deleted_at", null)
@@ -332,6 +348,13 @@ function ProfileWorkspaceBody({
             .map((l) => l.project_id),
         );
 
+        const primaryLinkByProjectId = new Map<string, { label: string; url: string }>();
+        for (const l of projectLinksRes.data ?? []) {
+          if (!primaryLinkByProjectId.has(l.project_id)) {
+            primaryLinkByProjectId.set(l.project_id, { label: l.label, url: l.url });
+          }
+        }
+
         const projectById = new Map<string, ProjectRecord>();
         for (const p of projectsRes.data ?? []) {
           projectById.set(p.id, {
@@ -341,6 +364,7 @@ function ProfileWorkspaceBody({
             medium: (projCatById.get(p.category_id) ?? "other") as ProjectMedium,
             releaseYear: p.release_year,
             releaseStatus: p.release_status,
+            visibility: p.visibility,
             logline: p.logline,
             description: p.description,
             artworkUrl: resolvePublicMediaUrl(
@@ -349,6 +373,7 @@ function ProfileWorkspaceBody({
               "/media/projects/kiln-and-harbour.jpg",
             ),
             runtimeOrFormat: p.runtime_or_format,
+            createdBy: p.created_by,
             commissioningOrganisationId: null,
             productionOrganisationId: null,
             associatedOrganisationIds: [],
@@ -393,7 +418,11 @@ function ProfileWorkspaceBody({
               isDemo: false,
             };
 
-            return { credit, project };
+            return {
+              credit,
+              project,
+              primaryLink: primaryLinkByProjectId.get(c.project_id),
+            };
           })
           .filter((item): item is NonNullable<typeof item> => item !== null)
           .sort((a, b) => {
@@ -427,6 +456,62 @@ function ProfileWorkspaceBody({
           };
         });
 
+        let slates: ProfileSlateRecord[] = [];
+        try {
+          const { data: slateRows } = await supabase
+            .from("profile_slates")
+            .select(
+              "id, owner_id, slug, title, focus_label, pitch_note, share_mode, is_active, display_order",
+            )
+            .eq("owner_id", currentUserId)
+            .order("display_order", { ascending: true })
+            .order("created_at", { ascending: false });
+
+          if (slateRows && slateRows.length > 0) {
+            const slateIds = slateRows.map((s) => s.id);
+            const { data: itemRows } = await supabase
+              .from("profile_slate_items")
+              .select("id, slate_id, project_id, credit_id, custom_note, display_order")
+              .in("slate_id", slateIds)
+              .order("display_order", { ascending: true });
+
+            const creditLookup = new Map(creditItems.map((ci) => [ci.credit.id, ci]));
+
+            slates = slateRows.map((s) => {
+              const items: SlateCreditItem[] = (itemRows ?? [])
+                .filter((r) => r.slate_id === s.id)
+                .map((r) => {
+                  const found = creditLookup.get(r.credit_id);
+                  if (!found) return null;
+                  return {
+                    id: r.id,
+                    projectId: r.project_id,
+                    creditId: r.credit_id,
+                    customNote: r.custom_note,
+                    displayOrder: r.display_order,
+                    credit: found.credit,
+                    project: found.project,
+                  };
+                })
+                .filter((item): item is SlateCreditItem => item !== null);
+
+              return {
+                id: s.id,
+                ownerId: s.owner_id,
+                slug: s.slug,
+                title: s.title,
+                focusLabel: s.focus_label,
+                pitchNote: s.pitch_note,
+                shareMode: s.share_mode,
+                isActive: s.is_active,
+                items,
+              };
+            });
+          }
+        } catch {
+          // Keep workspace stable even if migration 0009 is not yet applied on remote
+        }
+
         setMemberWorkspace({
           loading: false,
           primaryDiscipline,
@@ -437,6 +522,7 @@ function ProfileWorkspaceBody({
           creditItems,
           organisations,
           collaborators,
+          slates,
         });
       } catch {
         if (!cancelled) {
@@ -474,6 +560,27 @@ function ProfileWorkspaceBody({
     refreshLiveWorkspace();
   }
 
+  async function handleDeleteSlate(slateId: string) {
+    if (isGuestDemo || !user) return;
+    const res = await deleteSlateAction(slateId);
+    if (res.error) {
+      setStatusFeedback(res.error);
+      return;
+    }
+    refreshLiveWorkspace();
+  }
+
+  function handleCopySlateLink(slateId: string, slug: string) {
+    if (typeof window === "undefined") return;
+    const url = `${window.location.origin}/people/${displayHandle}/slates/${slug}`;
+    void navigator.clipboard?.writeText(url).then(() => {
+      setCopiedSlateId(slateId);
+      window.setTimeout(() => {
+        setCopiedSlateId((curr) => (curr === slateId ? null : curr));
+      }, 2000);
+    });
+  }
+
   const demoPerson = getPersonByHandle("isachinsingh");
   if (!demoPerson) return null;
 
@@ -507,7 +614,11 @@ function ProfileWorkspaceBody({
       ? resolvePublicMediaUrl(liveProfile.avatar_storage_path, "profile-avatars", "")
       : "";
 
-  const demoCreditItems: readonly { credit: LiveCreditRecord; project: ProjectRecord }[] = isGuestDemo
+  const demoCreditItems: readonly {
+    credit: LiveCreditRecord;
+    project: ProjectRecord;
+    primaryLink?: { label: string; url: string };
+  }[] = isGuestDemo
     ? getCreditsForPerson(demoPerson.id)
         .map((c) => {
           const project = getProjectById(c.projectId);
@@ -535,6 +646,7 @@ function ProfileWorkspaceBody({
   const craftPills = isGuestDemo ? SHORT_CRAFT_PILLS : memberWorkspace.craftPills;
   const skills = isGuestDemo ? demoPerson.skills : memberWorkspace.skills;
   const experience = isGuestDemo ? demoPerson.experience : memberWorkspace.experience;
+  const slates = isGuestDemo ? [] : memberWorkspace.slates;
 
   const primaryProject = creditItems[0]?.project;
   const secondaryProject = creditItems[1]?.project;
@@ -723,6 +835,7 @@ function ProfileWorkspaceBody({
                 [
                   { id: "work", label: "work" },
                   { id: "credits", label: `credits · ${creditItems.length}` },
+                  { id: "slates", label: `slates · ${slates.length}` },
                   { id: "about", label: "crew & gear" },
                 ] as const
               ).map((tab) => {
@@ -1039,7 +1152,7 @@ function ProfileWorkspaceBody({
                 ) : null}
 
                 <div className="divide-y divide-rule">
-                  {creditItems.map(({ credit, project }, idx) => {
+                  {creditItems.map(({ credit, project, primaryLink }, idx) => {
                     const statusDisplay = resolveCreditStatusDisplay(
                       {
                         status: credit.dbStatus ?? credit.acceptanceState,
@@ -1052,6 +1165,9 @@ function ProfileWorkspaceBody({
                         isDemo: credit.isDemo,
                         sourceLabel: credit.sourceLabel,
                       },
+                    );
+                    const canEditProject = Boolean(
+                      !isGuestDemo && user && project.createdBy === user.id,
                     );
 
                     return (
@@ -1077,7 +1193,7 @@ function ProfileWorkspaceBody({
                         </Link>
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="sm:col-span-4"
+                          className="sm:col-span-3"
                         >
                           <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
                             {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
@@ -1089,10 +1205,10 @@ function ProfileWorkspaceBody({
                             {credit.roleTitle}
                           </p>
                         </Link>
-                        <p className="sm:col-span-4 text-xs leading-relaxed text-ink-secondary">
+                        <p className="sm:col-span-3 text-xs leading-relaxed text-ink-secondary">
                           {credit.contributionNote}
                         </p>
-                        <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
+                        <div className="sm:col-span-4 flex flex-wrap items-center gap-1.5 sm:justify-end">
                           <span
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
@@ -1108,6 +1224,38 @@ function ProfileWorkspaceBody({
                             ) : null}
                             <span>{statusDisplay.label}</span>
                           </span>
+                          {!isGuestDemo ? (
+                            <EditCreditModal
+                              creditId={credit.id}
+                              projectSlug={project.slug}
+                              projectTitle={project.title}
+                              initialRoleTitle={credit.roleTitle}
+                              initialDepartment={credit.department}
+                              initialContributionNote={credit.contributionNote}
+                              initialVisibility={credit.visibility}
+                              isConfirmed={statusDisplay.isIndependentlyConfirmed}
+                              compact
+                              onSaved={refreshLiveWorkspace}
+                            />
+                          ) : null}
+                          {canEditProject ? (
+                            <EditProjectModal
+                              projectId={project.id}
+                              projectSlug={project.slug}
+                              initialTitle={project.title}
+                              initialMedium={project.medium}
+                              initialReleaseYear={project.releaseYear}
+                              initialReleaseStatus={project.releaseStatus}
+                              initialVisibility={project.visibility}
+                              initialLogline={project.logline}
+                              initialDescription={project.description}
+                              initialRuntimeOrFormat={project.runtimeOrFormat}
+                              initialLinkLabel={primaryLink?.label}
+                              initialLinkUrl={primaryLink?.url}
+                              compact
+                              onSaved={refreshLiveWorkspace}
+                            />
+                          ) : null}
                           {!isGuestDemo && credit.dbStatus === "claimed" ? (
                             <button
                               type="button"
@@ -1129,6 +1277,202 @@ function ProfileWorkspaceBody({
               <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
                 Credits and descriptions are controlled solely by {displayName}. Accepted and self-attested credits record valid experience; independently confirmed status reflects external collaborator or studio sign-off.
               </p>
+            </div>
+          ) : null}
+
+          {/* TAB 2.5: WIP SLATES (FOCUSED SHAREABLE PITCH BOARDS) */}
+          {activeTab === "slates" ? (
+            <div className="flex-1 flex flex-col gap-5 rounded-[20px] border border-rule bg-surface p-5 sm:p-6">
+              <div className="flex flex-col gap-4 rounded-[18px] border border-[#E6CEC7] bg-gradient-to-br from-accent-tint via-surface to-canvas p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-2 max-w-xl">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-accent border border-rule">
+                    <Layers aria-hidden="true" className="size-3" />
+                    <span>WIP Slates</span>
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink leading-tight">
+                    Send a focused slate of your work,{" "}
+                    <span className="italic text-accent">one brief at a time.</span>
+                  </h2>
+                  <p className="text-xs sm:text-sm leading-relaxed text-ink-secondary">
+                    Hand-pick only the relevant credits from your ledger (for example,
+                    Feature Films only) with an optional personal note—without
+                    exposing your entire WIP profile.
+                  </p>
+                </div>
+
+                <div className="shrink-0">
+                  {!isGuestDemo && user && liveProfile ? (
+                    <SlateBuilderModal
+                      handle={displayHandle}
+                      creditOptions={creditItems.map(({ credit, project }) => ({
+                        credit,
+                        project,
+                      }))}
+                      onSaved={refreshLiveWorkspace}
+                    />
+                  ) : (
+                    <AuthActionButton
+                      label="Build New Slate"
+                      variant="primary"
+                      actionTitle="Build a WIP Slate"
+                      actionSummary="Sign in to curate focused, shareable Slates of selected WIP credits for producers, studios, or collaborators."
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-[14px] border border-rule bg-canvas p-4 space-y-1">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    1 · Curate your slate
+                  </p>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    Pick only the exact films, brand campaigns, or IMDb credits suited to that brief.
+                  </p>
+                </div>
+                <div className="rounded-[14px] border border-rule bg-canvas p-4 space-y-1">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    2 · Add context
+                  </p>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    Write a direct pitch note for that collaborator or producer (optional).
+                  </p>
+                </div>
+                <div className="rounded-[14px] border border-rule bg-canvas p-4 space-y-1">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    3 · Unlisted or public link
+                  </p>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    Keep pitches unlisted by URL, or list flagship Slates on your public WIP page.
+                  </p>
+                </div>
+              </div>
+
+              {isGuestDemo ? (
+                <p className="text-xs text-ink-secondary border-t border-rule pt-4">
+                  Sign in as a WIP member to create unlisted or public WIP Slates backed by your verified credit records.
+                </p>
+              ) : slates.length === 0 ? (
+                <div className="rounded-[16px] border border-dashed border-rule-strong bg-canvas/60 p-8 text-center space-y-2">
+                  <p className="font-display text-lg font-medium text-ink">
+                    No WIP Slates created yet
+                  </p>
+                  <p className="text-xs text-ink-secondary max-w-md mx-auto">
+                    Use &ldquo;Build New Slate&rdquo; above to create your first focused reel or pitch deck (e.g. &ldquo;Feature Film Work&rdquo;).
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {slates.map((slate) => (
+                    <article
+                      key={slate.id}
+                      className="flex flex-col justify-between rounded-[16px] border border-rule bg-canvas p-5 space-y-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rule bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+                            {slate.shareMode === "unlisted" ? (
+                              <Lock aria-hidden="true" className="size-3 text-accent" />
+                            ) : null}
+                            <span>
+                              {slate.shareMode === "unlisted"
+                                ? "Unlisted Link"
+                                : "Public on Profile"}
+                            </span>
+                          </span>
+                          <span className="font-mono text-[11px] text-ink-secondary">
+                            {slate.items.length} credit{slate.items.length === 1 ? "" : "s"}
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 className="font-display text-xl font-medium text-ink">
+                            {slate.title}
+                          </h3>
+                          {slate.focusLabel ? (
+                            <p className="text-xs font-medium text-accent">
+                              {slate.focusLabel}
+                            </p>
+                          ) : null}
+                        </div>
+
+                        {slate.pitchNote ? (
+                          <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+                            {slate.pitchNote}
+                          </p>
+                        ) : null}
+
+                        {slate.items.length > 0 ? (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {slate.items.slice(0, 4).map((item) => (
+                              <Image
+                                key={item.id}
+                                src={item.project.artworkUrl}
+                                alt={item.project.title}
+                                width={80}
+                                height={45}
+                                unoptimized
+                                className="w-16 h-auto rounded-[4px] border border-rule bg-surface"
+                              />
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCopySlateLink(slate.id, slate.slug)}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#3B2213] px-3 py-1 text-[11px] font-semibold text-[#FDFBF6] transition-colors hover:bg-accent"
+                          >
+                            {copiedSlateId === slate.id ? (
+                              <>
+                                <Check aria-hidden="true" className="size-3" />
+                                <span>Copied!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy aria-hidden="true" className="size-3" />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+                          <Link
+                            href={`/people/${displayHandle}/slates/${slate.slug}`}
+                            className="inline-flex items-center gap-1 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink hover:border-accent hover:text-accent"
+                          >
+                            <span>Open</span>
+                            <ArrowUpRight aria-hidden="true" className="size-3" />
+                          </Link>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <SlateBuilderModal
+                            handle={displayHandle}
+                            creditOptions={creditItems.map(({ credit, project }) => ({
+                              credit,
+                              project,
+                            }))}
+                            existingSlate={slate}
+                            compact
+                            onSaved={refreshLiveWorkspace}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSlate(slate.id)}
+                            aria-label={`Delete slate ${slate.title}`}
+                            title="Delete Slate"
+                            className="rounded-full p-1 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-accent"
+                          >
+                            <Trash2 aria-hidden="true" className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           ) : null}
 

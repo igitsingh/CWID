@@ -1325,4 +1325,87 @@ BEGIN
 END;
 $$;
 
+-- =============================================================================
+-- WIP SLATES (MIGRATION 0009): RLS & CONTRIBUTOR-OWNERSHIP TESTS
+-- =============================================================================
+DO $$
+DECLARE
+  v_bob uuid := '22222222-2222-4222-8222-222222222222';
+  v_eve uuid := '33333333-3333-4333-8333-333333333333';
+  v_proj_public uuid := 'bbbb1111-1111-4111-8111-111111111111';
+  v_proj_conf uuid := 'bbbb2222-2222-4222-8222-222222222222';
+  v_credit_bob uuid := 'cccc1111-1111-4111-8111-111111111111';
+  v_credit_conf uuid := 'cccc2222-2222-4222-8222-222222222222';
+  v_bob_slate uuid := 'eeee1111-1111-4111-8111-111111111111';
+  v_bob_paused_slate uuid := 'eeee2222-2222-4222-8222-222222222222';
+  v_eve_slate uuid := 'eeee3333-3333-4333-8333-333333333333';
+  v_cnt integer;
+  v_failed boolean := false;
+BEGIN
+  -- Bob creates an unlisted slate + a paused slate and attaches his public credit and confidential credit
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  SET LOCAL ROLE authenticated;
+
+  INSERT INTO public.profile_slates (id, owner_id, slug, title, focus_label, pitch_note, share_mode, is_active)
+  VALUES
+    (v_bob_slate, v_bob, 'feature-film-work', 'Feature Film Work', 'Feature Editorial', 'Prepared for feature producers.', 'unlisted', true),
+    (v_bob_paused_slate, v_bob, 'paused-slate', 'Paused Draft Slate', '', '', 'public', false);
+
+  INSERT INTO public.profile_slate_items (slate_id, owner_id, project_id, credit_id, custom_note, display_order)
+  VALUES
+    (v_bob_slate, v_bob, v_proj_public, v_credit_bob, 'Feature assembly pitch selection.', 0),
+    (v_bob_slate, v_bob, v_proj_conf, v_credit_conf, 'Confidential note only Bob can view.', 1);
+
+  -- NEGATIVE 1: Eve cannot create a slate on Bob's behalf or insert Bob's credit into Eve's slate
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('authenticated', v_eve, 'eve@test.cwid.example');
+  SET LOCAL ROLE authenticated;
+
+  BEGIN
+    INSERT INTO public.profile_slates (owner_id, slug, title)
+    VALUES (v_bob, 'hijacked-slate', 'Hijacked');
+    RAISE EXCEPTION 'SLATES-01 FAILED: outsider inserted slate under another owner_id';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+  END;
+
+  INSERT INTO public.profile_slates (id, owner_id, slug, title)
+  VALUES (v_eve_slate, v_eve, 'eve-reel', 'Eve Reel');
+
+  v_failed := false;
+  BEGIN
+    INSERT INTO public.profile_slate_items (slate_id, owner_id, project_id, credit_id)
+    VALUES (v_eve_slate, v_eve, v_proj_public, v_credit_bob);
+  EXCEPTION
+    WHEN OTHERS THEN v_failed := true;
+  END;
+  IF NOT v_failed THEN
+    RAISE EXCEPTION 'SLATES-02 FAILED: outsider was allowed to attach someone else credit into own slate';
+  END IF;
+
+  -- NEGATIVE 2: Anon sees active unlisted slate directly, NEVER paused slate, NEVER confidential credit item
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('anon', NULL, NULL);
+  SET LOCAL ROLE anon;
+
+  SELECT count(*) INTO v_cnt FROM public.profile_slates WHERE id = v_bob_paused_slate;
+  IF v_cnt <> 0 THEN
+    RAISE EXCEPTION 'SLATES-03 FAILED: paused/inactive slate visible to anon';
+  END IF;
+
+  SELECT count(*) INTO v_cnt FROM public.profile_slates WHERE id = v_bob_slate AND share_mode = 'public';
+  IF v_cnt <> 0 THEN
+    RAISE EXCEPTION 'SLATES-04 FAILED: unlisted slate matched public filter';
+  END IF;
+
+  SELECT count(*) INTO v_cnt FROM public.profile_slate_items WHERE slate_id = v_bob_slate;
+  IF v_cnt <> 1 THEN
+    RAISE EXCEPTION 'SLATES-05 FAILED: anon saw % items instead of only 1 non-confidential item', v_cnt;
+  END IF;
+
+  RESET ROLE;
+  RAISE NOTICE 'PASS [SLATES-01..05]: WIP Slates ownership triggers, unlisted isolation, inactive guard, and confidential-credit protection passed.';
+END;
+$$;
+
 ROLLBACK;

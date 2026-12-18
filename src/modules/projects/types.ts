@@ -35,10 +35,12 @@ export interface ProjectRecord {
   readonly medium: ProjectMedium;
   readonly releaseYear: number;
   readonly releaseStatus: ProjectReleaseStatus;
+  readonly visibility?: "public" | "unlisted" | "confidential";
   readonly logline: string;
   readonly description: string;
   readonly artworkUrl: string;
   readonly runtimeOrFormat: string;
+  readonly createdBy?: string;
   readonly commissioningOrganisationId: string | null;
   readonly productionOrganisationId: string | null;
   readonly associatedOrganisationIds: readonly string[];

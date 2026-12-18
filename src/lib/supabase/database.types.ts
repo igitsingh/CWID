@@ -895,6 +895,68 @@ export interface Database {
         };
         Relationships: [];
       };
+      profile_slates: {
+        Row: {
+          id: string;
+          owner_id: string;
+          slug: string;
+          title: string;
+          focus_label: string;
+          pitch_note: string;
+          share_mode: "unlisted" | "public";
+          is_active: boolean;
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          slug: string;
+          title: string;
+          focus_label?: string;
+          pitch_note?: string;
+          share_mode?: "unlisted" | "public";
+          is_active?: boolean;
+          display_order?: number;
+        };
+        Update: {
+          slug?: string;
+          title?: string;
+          focus_label?: string;
+          pitch_note?: string;
+          share_mode?: "unlisted" | "public";
+          is_active?: boolean;
+          display_order?: number;
+        };
+        Relationships: [];
+      };
+      profile_slate_items: {
+        Row: {
+          id: string;
+          slate_id: string;
+          owner_id: string;
+          project_id: string;
+          credit_id: string;
+          custom_note: string;
+          display_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          slate_id: string;
+          owner_id: string;
+          project_id: string;
+          credit_id: string;
+          custom_note?: string;
+          display_order?: number;
+        };
+        Update: {
+          custom_note?: string;
+          display_order?: number;
+        };
+        Relationships: [];
+      };
       opportunities: {
         Row: {
           id: string;
