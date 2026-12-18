@@ -25,6 +25,7 @@ import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
 import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
+import { resolveCreditStatusDisplay } from "@/modules/projects";
 
 type ProfileTab = "work" | "credits" | "about";
 
@@ -569,6 +570,9 @@ function ProfileWorkspaceBody({
                     {credits.slice(0, 3).map((credit, idx) => {
                       const project = getProjectById(credit.projectId);
                       if (!project) return null;
+                      const statusDisplay = resolveCreditStatusDisplay(credit, {
+                        isDemo: isFlagshipDemoIdentity,
+                      });
                       return (
                         <Link
                           key={credit.id}
@@ -585,10 +589,16 @@ function ProfileWorkspaceBody({
                           </span>
                           <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
                             <span>{credit.roleTitle}</span>
-                            <CheckCircle2
-                              aria-hidden="true"
-                              className="size-3 text-positive"
-                            />
+                            {statusDisplay.showVerificationMark ? (
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="size-3 text-positive"
+                              />
+                            ) : (
+                              <span className="rounded-full bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary">
+                                {statusDisplay.shortLabel}
+                              </span>
+                            )}
                           </span>
                         </Link>
                       );
@@ -656,6 +666,9 @@ function ProfileWorkspaceBody({
                   {credits.map((credit, idx) => {
                     const project = getProjectById(credit.projectId);
                     if (!project) return null;
+                    const statusDisplay = resolveCreditStatusDisplay(credit, {
+                      isDemo: isFlagshipDemoIdentity,
+                    });
 
                     return (
                       <Link
@@ -694,19 +707,17 @@ function ProfileWorkspaceBody({
                           <span
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                              credit.confirmationState === "confirmed"
+                              statusDisplay.showVerificationMark
                                 ? "bg-positive-tint text-positive"
-                                : "bg-surface-subtle text-ink",
+                                : statusDisplay.normalizedState === "self_attested"
+                                  ? "bg-accent-tint text-accent"
+                                  : "bg-surface-subtle text-ink",
                             )}
                           >
-                            <CheckCircle2 aria-hidden="true" className="size-3" />
-                            <span>
-                              {credit.confirmationState === "confirmed"
-                                ? "Independently Confirmed"
-                                : credit.confirmationState === "self_attested"
-                                  ? "Self-attested"
-                                  : "Accepted Credit"}
-                            </span>
+                            {statusDisplay.showVerificationMark ? (
+                              <CheckCircle2 aria-hidden="true" className="size-3" />
+                            ) : null}
+                            <span>{statusDisplay.label}</span>
                           </span>
                         </div>
                       </Link>
@@ -740,7 +751,14 @@ function ProfileWorkspaceBody({
                       </p>
                       <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
                         <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
-                          <span>Self-attested · IMDb</span>
+                          <span>
+                            {
+                              resolveCreditStatusDisplay({
+                                status: "claimed",
+                                sourceLabel: "IMDb",
+                              }).label
+                            }
+                          </span>
                         </span>
                         <button
                           type="button"

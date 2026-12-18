@@ -21,6 +21,7 @@ import {
   getPortfolioForPerson,
   getProjectById,
 } from "@/data/demo";
+import { resolveCreditStatusDisplay } from "@/modules/projects";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -242,7 +243,9 @@ export default async function PersonProfilePage({
                 </h2>
                 <p className="mt-0.5 text-sm text-ink-secondary">
                   Exact roles and individual contribution statements governed by{" "}
-                  {person.displayName}.
+                  {person.displayName}. Self-attested and accepted credits record
+                  contributor-owned experience; independently confirmed badges
+                  require multi-party verification.
                 </p>
               </div>
             </div>
@@ -251,6 +254,9 @@ export default async function PersonProfilePage({
               {credits.map((credit) => {
                 const project = getProjectById(credit.projectId);
                 if (!project) return null;
+                const statusDisplay = resolveCreditStatusDisplay(credit, {
+                  isDemo: true,
+                });
 
                 return (
                   <article
@@ -294,19 +300,11 @@ export default async function PersonProfilePage({
                           </p>
                         </div>
 
-                        <Badge
-                          tone={
-                            credit.acceptanceState === "accepted"
-                              ? "accent"
-                              : "editorial"
-                          }
-                        >
-                          <CheckCircle2 aria-hidden="true" className="size-3" />
-                          <span>
-                            {credit.acceptanceState === "accepted"
-                              ? "Confirmed (Demo)"
-                              : "Pending (Demo)"}
-                          </span>
+                        <Badge tone={statusDisplay.badgeTone}>
+                          {statusDisplay.showVerificationMark ? (
+                            <CheckCircle2 aria-hidden="true" className="size-3" />
+                          ) : null}
+                          <span>{statusDisplay.label}</span>
                         </Badge>
                       </div>
 

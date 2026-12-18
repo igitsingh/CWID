@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --input-type=module -e \"import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; const out='/tmp/wip-unit-tests'; fs.rmSync(out,{recursive:true,force:true}); try { execFileSync('./node_modules/.bin/tsc',['--module','commonjs','--moduleResolution','node','--target','es2022','--esModuleInterop','--strict','--outDir',out,'src/modules/projects/creditStatus.ts','src/modules/projects/creditStatus.test.ts'],{stdio:'inherit'}); execFileSync(process.execPath,['--test',out+'/creditStatus.test.js'],{stdio:'inherit'}); } finally { fs.rmSync(out,{recursive:true,force:true}); }\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# CWID PostgreSQL Migration & RLS Security Test Runner
+# CWID / WIP PostgreSQL Migration & RLS Security Test Runner
 # Spins up an isolated ephemeral PostgreSQL 14 cluster in /tmp/cwid_pgtest,
-# installs a minimal Supabase auth/storage shim + roles, applies all migrations,
+# installs a minimal Supabase auth shim + roles, applies all migrations (0001..0008),
 # loads development seed, and executes supabase/tests/rls_security_tests.sql.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -98,7 +98,7 @@ for migration in "${MIGRATIONS_DIR}"/*.sql; do
   "${PSQL[@]}" -d "${TEST_DB}" -f "${migration}" >/dev/null
 done
 
-# Preserve exact production GRANT/REVOKE state from migrations 0005 & 0007
+# Preserve exact GRANT/REVOKE state from migrations 0005..0008 (never grant blanket function EXECUTE here)
 "${PSQL[@]}" -d "${TEST_DB}" >/dev/null <<'SQL'
 GRANT USAGE ON SCHEMA extensions TO anon, authenticated, service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
@@ -108,7 +108,7 @@ echo "4. Loading production-safe taxonomy seed + local demonstration seed data..
 "${PSQL[@]}" -d "${TEST_DB}" -f "${TAXONOMY_SEED_FILE}" >/dev/null
 "${PSQL[@]}" -d "${TEST_DB}" -f "${SEED_FILE}" >/dev/null
 
-echo "5. Running PostgreSQL RLS & governance security test suite..."
+echo "5. Running PostgreSQL RLS & governance security test suite (using role $(id -un), psql role postgres)..."
 "${PSQL[@]}" -d "${TEST_DB}" -f "${TEST_SQL}"
 
-echo "ALL CWID DATABASE MIGRATION & RLS SECURITY TESTS PASSED."
+echo "ALL WIP DATABASE MIGRATION & RLS SECURITY TESTS PASSED."

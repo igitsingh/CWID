@@ -12,7 +12,7 @@ import {
   getPortfolioForProject,
   getProjectBySlug,
 } from "@/data/demo";
-import type { CreditRecord } from "@/modules/projects";
+import { resolveCreditStatusDisplay, type CreditRecord } from "@/modules/projects";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -233,6 +233,9 @@ export default async function ProjectDetailPage({
               <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
                 {deptCredits.map((credit) => {
                   const person = getPersonById(credit.contributorId);
+                  const statusDisplay = resolveCreditStatusDisplay(credit, {
+                    isDemo: true,
+                  });
 
                   return (
                     <article
@@ -278,27 +281,11 @@ export default async function ProjectDetailPage({
 
                       <div className="flex flex-col gap-1.5 lg:col-span-3 lg:items-end">
                         <div className="flex flex-wrap gap-1.5 lg:justify-end">
-                          <Badge
-                            tone={
-                              credit.confirmationState === "confirmed"
-                                ? "accent"
-                                : credit.acceptanceState === "accepted"
-                                  ? "editorial"
-                                  : "outline"
-                            }
-                          >
-                            <CheckCircle2 aria-hidden="true" className="size-3" />
-                            <span>
-                              {credit.confirmationState === "confirmed"
-                                ? "Independently Confirmed (Demo)"
-                                : credit.confirmationState === "self_attested"
-                                  ? "Self-attested (Demo)"
-                                  : credit.acceptanceState === "accepted"
-                                    ? "Accepted Credit (Demo)"
-                                    : credit.acceptanceState === "disputed"
-                                      ? "Disputed"
-                                      : "Proposed (Demo)"}
-                            </span>
+                          <Badge tone={statusDisplay.badgeTone}>
+                            {statusDisplay.showVerificationMark ? (
+                              <CheckCircle2 aria-hidden="true" className="size-3" />
+                            ) : null}
+                            <span>{statusDisplay.label}</span>
                           </Badge>
                           <Badge tone="outline">
                             {credit.visibility.replace("_", " ")}

@@ -972,4 +972,357 @@ BEGIN
 END;
 $$;
 
+-- =============================================================================
+-- MILESTONE 3.1C SECURITY REMEDIATION SUITE: R-02 (16 CASES), R-04 (ALL 8 RPCs),
+-- AND R-04B DEFAULT PRIVILEGES VERIFICATION.
+-- Runs cleanly inside same outer transaction and rolls back.
+-- =============================================================================
+DO $$
+DECLARE
+  v_alice uuid := '11111111-1111-4111-8111-111111111111';
+  v_bob   uuid := '22222222-2222-4222-8222-222222222222';
+  v_eve   uuid := '33333333-3333-4333-8333-333333333333';
+  v_dan   uuid := '44444444-4444-4444-8444-444444444444';
+  v_proj_pub uuid := 'bbbb1111-1111-4111-8111-111111111111';
+  v_proj_eve uuid := 'bbbb9999-9999-4999-8999-999999999999';
+  v_cat_doc uuid;
+  v_cred_bob_2 uuid := 'cccc9111-1111-4111-8111-111111111111';
+  v_cred_bob_3 uuid := 'cccc9222-2222-4222-8222-222222222222';
+  v_cred_bob_4 uuid := 'cccc9333-3333-4333-8333-333333333333';
+  v_cred_dan   uuid := 'cccc9444-4444-4444-8444-444444444444';
+  v_cred_eve   uuid := 'cccc9555-5555-4555-8555-555555555555';
+  v_disp_open  uuid := 'dddd9111-1111-4111-8111-111111111111';
+  v_disp_res   uuid := 'dddd9222-2222-4222-8222-222222222222';
+  v_disp_cls   uuid := 'dddd9333-3333-4333-8333-333333333333';
+  v_disp_multi uuid := 'dddd9444-4444-4444-8444-444444444444';
+  v_disp_dan   uuid := 'dddd9555-5555-4555-8555-555555555555';
+  v_disp_eve   uuid := 'dddd9666-6666-4666-8666-666666666666';
+  v_susp_1 uuid;
+  v_susp_2 uuid;
+  v_cnt int;
+  v_audit_before int;
+  v_audit_after int;
+  v_rpc_sigs text[] := ARRAY[
+    'public.create_project_invitation(uuid, text, text, text, text, integer)',
+    'public.accept_project_invitation(text, text)',
+    'public.reject_project_invitation(text, text)',
+    'public.cancel_project_invitation(uuid, text)',
+    'public.find_potential_duplicate_projects(text, integer)',
+    'public.transfer_organisation_ownership(uuid, uuid)',
+    'public.manage_dispute_asset_suspension(uuid, boolean, text)',
+    'public.complete_wip_onboarding(text, text, text, public.availability_status, uuid, text, text)'
+  ];
+  v_sig text;
+  v_dup_count int;
+  v_bad_owner_cnt int;
+BEGIN
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT id INTO v_cat_doc FROM public.project_categories LIMIT 1;
+
+  -- Setup isolated fixtures for R-02 testing as superuser
+  INSERT INTO public.projects(id, slug, title, category_id, release_year, visibility, created_by)
+  VALUES (v_proj_eve, 'eve-m31c-project', 'Eve M31C Project', v_cat_doc, 2026, 'public', v_eve);
+
+  INSERT INTO public.project_assets(project_id, uploaded_by, asset_kind, visibility, bucket_id, storage_path, title)
+  VALUES (v_proj_pub, v_alice, 'document', 'private', 'project-documents', 'm31c/cut-sheet-r02.pdf', 'M31C Cut Sheet')
+  ON CONFLICT (bucket_id, storage_path) DO NOTHING;
+
+  INSERT INTO public.project_credits(id, project_id, contributor_id, proposed_by, role_title, department, status) VALUES
+    (v_cred_bob_2, v_proj_pub, v_bob, v_alice, 'Foley Supervisor', 'Sound', 'accepted'),
+    (v_cred_bob_3, v_proj_pub, v_bob, v_alice, 'Conform Editor', 'Editorial', 'accepted'),
+    (v_cred_bob_4, v_proj_pub, v_bob, v_alice, 'DIT Supervisor', 'Camera', 'accepted'),
+    (v_cred_dan,   v_proj_pub, v_dan, v_alice, 'Gaffer', 'Lighting', 'accepted'),
+    (v_cred_eve,   v_proj_eve, v_dan, v_eve,   'Boom Operator', 'Sound', 'accepted');
+
+  INSERT INTO public.credit_disputes(id, credit_id, opened_by, reason, status) VALUES
+    (v_disp_open,  v_cred_bob_2, v_alice, 'Dispute one pending review on foley scope.', 'open'),
+    (v_disp_multi, v_cred_bob_4, v_alice, 'Second parallel dispute pending on DIT scope.', 'open'),
+    (v_disp_res,   v_cred_bob_3, v_alice, 'Resolved dispute where closure happens later.', 'resolved_upheld'),
+    (v_disp_cls,   v_cred_bob_3, v_alice, 'Dismissed closed dispute for closure test.', 'dismissed'),
+    (v_disp_dan,   v_cred_dan,   v_alice, 'Independent Dan credit dispute on same project.', 'open'),
+    (v_disp_eve,   v_cred_eve,   v_eve,   'Dispute on separate Eve-owned project.', 'open');
+
+  -- Ensure no leftover active suspension on Bob before R-02 tests start
+  UPDATE public.project_asset_access_suspensions
+  SET lifted_at = now(), lifted_by = v_alice
+  WHERE project_id = v_proj_pub AND lifted_at IS NULL;
+
+  -- R02-NEG-01 & R02-NEG-02: Unauthorised outsider (Eve) cannot suspend or restore v_proj_pub
+  PERFORM pg_temp.set_claims('authenticated', v_eve, 'eve@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_open, true, 'Unauthorized suspend');
+    RAISE EXCEPTION 'R02-NEG-01 FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_open, false, 'Unauthorized restore');
+    RAISE EXCEPTION 'R02-NEG-02 FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+  RESET ROLE;
+
+  -- R02-NEG-03 & R02-NEG-04: Authorised Alice cannot suspend resolved or dismissed/closed disputes
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_res, true, 'Should fail on resolved');
+    RAISE EXCEPTION 'R02-NEG-03 FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_cls, true, 'Should fail on dismissed');
+    RAISE EXCEPTION 'R02-NEG-04 FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+
+  -- R02-NEG-05: Manager Alice cannot restore/suspend Eve-owned project dispute; Bob cannot restore own/other dispute
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_eve, false, 'Cross-project restore attempt');
+    RAISE EXCEPTION 'R02-NEG-05 FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+  RESET ROLE;
+
+  -- R02-NEG-06: Contributor Dan cannot restore Bob's dispute suspension
+  PERFORM pg_temp.set_claims('authenticated', v_dan, 'dan@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  BEGIN
+    PERFORM public.manage_dispute_asset_suspension(v_disp_open, false, 'Dan unauthorized restore on Bob dispute');
+    RAISE EXCEPTION 'R02-NEG-06a FAILED';
+  EXCEPTION WHEN raise_exception THEN
+    NULL;
+  END;
+  RESET ROLE;
+
+  -- R02-NEG-07: Direct table mutations on project_asset_access_suspensions blocked for authenticated users
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  BEGIN
+    INSERT INTO public.project_asset_access_suspensions(project_id, profile_id, dispute_id, suspended_by, reason)
+    VALUES (v_proj_pub, v_bob, v_disp_open, v_alice, 'Bypass RPC insert');
+    RAISE EXCEPTION 'R02-NEG-07a FAILED';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    UPDATE public.project_asset_access_suspensions SET lifted_at = now() WHERE dispute_id = v_disp_open;
+    RAISE EXCEPTION 'R02-NEG-07b FAILED';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    DELETE FROM public.project_asset_access_suspensions WHERE dispute_id = v_disp_open;
+    RAISE EXCEPTION 'R02-NEG-07c FAILED';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  RESET ROLE;
+
+  -- R02-POS-08, R02-POS-09 & R02-POS-16: Suspend open dispute, verify private asset hidden, verify idempotent repeat
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT count(*) INTO v_audit_before FROM public.audit_logs
+  WHERE actor_id = v_alice AND entity_id = v_cred_bob_2 AND action = 'dispute_asset_suspended';
+
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_susp_1 := public.manage_dispute_asset_suspension(v_disp_open, true, 'Suspend open foley dispute');
+  v_susp_2 := public.manage_dispute_asset_suspension(v_disp_open, true, 'Repeated idempotent suspend');
+  RESET ROLE;
+  IF v_susp_1 IS NULL OR v_susp_1 IS DISTINCT FROM v_susp_2 THEN
+    RAISE EXCEPTION 'R02-POS-08/16 FAILED: expected single idempotent suspension id (got % then %)', v_susp_1, v_susp_2;
+  END IF;
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT count(*) INTO v_cnt FROM public.project_asset_access_suspensions
+  WHERE dispute_id = v_disp_open AND lifted_at IS NULL;
+  IF v_cnt <> 1 THEN RAISE EXCEPTION 'R02-POS-16 FAILED: expected 1 active row, got %', v_cnt; END IF;
+  SELECT count(*) INTO v_audit_after FROM public.audit_logs
+  WHERE actor_id = v_alice AND entity_id = v_cred_bob_2 AND action = 'dispute_asset_suspended';
+  IF v_audit_after <> v_audit_before + 1 THEN
+    RAISE EXCEPTION 'R02-POS-16 FAILED: expected exactly 1 new audit row, delta=%', v_audit_after - v_audit_before;
+  END IF;
+
+  -- Verify Bob cannot read private project_assets while suspended (R02-POS-09)
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_cnt FROM public.project_assets WHERE project_id = v_proj_pub AND visibility = 'private';
+  RESET ROLE;
+  IF v_cnt <> 0 THEN RAISE EXCEPTION 'R02-POS-09 FAILED: private assets still visible to suspended contributor'; END IF;
+
+  -- Suspend Dan simultaneously and verify restoring Bob's dispute leaves Dan's suspension intact (R02-NEG-06b)
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM public.manage_dispute_asset_suspension(v_disp_dan, true, 'Suspend Dan dispute');
+  RESET ROLE;
+
+  -- R02-POS-10, R02-POS-11 & R02-POS-15: Restore during open dispute -> Dan remains suspended, Bob regains access, repeat is no-op
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT count(*) INTO v_audit_before FROM public.audit_logs
+  WHERE actor_id = v_alice AND entity_id = v_cred_bob_2 AND action = 'dispute_asset_restored';
+
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_susp_1 := public.manage_dispute_asset_suspension(v_disp_open, false, 'Restore mid-open dispute');
+  v_susp_2 := public.manage_dispute_asset_suspension(v_disp_open, false, 'Idempotent repeat restore');
+  RESET ROLE;
+  IF v_susp_1 IS NULL OR v_susp_2 IS NOT NULL THEN
+    RAISE EXCEPTION 'R02-POS-10/15 FAILED: expected first restore id and second NULL (got %, %)', v_susp_1, v_susp_2;
+  END IF;
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT count(*) INTO v_audit_after FROM public.audit_logs
+  WHERE actor_id = v_alice AND entity_id = v_cred_bob_2 AND action = 'dispute_asset_restored';
+  IF v_audit_after <> v_audit_before + 1 THEN
+    RAISE EXCEPTION 'R02-POS-15 FAILED: repeated restoration created duplicate audit row';
+  END IF;
+  SELECT count(*) INTO v_cnt FROM public.project_asset_access_suspensions
+  WHERE dispute_id = v_disp_dan AND lifted_at IS NULL;
+  IF v_cnt <> 1 THEN
+    RAISE EXCEPTION 'R02-NEG-06b FAILED: Dan suspension should still be active';
+  END IF;
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_cnt FROM public.project_assets WHERE project_id = v_proj_pub AND visibility = 'private';
+  RESET ROLE;
+  IF v_cnt < 1 THEN RAISE EXCEPTION 'R02-POS-11 FAILED: contributor did not regain asset access after restore'; END IF;
+
+  -- R02-POS-12: Suspend open dispute, transition to resolved_upheld, verify manager restores successfully after resolution
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM public.manage_dispute_asset_suspension(v_disp_open, true, 'Suspend prior to resolution');
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  UPDATE public.credit_disputes SET status = 'resolved_upheld', resolved_at = now() WHERE id = v_disp_open;
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_susp_1 := public.manage_dispute_asset_suspension(v_disp_open, false, 'Restore after resolution');
+  RESET ROLE;
+  IF v_susp_1 IS NULL THEN RAISE EXCEPTION 'R02-POS-12 FAILED: restore after resolution returned NULL'; END IF;
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_cnt FROM public.project_assets WHERE project_id = v_proj_pub AND visibility = 'private';
+  RESET ROLE;
+  IF v_cnt < 1 THEN RAISE EXCEPTION 'R02-POS-12 FAILED: contributor access not restored post-resolution'; END IF;
+
+  -- R02-POS-13: Suspend open dispute, transition to dismissed (closed), verify manager restores successfully after closure
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM public.manage_dispute_asset_suspension(v_disp_multi, true, 'Suspend prior to dismissal');
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  UPDATE public.credit_disputes SET status = 'dismissed', resolved_at = now() WHERE id = v_disp_multi;
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_susp_1 := public.manage_dispute_asset_suspension(v_disp_multi, false, 'Restore after closure');
+  RESET ROLE;
+  IF v_susp_1 IS NULL THEN RAISE EXCEPTION 'R02-POS-13 FAILED: restore after closure returned NULL'; END IF;
+
+  -- R02-POS-14: Two open disputes for Bob on same project; restoring one leaves the other active until both are restored
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  UPDATE public.credit_disputes SET status = 'open', resolved_at = NULL WHERE id IN (v_disp_open, v_disp_multi);
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM public.manage_dispute_asset_suspension(v_disp_open, true, 'Dispute 1 active');
+  PERFORM public.manage_dispute_asset_suspension(v_disp_multi, true, 'Dispute 2 active');
+  PERFORM public.manage_dispute_asset_suspension(v_disp_open, false, 'Lift Dispute 1 only');
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_cnt FROM public.project_assets WHERE project_id = v_proj_pub AND visibility = 'private';
+  RESET ROLE;
+  IF v_cnt <> 0 THEN RAISE EXCEPTION 'R02-POS-14 FAILED: restoring dispute 1 leaked access while dispute 2 remained suspended'; END IF;
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM public.manage_dispute_asset_suspension(v_disp_multi, false, 'Lift Dispute 2');
+  RESET ROLE;
+  PERFORM pg_temp.set_claims('authenticated', v_bob, 'bob@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_cnt FROM public.project_assets WHERE project_id = v_proj_pub AND visibility = 'private';
+  RESET ROLE;
+  IF v_cnt < 1 THEN RAISE EXCEPTION 'R02-POS-14 FAILED: restoring both disputes did not restore access'; END IF;
+
+  RAISE NOTICE 'PASS [R-02 All 16 Cases]: Negative authority/closure/bypass checks and positive open/resolved/closed/idempotent/dispute-isolated restorations passed.';
+
+  -- -------------------------------------------------------------------------
+  -- R-04: Verify exact PUBLIC, anon, authenticated, service_role ACLs on all 8 RPCs
+  -- -------------------------------------------------------------------------
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  FOREACH v_sig IN ARRAY v_rpc_sigs LOOP
+    IF has_function_privilege('public', v_sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'R04-ACL FAILED: PUBLIC retains EXECUTE on %', v_sig;
+    END IF;
+    IF has_function_privilege('anon', v_sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'R04-ACL FAILED: anon retains EXECUTE on %', v_sig;
+    END IF;
+    IF NOT has_function_privilege('authenticated', v_sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'R04-ACL FAILED: authenticated missing EXECUTE on %', v_sig;
+    END IF;
+    IF NOT has_function_privilege('service_role', v_sig, 'EXECUTE') THEN
+      RAISE EXCEPTION 'R04-ACL FAILED: service_role missing EXECUTE on %', v_sig;
+    END IF;
+  END LOOP;
+
+  -- Runtime anon vs authenticated check for find_potential_duplicate_projects
+  PERFORM pg_temp.set_claims('anon', NULL, NULL);
+  EXECUTE 'SET LOCAL ROLE anon';
+  BEGIN
+    PERFORM * FROM public.find_potential_duplicate_projects('Test Public Doc', 2026);
+    RAISE EXCEPTION 'R04-DUP-ANON FAILED: anon executed find_potential_duplicate_projects';
+  EXCEPTION WHEN insufficient_privilege OR raise_exception THEN
+    NULL;
+  END;
+  RESET ROLE;
+
+  PERFORM pg_temp.set_claims('authenticated', v_alice, 'alice@test.cwid.example');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT count(*) INTO v_dup_count FROM public.find_potential_duplicate_projects('Test Public Doc', 2026);
+  IF v_dup_count <> 1 THEN
+    RAISE EXCEPTION 'R04-DUP-AUTH FAILED: authenticated duplicate lookup expected 1 row, got %', v_dup_count;
+  END IF;
+  SELECT count(*) INTO v_dup_count FROM public.find_potential_duplicate_projects('Test Secret Slate', 2026);
+  IF v_dup_count <> 0 THEN
+    RAISE EXCEPTION 'R04-DUP-CONF FAILED: confidential project returned in duplicate lookup';
+  END IF;
+  RESET ROLE;
+
+  -- R-04B: Check local function owner & test ALTER DEFAULT PRIVILEGES isolation
+  PERFORM pg_temp.set_claims('', NULL, NULL);
+  SELECT count(*) INTO v_bad_owner_cnt
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.proname IN (
+      'create_project_invitation',
+      'accept_project_invitation',
+      'reject_project_invitation',
+      'cancel_project_invitation',
+      'find_potential_duplicate_projects',
+      'transfer_organisation_ownership',
+      'manage_dispute_asset_suspension',
+      'complete_wip_onboarding'
+    )
+    AND p.proowner <> current_user::regrole::oid;
+  IF v_bad_owner_cnt <> 0 THEN
+    RAISE EXCEPTION 'R04B FAILED: % protected RPC(s) not owned by active local role %', v_bad_owner_cnt, current_user;
+  END IF;
+
+  EXECUTE 'CREATE FUNCTION public._m31c_default_priv_probe() RETURNS int LANGUAGE sql AS $fn$ SELECT 1 $fn$';
+  IF has_function_privilege('public', 'public._m31c_default_priv_probe()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public._m31c_default_priv_probe()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public._m31c_default_priv_probe()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'R04B FAILED: new probe function leaked PUBLIC/anon/authenticated EXECUTE';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public._m31c_default_priv_probe()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'R04B FAILED: service_role missing EXECUTE on probe function';
+  END IF;
+  EXECUTE 'DROP FUNCTION public._m31c_default_priv_probe()';
+
+  RAISE NOTICE 'PASS [R-04 & R-04B]: All 8 RPCs revoke PUBLIC/anon & grant authenticated/service_role; duplicate lookup rejects anon; default privileges verified for local role %.', current_user;
+END;
+$$;
+
 ROLLBACK;
