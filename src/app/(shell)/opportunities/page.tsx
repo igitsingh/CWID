@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OpportunitiesView } from "@/components/domain/OpportunitiesView";
 import { Surface } from "@/components/ui";
+import { getPublicOpportunitiesDirectory } from "@/modules/opportunities/queries";
 
 export const metadata: Metadata = {
   title: "Opportunities",
   description:
     "Scoped freelance gigs, project commissions, retainers, full-time roles, crew calls, and transparent creator collaborations.",
 };
+
+async function OpportunitiesContent() {
+  const { source, opportunities } = await getPublicOpportunitiesDirectory();
+  return <OpportunitiesView initialOpportunities={opportunities} dataSource={source} />;
+}
 
 export default function OpportunitiesPage() {
   return (
@@ -18,7 +24,7 @@ export default function OpportunitiesPage() {
         </Surface>
       }
     >
-      <OpportunitiesView />
+      <OpportunitiesContent />
     </Suspense>
   );
 }

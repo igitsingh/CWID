@@ -31,7 +31,7 @@ export function WorkspaceFooter() {
         <div className="flex w-full flex-col gap-2 px-6 py-3.5 text-xs text-ink-secondary sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <span className="inline-flex items-center gap-2">
             <GlyphStamp glyph="trio" className="h-2.5" />
-            <span>WIP — Work In Progress · Demonstration Environment</span>
+            <span>WIP — Work In Progress. · Verified Work Identity</span>
           </span>
           <span>Work over followers · Equal recognition for every craft</span>
         </div>

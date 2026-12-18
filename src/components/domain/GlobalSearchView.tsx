@@ -3,21 +3,94 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
   ENGAGEMENT_FORMAT_LABELS,
   ORGANISATION_TYPE_LABELS,
   PROJECT_MEDIUM_LABELS,
-  searchDemoIndex,
-} from "@/data/demo";
+} from "@/lib/labels";
+import type { GlobalSearchDataset } from "@/modules/search/queries";
 import { Badge, SearchField, Surface } from "@/components/ui";
 
-export function GlobalSearchView() {
+export interface GlobalSearchViewProps {
+  readonly dataset: GlobalSearchDataset;
+}
+
+export function GlobalSearchView({ dataset }: GlobalSearchViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
-  const results = searchDemoIndex(query);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return {
+        people: dataset.people,
+        projects: dataset.projects,
+        organisations: dataset.organisations,
+        opportunities: dataset.opportunities,
+      };
+    }
+
+    return {
+      people: dataset.people.filter((p) =>
+        [
+          p.displayName,
+          p.handle,
+          p.headline,
+          p.primaryDiscipline,
+          ...p.secondaryDisciplines,
+          p.locationLabel,
+          ...p.skills,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      ),
+      projects: dataset.projects.filter((project) => {
+        const credits = dataset.creditsByProjectId[project.id] ?? [];
+        return [
+          project.title,
+          PROJECT_MEDIUM_LABELS[project.medium],
+          String(project.releaseYear),
+          project.logline,
+          project.description,
+          ...credits.map((c) => `${c.contributorName} ${c.roleTitle}`),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      }),
+      organisations: dataset.organisations.filter((org) =>
+        [
+          org.name,
+          ORGANISATION_TYPE_LABELS[org.organisationType],
+          org.headquartersLabel,
+          org.focusSummary,
+          org.description,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      ),
+      opportunities: dataset.opportunities.filter((opp) =>
+        [
+          opp.title,
+          opp.issuerName,
+          ENGAGEMENT_FORMAT_LABELS[opp.engagementFormat],
+          opp.locationLabel,
+          opp.compensationSummary,
+          opp.scopeSummary,
+          ...opp.deliverables,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      ),
+    };
+  }, [dataset, query]);
 
   const totalCount =
     results.people.length +
@@ -42,8 +115,8 @@ export function GlobalSearchView() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
           <p role="status" aria-live="polite">
             {query.trim()
-              ? `Showing ${totalCount} matching demonstration record${totalCount === 1 ? "" : "s"} for "${query.trim()}".`
-              : `Browsing all ${totalCount} demonstration records across People, Projects, Organisations, and Opportunities.`}
+              ? `Showing ${totalCount} matching record${totalCount === 1 ? "" : "s"} for "${query.trim()}".`
+              : `Browsing all ${totalCount} ${dataset.source === "supabase" ? "live" : "demonstration"} records across People, Projects, Organisations, and Opportunities.`}
           </p>
           {query.trim() ? (
             <button
@@ -59,7 +132,7 @@ export function GlobalSearchView() {
 
       {totalCount === 0 ? (
         <Surface className="p-8 text-center space-y-2">
-          <h2 className="type-h3 text-ink">No matching demonstration records</h2>
+          <h2 className="type-h3 text-ink">No matching records</h2>
           <p className="text-sm text-ink-secondary">
             Try searching for a craft (e.g. &ldquo;16mm&rdquo;, &ldquo;Editor&rdquo;, &ldquo;Sound&rdquo;), a city, or a project title like &ldquo;Kiln&rdquo;.
           </p>

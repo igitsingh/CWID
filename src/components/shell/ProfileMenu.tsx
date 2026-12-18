@@ -105,7 +105,7 @@ export function ProfileMenu() {
           <div className="flex items-center gap-2">
             <UserCheck aria-hidden="true" className="size-3.5 text-accent" />
             <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-              {isSignedIn ? "Active WIP Account" : "Demonstration Preview"}
+              {isSignedIn ? "Active WIP Account" : "Guest Preview"}
             </span>
           </div>
           <p className="mt-1 text-sm font-semibold text-ink truncate">

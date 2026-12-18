@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import {
   AVAILABILITY_LABELS,
-  DEMO_OPPORTUNITIES,
-  DEMO_ORGANISATIONS,
-  DEMO_PEOPLE,
-  DEMO_PROJECTS,
   ENGAGEMENT_FORMAT_LABELS,
   ORGANISATION_TYPE_LABELS,
   PROJECT_MEDIUM_LABELS,
-  getCreditsForPerson,
-  getCreditsForProject,
-  getOrganisationById,
-  getProjectById,
-  getProjectsForOrganisation,
-} from "@/data/demo";
+} from "@/lib/labels";
+import { getPublicOpportunitiesDirectory } from "@/modules/opportunities/queries";
+import { getPublicOrganisationsDirectory } from "@/modules/organisations/queries";
+import { getPublicPeopleDirectory } from "@/modules/people/queries";
+import { getPublicProjectsDirectory } from "@/modules/projects/queries";
 import { HeroProjectMarquee } from "@/components/domain/HeroProjectMarquee";
 import {
   AuthActionButton,
@@ -24,7 +20,6 @@ import {
   buttonClasses,
   GlyphDivider,
   GlyphPosterArt,
-  SearchField,
   Surface,
   WipWordmark,
 } from "@/components/ui";
@@ -37,41 +32,29 @@ export const metadata: Metadata = {
     "Your work. Your people. Your story. A professional network built around work, not popularity.",
 };
 
-const FEATURED_PERSON_HANDLES = [
-  "isachinsingh",
-  "tomasz-kowalski",
-  "meiling-tan",
-  "nia-okafor",
-] as const;
+async function HomePageContent() {
+  const [peopleRes, projectsRes, orgsRes, oppsRes] = await Promise.all([
+    getPublicPeopleDirectory(),
+    getPublicProjectsDirectory(),
+    getPublicOrganisationsDirectory(),
+    getPublicOpportunitiesDirectory(),
+  ]);
 
-const FEATURED_PROJECT_SLUGS = [
-  "build-with-purpose",
-  "meridian-09",
-  "the-quiet-economy",
-] as const;
+  const sortedPeople = [...peopleRes.records].sort((a, b) => {
+    if (a.person.handle === "isachinsingh") return -1;
+    if (b.person.handle === "isachinsingh") return 1;
+    return b.credits.length - a.credits.length;
+  });
+  const featuredPeople = sortedPeople.slice(0, 4);
 
-const FEATURED_OPPORTUNITY_SLUGS = [
-  "short-form-documentary-director-craft-series",
-  "monthly-editorial-picture-editor-youtube",
-  "co-host-archival-researcher-sound-series",
-] as const;
-
-export default function HomePage() {
-  const featuredPeople = FEATURED_PERSON_HANDLES.map((handle) =>
-    DEMO_PEOPLE.find((p) => p.handle === handle),
-  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-  const featuredProjects = FEATURED_PROJECT_SLUGS.map((slug) =>
-    DEMO_PROJECTS.find((p) => p.slug === slug),
-  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-  const featuredOpportunities = FEATURED_OPPORTUNITY_SLUGS.map((slug) =>
-    DEMO_OPPORTUNITIES.find((o) => o.slug === slug),
-  ).filter((o): o is NonNullable<typeof o> => Boolean(o));
-
-  const heroPrimary = featuredProjects[0];
-  const heroSecondaryLeft = featuredProjects[1];
-  const heroSecondaryRight = featuredProjects[2];
+  const primaryShowcaseProjects = projectsRes.projects.filter(
+    (p) => p.runtimeOrFormat !== "IMDb Credit Import",
+  );
+  const marqueeProjects =
+    primaryShowcaseProjects.length > 0 ? primaryShowcaseProjects : projectsRes.projects;
+  const featuredProjects = marqueeProjects.slice(0, 3);
+  const featuredOrgs = orgsRes.organisations.slice(0, 3);
+  const featuredOpportunities = oppsRes.opportunities.slice(0, 3);
 
   return (
     <div className="space-y-16">
@@ -106,7 +89,7 @@ export default function HomePage() {
                 label="Build your profile"
                 variant="primary"
                 actionTitle="Build Your WIP Profile"
-                actionSummary="Create your WIP Profile to curate portfolio entries, accept WIP Credits, and connect across WIP Network. Authentication with Supabase Auth launches next."
+                actionSummary="Create your WIP identity to curate portfolio entries, maintain contributor-owned WIP Credits, and collaborate across WIP Network."
               />
               <Link
                 href="/projects"
@@ -123,9 +106,9 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Animated 3-Row Vertical Project Marquee (All 8 Projects) */}
+          {/* Animated Vertical Project Marquee */}
           <div className="lg:col-span-6">
-            <HeroProjectMarquee projects={DEMO_PROJECTS} />
+            <HeroProjectMarquee projects={marqueeProjects} />
           </div>
         </div>
       </section>
@@ -153,93 +136,87 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredPeople.map((person) => {
-            const credits = getCreditsForPerson(person.id);
-            const selectedProjects = credits
-              .map((c) => ({ credit: c, project: getProjectById(c.projectId) }))
-              .filter((x) => Boolean(x.project))
-              .slice(0, 2);
+          {featuredPeople.map(({ person, credits }) => (
+            <article
+              key={person.id}
+              className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
+            >
+              <div>
+                <Link href={`/people/${person.handle}`} className="block">
+                  <Image
+                    src={person.avatarUrl}
+                    alt={person.displayName}
+                    width={400}
+                    height={400}
+                    unoptimized
+                    className="aspect-square w-full border-b border-rule object-cover object-top"
+                  />
+                </Link>
 
-            return (
-              <article
-                key={person.id}
-                className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
-              >
-                <div>
-                  <Link href={`/people/${person.handle}`} className="block">
-                    <Image
-                      src={person.avatarUrl}
-                      alt={person.displayName}
-                      width={400}
-                      height={400}
-                      unoptimized
-                      className="aspect-square w-full border-b border-rule object-cover"
-                    />
-                  </Link>
+                <div className="p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge
+                      tone={
+                        person.availability === "open_to_work"
+                          ? "accent"
+                          : "outline"
+                      }
+                    >
+                      {AVAILABILITY_LABELS[person.availability]}
+                    </Badge>
+                  </div>
 
-                  <div className="p-5 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge
-                        tone={
-                          person.availability === "open_to_work"
-                            ? "accent"
-                            : "outline"
-                        }
+                  <div>
+                    <h3 className="font-display text-xl font-medium text-ink">
+                      <Link
+                        href={`/people/${person.handle}`}
+                        className="hover:text-accent"
                       >
-                        {AVAILABILITY_LABELS[person.availability]}
-                      </Badge>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display text-xl font-medium text-ink">
-                        <Link
-                          href={`/people/${person.handle}`}
-                          className="hover:text-accent"
-                        >
-                          {person.displayName}
-                        </Link>
-                      </h3>
-                      <p className="text-sm font-medium text-accent">
-                        {person.primaryDiscipline}
-                        {person.secondaryDisciplines[0]
-                          ? ` · ${person.secondaryDisciplines[0]}`
-                          : ""}
-                      </p>
-                    </div>
-
-                    <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
-                      <MapPin aria-hidden="true" className="size-3.5" />
-                      <span>{person.locationLabel}</span>
+                        {person.displayName}
+                      </Link>
+                    </h3>
+                    <p className="text-sm font-medium text-accent">
+                      {person.primaryDiscipline}
+                      {person.secondaryDisciplines[0]
+                        ? ` · ${person.secondaryDisciplines[0]}`
+                        : ""}
                     </p>
                   </div>
-                </div>
 
-                <div className="border-t border-rule bg-surface-muted/50 px-5 py-3.5 space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                    Selected Credits
+                  <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
+                    <MapPin aria-hidden="true" className="size-3.5" />
+                    <span>{person.locationLabel}</span>
                   </p>
-                  <ul className="space-y-1 text-xs">
-                    {selectedProjects.map(({ credit, project }) =>
-                      project ? (
-                        <li key={credit.id} className="truncate">
-                          <Link
-                            href={`/projects/${project.slug}`}
-                            className="font-medium text-ink hover:text-accent hover:underline"
-                          >
-                            {project.title}
-                          </Link>
-                          <span className="text-ink-secondary">
-                            {" "}
-                            · {credit.roleTitle}
-                          </span>
-                        </li>
-                      ) : null,
-                    )}
-                  </ul>
                 </div>
-              </article>
-            );
-          })}
+              </div>
+
+              <div className="border-t border-rule bg-surface-muted/50 px-5 py-3.5 space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  Selected Credits
+                </p>
+                {credits.length === 0 ? (
+                  <p className="text-xs text-ink-secondary">WIP Member Identity</p>
+                ) : (
+                  <ul className="space-y-1 text-xs">
+                    {credits.slice(0, 2).map((credit) => (
+                      <li key={credit.id} className="truncate">
+                        <Link
+                          href={`/projects/${credit.projectSlug}`}
+                          className="font-medium text-ink hover:text-accent hover:underline"
+                        >
+                          {credit.projectTitle}
+                        </Link>
+                        <span className="text-ink-secondary">
+                          {" "}
+                          · {credit.roleTitle}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -267,10 +244,12 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {featuredProjects.map((project) => {
-            const credits = getCreditsForProject(project.id);
+            const credits = projectsRes.creditsByProjectId[project.id] ?? [];
             const commissioningOrg = project.commissioningOrganisationId
-              ? getOrganisationById(project.commissioningOrganisationId)
-              : null;
+              ? projectsRes.organisationsById[project.commissioningOrganisationId]
+              : project.productionOrganisationId
+                ? projectsRes.organisationsById[project.productionOrganisationId]
+                : null;
 
             return (
               <article
@@ -295,7 +274,7 @@ export default function HomePage() {
                         {PROJECT_MEDIUM_LABELS[project.medium]}
                       </Badge>
                       <span className="font-mono text-xs text-ink-secondary">
-                        {project.releaseYear} · {credits.length} contributors
+                        {project.releaseYear} · {credits.length} contributor{credits.length === 1 ? "" : "s"}
                       </span>
                     </div>
 
@@ -327,15 +306,24 @@ export default function HomePage() {
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
-                    {credits.slice(0, 3).map((credit) => (
-                      <Link
-                        key={credit.id}
-                        href={`/people/${credit.contributorHandle}`}
-                        className="font-medium text-ink-secondary hover:text-accent hover:underline"
-                      >
-                        {credit.contributorName}
-                      </Link>
-                    ))}
+                    {credits.slice(0, 3).map((credit) =>
+                      credit.contributorHandle ? (
+                        <Link
+                          key={credit.id}
+                          href={`/people/${credit.contributorHandle}`}
+                          className="font-medium text-ink-secondary hover:text-accent hover:underline"
+                        >
+                          {credit.contributorName}
+                        </Link>
+                      ) : (
+                        <span
+                          key={credit.id}
+                          className="font-medium text-ink-secondary"
+                        >
+                          {credit.contributorName}
+                        </span>
+                      ),
+                    )}
                   </div>
                 </div>
               </article>
@@ -367,8 +355,8 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {DEMO_ORGANISATIONS.slice(0, 3).map((org) => {
-            const projects = getProjectsForOrganisation(org.id);
+          {featuredOrgs.map((org) => {
+            const count = orgsRes.projectCountByOrgId[org.id] ?? 0;
             return (
               <Link
                 key={org.id}
@@ -383,7 +371,7 @@ export default function HomePage() {
                       width={52}
                       height={52}
                       unoptimized
-                      className="size-13 shrink-0 rounded-[4px] border border-rule object-cover"
+                      className="size-13 shrink-0 rounded-[4px] border border-rule object-contain p-1"
                     />
                     <div className="min-w-0">
                       <span className="text-xs font-medium text-accent">
@@ -403,7 +391,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-rule pt-3 text-xs text-ink-secondary">
-                  <span>{projects.length} credited projects</span>
+                  <span>{count} credited project{count === 1 ? "" : "s"}</span>
                   <span className="inline-flex items-center gap-1 font-medium text-accent">
                     <span>View studio</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -512,13 +500,13 @@ export default function HomePage() {
                 label="Build your profile"
                 variant="primary"
                 actionTitle="Join WIP"
-                actionSummary="WIP Profile registration and live WIP Credits workflows launch next with Supabase Auth. Preview how your profile and credit controls work in the demo workspace."
+                actionSummary="Create your WIP profile to document verified project credits, showcase selected work, and control your credit identity."
               />
               <Link
                 href="/profile"
                 className={buttonClasses({ variant: "secondary" })}
               >
-                Preview WIP Profile
+                Open WIP Profile
               </Link>
             </div>
           </div>
@@ -526,5 +514,19 @@ export default function HomePage() {
         </div>
       </Surface>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <Surface className="p-8 text-sm text-ink-secondary">
+          Loading WIP Network…
+        </Surface>
+      }
+    >
+      <HomePageContent />
+    </Suspense>
   );
 }

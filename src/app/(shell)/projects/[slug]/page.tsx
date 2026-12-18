@@ -2,17 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
-import {
-  DEMO_PROJECTS,
-  PROJECT_MEDIUM_LABELS,
-  getCreditsForProject,
-  getOrganisationById,
-  getPersonById,
-  getPortfolioForProject,
-  getProjectBySlug,
-} from "@/data/demo";
+import { Suspense } from "react";
+import { ArrowLeft, CheckCircle2, ExternalLink, Lock } from "lucide-react";
+import { DEMO_PROJECTS } from "@/data/demo";
+import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
 import { resolveCreditStatusDisplay, type CreditRecord } from "@/modules/projects";
+import { getPublicProjectBySlug, type LiveCreditRecord } from "@/modules/projects/queries";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -25,11 +20,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) return { title: "Project Not Found" };
+  const dataset = await getPublicProjectBySlug(slug);
+  if (!dataset) return { title: "Project Not Found" };
   return {
-    title: `${project.title} (${project.releaseYear})`,
-    description: project.logline,
+    title: `${dataset.project.title} (${dataset.project.releaseYear})`,
+    description: dataset.project.logline,
   };
 }
 
@@ -49,32 +44,35 @@ function formatCompensation(comp: CreditRecord["compensation"]): string {
     : labels[comp.arrangement];
 }
 
-export default async function ProjectDetailPage({
+async function ProjectDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) {
+  const dataset = await getPublicProjectBySlug(slug);
+  if (!dataset) {
     notFound();
   }
 
-  const credits = getCreditsForProject(project.id);
-  const portfolioEntries = getPortfolioForProject(project.id);
+  const { source, project, credits, organisations, links } = dataset;
 
-  const commissioningOrg = project.commissioningOrganisationId
-    ? getOrganisationById(project.commissioningOrganisationId)
-    : null;
-  const productionOrg = project.productionOrganisationId
-    ? getOrganisationById(project.productionOrganisationId)
-    : null;
-  const associatedOrgs = project.associatedOrganisationIds
-    .map((id) => getOrganisationById(id))
-    .filter((o): o is NonNullable<typeof o> => Boolean(o));
+  const commissioningOrg = organisations.find(
+    (o) =>
+      o.relationshipType === "client" ||
+      o.relationshipType === "commissioning_agency",
+  );
+  const productionOrg = organisations.find(
+    (o) =>
+      o.relationshipType === "production_company" ||
+      o.relationshipType === "post_production_studio",
+  );
+  const associatedOrgs = organisations.filter(
+    (o) => o !== commissioningOrg && o !== productionOrg,
+  );
 
   const departments = Array.from(
-    credits.reduce<Map<string, CreditRecord[]>>((map, credit) => {
+    credits.reduce<Map<string, LiveCreditRecord[]>>((map, credit) => {
       const existing = map.get(credit.department) ?? [];
       existing.push(credit);
       map.set(credit.department, existing);
@@ -116,6 +114,9 @@ export default async function ProjectDetailPage({
                   {PROJECT_MEDIUM_LABELS[project.medium]}
                 </Badge>
                 <Badge tone="outline">{project.releaseYear}</Badge>
+                {source === "demo" ? (
+                  <Badge tone="outline">Demo Record</Badge>
+                ) : null}
                 <span className="font-mono text-xs text-ink-secondary">
                   {project.runtimeOrFormat}
                 </span>
@@ -193,6 +194,28 @@ export default async function ProjectDetailPage({
                     </dd>
                   </div>
                 ) : null}
+
+                {links.length > 0 ? (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-medium text-ink-secondary">
+                      External Screening &amp; Project Links
+                    </dt>
+                    <dd className="mt-1.5 flex flex-wrap gap-2">
+                      {links.map((link) => (
+                        <a
+                          key={link.id}
+                          href={link.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-canvas px-3 py-1 text-xs font-medium text-accent hover:border-accent hover:underline"
+                        >
+                          <span>{link.label}</span>
+                          <ExternalLink aria-hidden="true" className="size-3" />
+                        </a>
+                      ))}
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
 
               <AuthActionButton
@@ -218,98 +241,101 @@ export default async function ProjectDetailPage({
               Each contributor controls their own role description, visibility,
               and optional compensation disclosure. Self-attested and accepted
               credits represent valid contributor-owned experience; independently
-              confirmed labels reflect cross-party or organisation sign-off
-              (demonstration records).
+              confirmed labels reflect cross-party or organisation sign-off.
             </p>
           </div>
         </div>
 
-        <div className="space-y-6">
-          {departments.map(([department, deptCredits]) => (
-            <div key={department} className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
-                {department} ({deptCredits.length})
-              </h3>
-              <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
-                {deptCredits.map((credit) => {
-                  const person = getPersonById(credit.contributorId);
-                  const statusDisplay = resolveCreditStatusDisplay(credit, {
-                    isDemo: true,
-                  });
+        {departments.length === 0 ? (
+          <Surface className="p-6 text-sm text-ink-secondary">
+            No public credits recorded on this project yet.
+          </Surface>
+        ) : (
+          <div className="space-y-6">
+            {departments.map(([department, deptCredits]) => (
+              <div key={department} className="space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-secondary">
+                  {department} ({deptCredits.length})
+                </h3>
+                <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
+                  {deptCredits.map((credit) => {
+                    const statusDisplay = resolveCreditStatusDisplay(
+                      {
+                        status: credit.dbStatus ?? credit.acceptanceState,
+                        acceptanceState: credit.acceptanceState,
+                        confirmationState: credit.confirmationState,
+                        isDisplayableAsConfirmed: credit.isDisplayableAsConfirmed,
+                        sourceLabel: credit.sourceLabel,
+                      },
+                      {
+                        isDemo: credit.isDemo,
+                        sourceLabel: credit.sourceLabel,
+                      },
+                    );
 
-                  return (
-                    <article
-                      key={credit.id}
-                      className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-center"
-                    >
-                      <div className="flex items-center gap-3.5 lg:col-span-4">
-                        {person ? (
-                          <Link
-                            href={`/people/${person.handle}`}
-                            className="shrink-0"
-                          >
-                            <Image
-                              src={person.avatarUrl}
-                              alt={person.displayName}
-                              width={52}
-                              height={52}
-                              unoptimized
-                              className="size-13 rounded-[6px] border border-rule object-cover"
-                            />
-                          </Link>
-                        ) : null}
-                        <div className="min-w-0">
-                          <h4 className="text-base font-semibold text-ink">
-                            <Link
-                              href={`/people/${credit.contributorHandle}`}
-                              className="hover:text-accent hover:underline"
-                            >
-                              {credit.contributorName}
-                            </Link>
-                          </h4>
-                          <p className="text-sm font-medium text-accent">
-                            {credit.roleTitle}
+                    return (
+                      <article
+                        key={credit.id}
+                        className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-12 lg:items-center"
+                      >
+                        <div className="flex items-center gap-3.5 lg:col-span-4">
+                          <div className="min-w-0">
+                            <h4 className="text-base font-semibold text-ink">
+                              {credit.contributorHandle ? (
+                                <Link
+                                  href={`/people/${credit.contributorHandle}`}
+                                  className="hover:text-accent hover:underline"
+                                >
+                                  {credit.contributorName}
+                                </Link>
+                              ) : (
+                                credit.contributorName
+                              )}
+                            </h4>
+                            <p className="text-sm font-medium text-accent">
+                              {credit.roleTitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-5">
+                          <p className="text-sm leading-relaxed text-ink-secondary">
+                            {credit.contributionNote}
                           </p>
                         </div>
-                      </div>
 
-                      <div className="lg:col-span-5">
-                        <p className="text-sm leading-relaxed text-ink-secondary">
-                          {credit.contributionNote}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5 lg:col-span-3 lg:items-end">
-                        <div className="flex flex-wrap gap-1.5 lg:justify-end">
-                          <Badge tone={statusDisplay.badgeTone}>
-                            {statusDisplay.showVerificationMark ? (
-                              <CheckCircle2 aria-hidden="true" className="size-3" />
-                            ) : null}
-                            <span>{statusDisplay.label}</span>
-                          </Badge>
-                          <Badge tone="outline">
-                            {credit.visibility.replace("_", " ")}
-                          </Badge>
+                        <div className="flex flex-col gap-1.5 lg:col-span-3 lg:items-end">
+                          <div className="flex flex-wrap gap-1.5 lg:justify-end">
+                            <Badge tone={statusDisplay.badgeTone}>
+                              {statusDisplay.showVerificationMark ? (
+                                <CheckCircle2 aria-hidden="true" className="size-3" />
+                              ) : null}
+                              <span>{statusDisplay.label}</span>
+                            </Badge>
+                            <Badge tone="outline">
+                              {credit.visibility.replace("_", " ")}
+                            </Badge>
+                          </div>
+                          <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
+                            <Lock aria-hidden="true" className="size-3 shrink-0" />
+                            <span>{formatCompensation(credit.compensation)}</span>
+                          </p>
                         </div>
-                        <p className="inline-flex items-center gap-1 text-xs text-ink-secondary">
-                          <Lock aria-hidden="true" className="size-3 shrink-0" />
-                          <span>{formatCompensation(credit.compensation)}</span>
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* Project Record vs Credit Record vs Portfolio Entry */}
+      {/* Project Record vs Credit Record Triad */}
       <section aria-labelledby="triad-heading" className="space-y-4">
         <div className="border-b border-rule pb-3">
           <h2 id="triad-heading" className="type-h2 text-ink">
-            Record Structure &amp; Portfolio Curations
+            Record Governance Structure
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
             WIP keeps the shared project record, each contributor&apos;s
@@ -323,8 +349,8 @@ export default async function ProjectDetailPage({
             <h3 className="type-h3 text-ink">{project.title}</h3>
             <p className="text-sm leading-relaxed text-ink-secondary">
               Canonical work metadata ({PROJECT_MEDIUM_LABELS[project.medium]},{" "}
-              {project.releaseYear}) connecting {credits.length} independent
-              contributors and associated organisations.
+              {project.releaseYear}) connecting {credits.length} listed
+              contributions and associated organisations.
             </p>
           </Surface>
 
@@ -339,42 +365,33 @@ export default async function ProjectDetailPage({
           </Surface>
 
           <Surface tone="muted" className="p-6 space-y-2.5">
-            <Badge tone="outline">
-              3 · Portfolio Entries ({portfolioEntries.length})
-            </Badge>
-            <h3 className="type-h3 text-ink">Personal Showcases</h3>
-            {portfolioEntries.length === 0 ? (
-              <p className="text-sm text-ink-secondary">
-                No contributors have curated this project as a featured
-                portfolio case study in the demo dataset.
-              </p>
-            ) : (
-              <ul className="space-y-2 text-xs">
-                {portfolioEntries.map((entry) => {
-                  const owner = getPersonById(entry.ownerPersonId);
-                  if (!owner) return null;
-                  return (
-                    <li key={entry.id} className="border-t border-rule pt-2">
-                      <p className="font-semibold text-ink">
-                        {entry.customHeading}
-                      </p>
-                      <p className="mt-0.5 text-ink-secondary">
-                        Curated by{" "}
-                        <Link
-                          href={`/people/${owner.handle}`}
-                          className="font-medium text-accent hover:underline"
-                        >
-                          {owner.displayName}
-                        </Link>
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <Badge tone="outline">3 · Organisation Links ({organisations.length})</Badge>
+            <h3 className="type-h3 text-ink">Attribution Status</h3>
+            <p className="text-sm text-ink-secondary">
+              Organisation links display their confirmation state transparently
+              without altering contributor-owned credits.
+            </p>
           </Surface>
         </div>
       </section>
     </div>
+  );
+}
+
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <Surface className="p-8 text-sm text-ink-secondary">
+          Loading project record…
+        </Surface>
+      }
+    >
+      <ProjectDetailContent params={params} />
+    </Suspense>
   );
 }

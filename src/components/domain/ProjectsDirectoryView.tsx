@@ -4,14 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, RotateCcw, Users } from "lucide-react";
-import {
-  DEMO_PROJECTS,
-  PROJECT_MEDIUM_LABELS,
-  getCreditsForProject,
-  getOrganisationById,
-} from "@/data/demo";
-import type { ProjectMedium } from "@/modules/projects";
+import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
+import type { OrganisationRecord } from "@/modules/organisations";
+import type { ProjectMedium, ProjectRecord } from "@/modules/projects";
+import type { LiveCreditRecord } from "@/modules/projects/queries";
 import { Badge, Button, SelectField, Surface } from "@/components/ui";
+
+export interface ProjectsDirectoryViewProps {
+  readonly initialProjects: readonly ProjectRecord[];
+  readonly creditsByProjectId: Readonly<Record<string, readonly LiveCreditRecord[]>>;
+  readonly organisationsById: Readonly<Record<string, OrganisationRecord>>;
+  readonly dataSource: "supabase" | "demo";
+}
 
 const ALL_CATEGORIES: readonly { value: ProjectMedium; label: string }[] = [
   { value: "film", label: "Film" },
@@ -26,7 +30,12 @@ const ALL_CATEGORIES: readonly { value: ProjectMedium; label: string }[] = [
   { value: "other", label: "Other Creative Work" },
 ];
 
-export function ProjectsDirectoryView() {
+export function ProjectsDirectoryView({
+  initialProjects,
+  creditsByProjectId,
+  organisationsById,
+  dataSource,
+}: ProjectsDirectoryViewProps) {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | ProjectMedium>("all");
   const [yearFilter, setYearFilter] = useState("all");
@@ -34,16 +43,16 @@ export function ProjectsDirectoryView() {
 
   const years = useMemo(
     () =>
-      Array.from(new Set(DEMO_PROJECTS.map((p) => String(p.releaseYear)))).sort(
+      Array.from(new Set(initialProjects.map((p) => String(p.releaseYear)))).sort(
         (a, b) => Number(b) - Number(a),
       ),
-    [],
+    [initialProjects],
   );
 
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const list = DEMO_PROJECTS.filter((project) => {
+    const list = initialProjects.filter((project) => {
       if (categoryFilter !== "all" && project.medium !== categoryFilter) {
         return false;
       }
@@ -53,13 +62,13 @@ export function ProjectsDirectoryView() {
       }
 
       if (q) {
-        const credits = getCreditsForProject(project.id);
+        const credits = creditsByProjectId[project.id] ?? [];
         const orgs = [
           project.commissioningOrganisationId
-            ? getOrganisationById(project.commissioningOrganisationId)?.name
+            ? organisationsById[project.commissioningOrganisationId]?.name
             : null,
           project.productionOrganisationId
-            ? getOrganisationById(project.productionOrganisationId)?.name
+            ? organisationsById[project.productionOrganisationId]?.name
             : null,
         ].filter(Boolean);
 
@@ -91,7 +100,7 @@ export function ProjectsDirectoryView() {
       }
       return a.title.localeCompare(b.title);
     });
-  }, [categoryFilter, query, sortBy, yearFilter]);
+  }, [categoryFilter, creditsByProjectId, initialProjects, organisationsById, query, sortBy, yearFilter]);
 
   const hasActiveFilters =
     query.trim() !== "" || categoryFilter !== "all" || yearFilter !== "all";
@@ -164,7 +173,7 @@ export function ProjectsDirectoryView() {
                 : "border-rule bg-canvas text-ink-secondary hover:border-rule-strong hover:text-ink"
             }`}
           >
-            All ({DEMO_PROJECTS.length})
+            All ({initialProjects.length})
           </button>
           {ALL_CATEGORIES.map((cat) => (
             <button
@@ -186,7 +195,8 @@ export function ProjectsDirectoryView() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
           <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
             Showing <strong className="text-ink">{filteredProjects.length}</strong>{" "}
-            of {DEMO_PROJECTS.length} demonstration projects
+            of {initialProjects.length}{" "}
+            {dataSource === "supabase" ? "projects" : "demonstration projects"}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -225,9 +235,9 @@ export function ProjectsDirectoryView() {
 
       {filteredProjects.length === 0 ? (
         <Surface className="p-10 text-center space-y-3">
-          <h2 className="type-h3 text-ink">No demonstration projects match</h2>
+          <h2 className="type-h3 text-ink">No matching projects</h2>
           <p className="text-sm text-ink-secondary">
-            Clear your filters to explore all eight creative projects.
+            Clear your filters to explore all {initialProjects.length} creative projects.
           </p>
           <div>
             <Button variant="secondary" size="sm" onClick={resetFilters}>
@@ -238,12 +248,12 @@ export function ProjectsDirectoryView() {
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredProjects.map((project) => {
-            const credits = getCreditsForProject(project.id);
+            const credits = creditsByProjectId[project.id] ?? [];
             const commissioningOrg = project.commissioningOrganisationId
-              ? getOrganisationById(project.commissioningOrganisationId)
+              ? organisationsById[project.commissioningOrganisationId]
               : null;
             const productionOrg = project.productionOrganisationId
-              ? getOrganisationById(project.productionOrganisationId)
+              ? organisationsById[project.productionOrganisationId]
               : null;
             const primaryOrg = commissioningOrg ?? productionOrg;
 
@@ -320,15 +330,24 @@ export function ProjectsDirectoryView() {
                   </div>
 
                   <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-rule pt-2.5">
-                    {credits.slice(0, 3).map((credit) => (
-                      <Link
-                        key={credit.id}
-                        href={`/people/${credit.contributorHandle}`}
-                        className="font-medium text-ink-secondary hover:text-accent hover:underline"
-                      >
-                        {credit.contributorName}
-                      </Link>
-                    ))}
+                    {credits.slice(0, 3).map((credit) =>
+                      credit.contributorHandle ? (
+                        <Link
+                          key={credit.id}
+                          href={`/people/${credit.contributorHandle}`}
+                          className="font-medium text-ink-secondary hover:text-accent hover:underline"
+                        >
+                          {credit.contributorName}
+                        </Link>
+                      ) : (
+                        <span
+                          key={credit.id}
+                          className="font-medium text-ink-secondary"
+                        >
+                          {credit.contributorName}
+                        </span>
+                      ),
+                    )}
                   </div>
                 </div>
               </article>

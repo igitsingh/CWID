@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PROJECT_MEDIUM_LABELS } from "@/data/demo";
+import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/cn";
 import type { ProjectRecord } from "@/modules/projects";
 

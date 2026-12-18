@@ -2,16 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft, ArrowUpRight, Globe, MapPin } from "lucide-react";
-import {
-  DEMO_ORGANISATIONS,
-  ORGANISATION_TYPE_LABELS,
-  PROJECT_MEDIUM_LABELS,
-  getOrganisationBySlug,
-  getPersonById,
-  getProfessionalsForOrganisation,
-  getProjectsForOrganisation,
-} from "@/data/demo";
+import { DEMO_ORGANISATIONS } from "@/data/demo";
+import { ORGANISATION_TYPE_LABELS, PROJECT_MEDIUM_LABELS } from "@/lib/labels";
+import { getPublicOrganisationBySlug } from "@/modules/organisations/queries";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -24,27 +19,32 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const org = getOrganisationBySlug(slug);
-  if (!org) return { title: "Organisation Not Found" };
+  const dataset = await getPublicOrganisationBySlug(slug);
+  if (!dataset) return { title: "Organisation Not Found" };
   return {
-    title: org.name,
-    description: org.focusSummary,
+    title: dataset.organisation.name,
+    description: dataset.organisation.focusSummary,
   };
 }
 
-export default async function OrganisationProfilePage({
+async function OrganisationProfileContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const org = getOrganisationBySlug(slug);
-  if (!org) {
+  const dataset = await getPublicOrganisationBySlug(slug);
+  if (!dataset) {
     notFound();
   }
 
-  const projects = getProjectsForOrganisation(org.id);
-  const associatedProfessionals = getProfessionalsForOrganisation(org.id);
+  const {
+    source,
+    organisation: org,
+    teamMembers,
+    projects,
+    associatedProfessionals,
+  } = dataset;
 
   return (
     <div className="space-y-10">
@@ -77,7 +77,11 @@ export default async function OrganisationProfilePage({
                 <Badge tone="outline">
                   {ORGANISATION_TYPE_LABELS[org.organisationType]}
                 </Badge>
-                <Badge tone="editorial">Demo Organisation</Badge>
+                {source === "demo" ? (
+                  <Badge tone="editorial">Demo Organisation</Badge>
+                ) : (
+                  <Badge tone="outline">WIP Organisation</Badge>
+                )}
               </div>
               <h1
                 id="main-heading"
@@ -91,10 +95,12 @@ export default async function OrganisationProfilePage({
                   <MapPin aria-hidden="true" className="size-4" />
                   <span>{org.headquartersLabel}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-                  <Globe aria-hidden="true" className="size-4" />
-                  <span>{org.websiteLabel}</span>
-                </span>
+                {org.websiteLabel ? (
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                    <Globe aria-hidden="true" className="size-4" />
+                    <span>{org.websiteLabel}</span>
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>
@@ -110,7 +116,7 @@ export default async function OrganisationProfilePage({
         </div>
 
         <p className="mt-6 border-t border-rule pt-6 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
-          {org.description}
+          {org.description || org.focusSummary}
         </p>
       </Surface>
 
@@ -129,28 +135,19 @@ export default async function OrganisationProfilePage({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {projects.map((project) => {
-              const roleLabel =
-                project.commissioningOrganisationId === org.id &&
-                project.productionOrganisationId === org.id
-                  ? "Commissioner & Production"
-                  : project.commissioningOrganisationId === org.id
-                    ? "Client / Commissioner"
-                    : project.productionOrganisationId === org.id
-                      ? "Production"
-                      : "Associated Studio";
-
-              return (
+          {projects.length === 0 ? (
+            <Surface className="p-6 text-sm text-ink-secondary">
+              No public projects linked to {org.name} yet.
+            </Surface>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {projects.map((project) => (
                 <article
                   key={project.id}
                   className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
                 >
                   <div>
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="block"
-                    >
+                    <Link href={`/projects/${project.slug}`} className="block">
                       <Image
                         src={project.artworkUrl}
                         alt={`${project.title} project artwork`}
@@ -163,10 +160,8 @@ export default async function OrganisationProfilePage({
                     <div className="p-5 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="outline">
-                          {PROJECT_MEDIUM_LABELS[project.medium]} ·{" "}
-                          {project.releaseYear}
+                          {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
                         </Badge>
-                        <Badge tone="accent">{roleLabel}</Badge>
                       </div>
                       <h3 className="font-display text-xl font-medium text-ink">
                         <Link
@@ -192,57 +187,52 @@ export default async function OrganisationProfilePage({
                     </Link>
                   </div>
                 </article>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Sidebar: Team & Associated Professionals */}
         <aside className="space-y-6 lg:col-span-4">
           <Surface className="p-5 space-y-3">
             <h2 className="type-h3 text-ink">
-              Organisation Team ({org.team.length})
+              Organisation Team ({teamMembers.length})
             </h2>
-            {org.team.length === 0 ? (
+            {teamMembers.length === 0 ? (
               <p className="text-xs leading-relaxed text-ink-secondary">
-                As a commissioning brand, {org.name} partners with external
-                production houses and freelance crews rather than maintaining an
-                internal production roster in this demo set.
+                {org.name} collaborates with external production partners and
+                freelance crews rather than listing an internal roster here.
               </p>
             ) : (
               <ul className="divide-y divide-rule border-t border-rule">
-                {org.team.map((member) => {
-                  const person = getPersonById(member.personId);
-                  if (!person) return null;
-                  return (
-                    <li key={member.personId} className="py-3">
-                      <Link
-                        href={`/people/${person.handle}`}
-                        className="group flex items-center gap-3"
-                      >
-                        <Image
-                          src={person.avatarUrl}
-                          alt={person.displayName}
-                          width={44}
-                          height={44}
-                          unoptimized
-                          className="size-11 shrink-0 rounded-[6px] border border-rule object-cover"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-ink group-hover:text-accent">
-                            {person.displayName}
-                          </p>
-                          <p className="text-xs font-medium text-accent">
-                            {member.roleTitle}
-                          </p>
-                          <p className="text-xs text-ink-secondary">
-                            {member.department}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {teamMembers.map((member) => (
+                  <li key={member.profileId} className="py-3">
+                    <Link
+                      href={`/people/${member.handle}`}
+                      className="group flex items-center gap-3"
+                    >
+                      <Image
+                        src={member.avatarUrl}
+                        alt={member.displayName}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="size-11 shrink-0 rounded-[6px] border border-rule object-cover object-top"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink group-hover:text-accent">
+                          {member.displayName}
+                        </p>
+                        <p className="text-xs font-medium text-accent">
+                          {member.roleTitle}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          {member.department}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             )}
           </Surface>
@@ -254,36 +244,60 @@ export default async function OrganisationProfilePage({
             <p className="text-xs text-ink-secondary">
               Credited collaborators across {org.name}&apos;s projects.
             </p>
-            <ul className="divide-y divide-rule border-t border-rule">
-              {associatedProfessionals.map((person) => (
-                <li key={person.id} className="py-3">
-                  <Link
-                    href={`/people/${person.handle}`}
-                    className="group flex items-center gap-3"
-                  >
-                    <Image
-                      src={person.avatarUrl}
-                      alt={person.displayName}
-                      width={44}
-                      height={44}
-                      unoptimized
-                      className="size-11 shrink-0 rounded-[6px] border border-rule object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink group-hover:text-accent">
-                        {person.displayName}
-                      </p>
-                      <p className="text-xs text-ink-secondary">
-                        {person.primaryDiscipline} · {person.locationLabel}
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {associatedProfessionals.length === 0 ? (
+              <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
+                No registered WIP collaborators linked yet.
+              </p>
+            ) : (
+              <ul className="divide-y divide-rule border-t border-rule">
+                {associatedProfessionals.map((person) => (
+                  <li key={person.id} className="py-3">
+                    <Link
+                      href={`/people/${person.handle}`}
+                      className="group flex items-center gap-3"
+                    >
+                      <Image
+                        src={person.avatarUrl}
+                        alt={person.displayName}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="size-11 shrink-0 rounded-[6px] border border-rule object-cover object-top"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink group-hover:text-accent">
+                          {person.displayName}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          {person.primaryDiscipline} · {person.locationLabel}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Surface>
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function OrganisationProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <Surface className="p-8 text-sm text-ink-secondary">
+          Loading organisation profile…
+        </Surface>
+      }
+    >
+      <OrganisationProfileContent params={params} />
+    </Suspense>
   );
 }

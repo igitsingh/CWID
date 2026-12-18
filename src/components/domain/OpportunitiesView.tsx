@@ -12,16 +12,17 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import {
-  DEMO_OPPORTUNITIES,
-  ENGAGEMENT_FORMAT_LABELS,
-  getOpportunityBySlug,
-} from "@/data/demo";
+import { ENGAGEMENT_FORMAT_LABELS } from "@/lib/labels";
 import type {
   CompensationKind,
   EngagementFormat,
   OpportunityRecord,
 } from "@/modules/opportunities";
+
+export interface OpportunitiesViewProps {
+  readonly initialOpportunities: readonly OpportunityRecord[];
+  readonly dataSource: "supabase" | "demo";
+}
 import { cn } from "@/lib/cn";
 import {
   AuthActionButton,
@@ -40,7 +41,10 @@ const ENGAGEMENT_FORMATS: readonly { value: EngagementFormat; label: string }[] 
   { value: "creator_collaboration", label: "Creator Collaboration" },
 ];
 
-export function OpportunitiesView() {
+export function OpportunitiesView({
+  initialOpportunities,
+  dataSource,
+}: OpportunitiesViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedSlug = searchParams.get("selected");
@@ -56,19 +60,26 @@ export function OpportunitiesView() {
   const [sortBy, setSortBy] = useState<"deadline_asc" | "title_asc">("deadline_asc");
   const [modalOpp, setModalOpp] = useState<OpportunityRecord | null>(null);
 
-  const activeOpp =
-    (selectedSlug ? getOpportunityBySlug(selectedSlug) : undefined) ?? modalOpp;
+  const selectedOpp = useMemo(
+    () =>
+      selectedSlug
+        ? initialOpportunities.find((opp) => opp.slug === selectedSlug)
+        : undefined,
+    [initialOpportunities, selectedSlug],
+  );
+
+  const activeOpp = selectedOpp ?? modalOpp;
 
   const detailDialogRef = useRef<HTMLDialogElement>(null);
   const dialogHeadingId = useId();
 
   useEffect(() => {
-    if (selectedSlug && getOpportunityBySlug(selectedSlug)) {
+    if (selectedSlug && selectedOpp) {
       if (detailDialogRef.current && !detailDialogRef.current.open) {
         detailDialogRef.current.showModal();
       }
     }
-  }, [selectedSlug]);
+  }, [selectedOpp, selectedSlug]);
 
   function openOpportunity(opp: OpportunityRecord) {
     setModalOpp(opp);
@@ -90,7 +101,7 @@ export function OpportunitiesView() {
   const filteredOpportunities = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const list = DEMO_OPPORTUNITIES.filter((opp) => {
+    const list = initialOpportunities.filter((opp) => {
       if (formatFilter !== "all" && opp.engagementFormat !== formatFilter) {
         return false;
       }
@@ -128,7 +139,7 @@ export function OpportunitiesView() {
       }
       return a.title.localeCompare(b.title);
     });
-  }, [arrangementFilter, compensationFilter, formatFilter, query, sortBy]);
+  }, [arrangementFilter, compensationFilter, formatFilter, initialOpportunities, query, sortBy]);
 
   const paidList = filteredOpportunities.filter(
     (opp) => opp.compensationKind === "paid",
@@ -260,7 +271,7 @@ export function OpportunitiesView() {
           >
             {(
               [
-                { value: "all", label: `all briefs (${DEMO_OPPORTUNITIES.length})` },
+                { value: "all", label: `all briefs (${initialOpportunities.length})` },
                 { value: "paid", label: "paid briefs" },
                 { value: "unpaid_collaboration", label: "collaborations" },
               ] as const
@@ -572,7 +583,7 @@ export function OpportunitiesView() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
                 <span className="text-xs text-ink-secondary">
-                  Demonstration brief · Auth required to apply
+                  {dataSource === "supabase" ? "Live WIP brief" : "Demonstration brief"} · Auth required to apply
                 </span>
                 <div className="flex items-center gap-2.5">
                   <Button variant="ghost" size="sm" onClick={closeOpportunity}>

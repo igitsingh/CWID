@@ -2,8 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ParsedImdbCredit } from "@/app/api/connectors/imdb/route";
+import {
+  importImdbCreditsToSupabaseAction,
+  withdrawSelfCreditAction,
+} from "@/app/profile/actions";
 import {
   ArrowUpRight,
   Camera,
@@ -11,21 +15,26 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  AVAILABILITY_LABELS,
-  PROJECT_MEDIUM_LABELS,
   getCollaboratorsForPerson,
   getCreditsForPerson,
   getOrganisationsForPerson,
   getPersonByHandle,
   getProjectById,
 } from "@/data/demo";
+import { AVAILABILITY_LABELS, PROJECT_MEDIUM_LABELS } from "@/lib/labels";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { resolvePublicMediaUrl } from "@/lib/supabase/media";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
+import { AddProjectCreditModal } from "@/components/domain/AddProjectCreditModal";
 import { EditProfileModal } from "@/components/domain/EditProfileModal";
 import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
 import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
-import { resolveCreditStatusDisplay } from "@/modules/projects";
+import type { OrganisationRecord, OrganisationType } from "@/modules/organisations";
+import type { ExperienceItem, PersonProfile } from "@/modules/people";
+import { resolveCreditStatusDisplay, type ProjectMedium, type ProjectRecord } from "@/modules/projects";
+import type { LiveCreditRecord } from "@/modules/projects/queries";
 
 type ProfileTab = "work" | "credits" | "about";
 
@@ -36,20 +45,60 @@ const SHORT_CRAFT_PILLS = [
   "Color Finishing",
 ] as const;
 
+interface LiveMemberWorkspaceState {
+  readonly loading: boolean;
+  readonly primaryDiscipline: string;
+  readonly locationLabel: string;
+  readonly craftPills: readonly string[];
+  readonly skills: readonly string[];
+  readonly experience: readonly ExperienceItem[];
+  readonly creditItems: readonly { credit: LiveCreditRecord; project: ProjectRecord }[];
+  readonly organisations: readonly Pick<OrganisationRecord, "id" | "slug" | "name" | "organisationType">[];
+  readonly collaborators: readonly Pick<PersonProfile, "id" | "handle" | "displayName" | "primaryDiscipline" | "avatarUrl">[];
+}
+
+const EMPTY_MEMBER_WORKSPACE: LiveMemberWorkspaceState = {
+  loading: false,
+  primaryDiscipline: "Creative Practitioner",
+  locationLabel: "India",
+  craftPills: [],
+  skills: [],
+  experience: [],
+  creditItems: [],
+  organisations: [],
+  collaborators: [],
+};
+
+function mapOrgType(slug: string | undefined): OrganisationType {
+  switch (slug) {
+    case "production_house":
+      return "production_house";
+    case "studio":
+      return "studio";
+    case "creative_agency":
+    case "agency":
+      return "agency";
+    case "publisher":
+      return "publisher";
+    case "creator_business":
+      return "creator_business";
+    default:
+      return "brand";
+  }
+}
+
 export function ProfileWorkspacePreview() {
   const { user, profile: liveProfile } = useAuthSession();
-  const isFlagshipDemoIdentity = !user || liveProfile?.handle === "isachinsingh";
+  const isGuestDemo = !user;
   const activeHandle = user
     ? (liveProfile?.handle ?? user.email?.split("@")[0]?.toLowerCase() ?? "member")
     : "isachinsingh";
-  const storageKey = `wip_imdb_credits_${activeHandle}`;
 
   return (
     <ProfileWorkspaceBody
-      key={`${storageKey}:${isFlagshipDemoIdentity ? "demo" : "member"}`}
-      storageKey={storageKey}
+      key={`${user?.id ?? "guest"}:${activeHandle}`}
       activeHandle={activeHandle}
-      isFlagshipDemoIdentity={isFlagshipDemoIdentity}
+      isGuestDemo={isGuestDemo}
       user={user}
       liveProfile={liveProfile}
     />
@@ -57,90 +106,372 @@ export function ProfileWorkspacePreview() {
 }
 
 interface ProfileWorkspaceBodyProps {
-  readonly storageKey: string;
   readonly activeHandle: string;
-  readonly isFlagshipDemoIdentity: boolean;
+  readonly isGuestDemo: boolean;
   readonly user: ReturnType<typeof useAuthSession>["user"];
   readonly liveProfile: ReturnType<typeof useAuthSession>["profile"];
 }
 
 function ProfileWorkspaceBody({
-  storageKey,
   activeHandle,
-  isFlagshipDemoIdentity,
+  isGuestDemo,
   user,
   liveProfile,
 }: ProfileWorkspaceBodyProps) {
   const [activeTab, setActiveTab] = useState<ProfileTab>("work");
-  const DEFAULT_IMDB_CREDITS: readonly ParsedImdbCredit[] = [
-    {
-      id: "imdb-nm10663511-1",
-      title: "Patna Shukla",
-      year: "2024",
-      role: "Assistant Editor",
-      imdbUrl: "https://www.imdb.com/name/nm10663511/",
-    },
-    {
-      id: "imdb-nm10663511-2",
-      title: "Trial by Fire",
-      year: "2023",
-      role: "Assistant Editor · 7 episodes",
-      imdbUrl: "https://www.imdb.com/name/nm10663511/",
-    },
-    {
-      id: "imdb-nm10663511-3",
-      title: "Planet Zero",
-      year: "2023",
-      role: "Editor · Short",
-      imdbUrl: "https://www.imdb.com/name/nm10663511/",
-    },
-    {
-      id: "imdb-nm10663511-4",
-      title: "Moh Maya Machine",
-      year: "2022",
-      role: "Editor · 1 episode",
-      imdbUrl: "https://www.imdb.com/name/nm10663511/",
-    },
-    {
-      id: "imdb-nm10663511-5",
-      title: "Chamber of Reflection",
-      year: "2023",
-      role: "Actor (The Doctor) · Short",
-      imdbUrl: "https://www.imdb.com/name/nm10663511/",
-    },
-  ];
-
-  const [imdbCredits, setImdbCredits] = useState<readonly ParsedImdbCredit[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = window.localStorage.getItem(storageKey);
-        if (saved) return JSON.parse(saved) as ParsedImdbCredit[];
-      } catch {
-        // ignore invalid storage
-      }
-    }
-    return isFlagshipDemoIdentity ? DEFAULT_IMDB_CREDITS : [];
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [memberWorkspace, setMemberWorkspace] = useState<LiveMemberWorkspaceState>({
+    ...EMPTY_MEMBER_WORKSPACE,
+    loading: !isGuestDemo,
   });
 
-  function handleImportImdb(incoming: readonly ParsedImdbCredit[]) {
-    setImdbCredits((prev) => {
-      const existingTitles = new Set(prev.map((c) => c.title.toLowerCase()));
-      const merged = [
-        ...prev,
-        ...incoming.filter((c) => !existingTitles.has(c.title.toLowerCase())),
-      ];
-      window.localStorage.setItem(storageKey, JSON.stringify(merged));
-      return merged;
-    });
+  const refreshLiveWorkspace = useCallback(() => {
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (isGuestDemo || !user) return;
+    const currentUserId = user.id;
+
+    let cancelled = false;
+    async function loadLiveWorkspace() {
+      setMemberWorkspace((prev) => ({ ...prev, loading: true }));
+      try {
+        const supabase = createSupabaseBrowserClient();
+
+        const [
+          rolesRes,
+          skillsRes,
+          locationsRes,
+          expRes,
+          creditsRes,
+          orgMembersRes,
+          projCatsRes,
+          orgCatsRes,
+        ] = await Promise.all([
+          supabase
+            .from("profile_roles")
+            .select("role_id, is_primary, display_order")
+            .eq("profile_id", currentUserId)
+            .order("display_order", { ascending: true }),
+          supabase
+            .from("profile_skills")
+            .select("skill_id, display_order")
+            .eq("profile_id", currentUserId)
+            .order("display_order", { ascending: true }),
+          supabase
+            .from("profile_locations")
+            .select("label, is_primary")
+            .eq("profile_id", currentUserId),
+          supabase
+            .from("profile_experience")
+            .select("id, organisation_id, organisation_name, role_title, period_label, summary")
+            .eq("profile_id", currentUserId)
+            .order("display_order", { ascending: true }),
+          supabase
+            .from("project_credits")
+            .select(
+              "id, project_id, contributor_id, role_title, department, contribution_note, status, visibility",
+            )
+            .eq("contributor_id", currentUserId)
+            .neq("status", "withdrawn")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("organisation_members")
+            .select("organisation_id")
+            .eq("profile_id", currentUserId)
+            .eq("status", "active"),
+          supabase.from("project_categories").select("id, slug"),
+          supabase.from("organisation_categories").select("id, slug"),
+        ]);
+
+        const roleIds = Array.from(
+          new Set((rolesRes.data ?? []).map((r) => r.role_id)),
+        );
+        const skillIds = Array.from(
+          new Set((skillsRes.data ?? []).map((s) => s.skill_id)),
+        );
+        const projectIds = Array.from(
+          new Set((creditsRes.data ?? []).map((c) => c.project_id)),
+        );
+        const creditIds = (creditsRes.data ?? []).map((c) => c.id);
+
+        const [
+          roleNamesRes,
+          skillNamesRes,
+          projectsRes,
+          projectLinksRes,
+          disputesRes,
+          projOrgsRes,
+          coCreditsRes,
+        ] = await Promise.all([
+          roleIds.length > 0
+            ? supabase.from("professional_roles").select("id, name").in("id", roleIds)
+            : Promise.resolve({ data: [] }),
+          skillIds.length > 0
+            ? supabase.from("skills").select("id, name").in("id", skillIds)
+            : Promise.resolve({ data: [] }),
+          projectIds.length > 0
+            ? supabase
+                .from("projects")
+                .select(
+                  "id, slug, title, category_id, release_year, release_status, logline, description, runtime_or_format, artwork_storage_path",
+                )
+                .in("id", projectIds)
+                .is("deleted_at", null)
+            : Promise.resolve({ data: [] }),
+          projectIds.length > 0
+            ? supabase
+                .from("project_links")
+                .select("project_id, label, url")
+                .in("project_id", projectIds)
+            : Promise.resolve({ data: [] }),
+          creditIds.length > 0
+            ? supabase
+                .from("credit_disputes")
+                .select("credit_id, status")
+                .in("credit_id", creditIds)
+                .in("status", ["open", "under_review"])
+            : Promise.resolve({ data: [] }),
+          projectIds.length > 0
+            ? supabase
+                .from("project_organisations")
+                .select("project_id, organisation_id, relationship_type")
+                .in("project_id", projectIds)
+            : Promise.resolve({ data: [] }),
+          projectIds.length > 0
+            ? supabase
+                .from("public_project_credits")
+                .select("contributor_id")
+                .in("project_id", projectIds)
+                .neq("contributor_id", currentUserId)
+            : Promise.resolve({ data: [] }),
+        ]);
+
+        const orgIds = Array.from(
+          new Set([
+            ...(orgMembersRes.data ?? []).map((m) => m.organisation_id),
+            ...(projOrgsRes.data ?? []).map((po) => po.organisation_id),
+            ...(expRes.data ?? [])
+              .map((e) => e.organisation_id)
+              .filter((id): id is string => Boolean(id)),
+          ]),
+        );
+
+        const collabIds = Array.from(
+          new Set(
+            (coCreditsRes.data ?? [])
+              .map((c) => c.contributor_id)
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+
+        const [orgsRes, collabProfilesRes, collabRolesRes] = await Promise.all([
+          orgIds.length > 0
+            ? supabase
+                .from("organisations")
+                .select("id, slug, name, category_id")
+                .in("id", orgIds)
+            : Promise.resolve({ data: [] }),
+          collabIds.length > 0
+            ? supabase
+                .from("profiles")
+                .select("id, handle, display_name, avatar_storage_path")
+                .in("id", collabIds)
+                .eq("visibility", "public")
+            : Promise.resolve({ data: [] }),
+          collabIds.length > 0
+            ? supabase
+                .from("profile_roles")
+                .select("profile_id, role_id, is_primary")
+                .in("profile_id", collabIds)
+            : Promise.resolve({ data: [] }),
+        ]);
+
+        if (cancelled) return;
+
+        const roleNameById = new Map((roleNamesRes.data ?? []).map((r) => [r.id, r.name]));
+        const skillNameById = new Map((skillNamesRes.data ?? []).map((s) => [s.id, s.name]));
+        const projCatById = new Map((projCatsRes.data ?? []).map((c) => [c.id, c.slug]));
+        const orgCatById = new Map((orgCatsRes.data ?? []).map((c) => [c.id, c.slug]));
+
+        const primaryRoleRow =
+          (rolesRes.data ?? []).find((r) => r.is_primary) ?? (rolesRes.data ?? [])[0];
+        const primaryDiscipline =
+          (primaryRoleRow ? roleNameById.get(primaryRoleRow.role_id) : undefined) ??
+          "Creative Practitioner";
+
+        const skills = (skillsRes.data ?? [])
+          .map((s) => skillNameById.get(s.skill_id))
+          .filter((name): name is string => Boolean(name));
+
+        const primaryLoc =
+          (locationsRes.data ?? []).find((l) => l.is_primary)?.label ??
+          (locationsRes.data ?? [])[0]?.label ??
+          "India";
+
+        const orgRowById = new Map((orgsRes.data ?? []).map((o) => [o.id, o]));
+        const experience: ExperienceItem[] = (expRes.data ?? []).map((e) => ({
+          id: e.id,
+          roleTitle: e.role_title,
+          organisationName: e.organisation_name,
+          organisationSlug: e.organisation_id
+            ? (orgRowById.get(e.organisation_id)?.slug ?? null)
+            : null,
+          periodLabel: e.period_label,
+          summary: e.summary,
+        }));
+
+        const openDisputeCredits = new Set(
+          (disputesRes.data ?? []).map((d) => d.credit_id),
+        );
+        const imdbProjects = new Set(
+          (projectLinksRes.data ?? [])
+            .filter((l) => l.label.toLowerCase().includes("imdb"))
+            .map((l) => l.project_id),
+        );
+
+        const projectById = new Map<string, ProjectRecord>();
+        for (const p of projectsRes.data ?? []) {
+          projectById.set(p.id, {
+            id: p.id,
+            slug: p.slug,
+            title: p.title,
+            medium: (projCatById.get(p.category_id) ?? "other") as ProjectMedium,
+            releaseYear: p.release_year,
+            releaseStatus: p.release_status,
+            logline: p.logline,
+            description: p.description,
+            artworkUrl: resolvePublicMediaUrl(
+              p.artwork_storage_path,
+              "project-artwork",
+              "/media/projects/kiln-and-harbour.jpg",
+            ),
+            runtimeOrFormat: p.runtime_or_format,
+            commissioningOrganisationId: null,
+            productionOrganisationId: null,
+            associatedOrganisationIds: [],
+          });
+        }
+
+        const creditItems = (creditsRes.data ?? [])
+          .map((c) => {
+            const project = projectById.get(c.project_id);
+            if (!project) return null;
+            const isImdb =
+              imdbProjects.has(c.project_id) ||
+              c.contribution_note.toLowerCase().startsWith("imported from imdb");
+            const isDisplayableAsConfirmed =
+              c.status === "confirmed" && !openDisputeCredits.has(c.id);
+
+            const credit: LiveCreditRecord = {
+              id: c.id,
+              projectId: c.project_id,
+              contributorId: currentUserId,
+              contributorHandle: activeHandle,
+              contributorName: liveProfile?.display_name ?? activeHandle,
+              roleTitle: c.role_title,
+              department: c.department,
+              contributionNote: c.contribution_note,
+              acceptanceState:
+                c.status === "accepted" || c.status === "confirmed"
+                  ? "accepted"
+                  : c.status === "disputed"
+                    ? "disputed"
+                    : "proposed",
+              confirmationState: isDisplayableAsConfirmed
+                ? "confirmed"
+                : c.status === "claimed"
+                  ? "self_attested"
+                  : "accepted",
+              dbStatus: c.status,
+              isDisplayableAsConfirmed,
+              sourceLabel: isImdb ? "IMDb" : undefined,
+              visibility: c.visibility,
+              compensation: { disclosed: false },
+              isDemo: false,
+            };
+
+            return { credit, project };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null)
+          .sort((a, b) => {
+            const aIsImdb = a.credit.sourceLabel === "IMDb" ? 1 : 0;
+            const bIsImdb = b.credit.sourceLabel === "IMDb" ? 1 : 0;
+            if (aIsImdb !== bIsImdb) return aIsImdb - bIsImdb;
+            return b.project.releaseYear - a.project.releaseYear;
+          });
+
+        const organisations = (orgsRes.data ?? []).map((o) => ({
+          id: o.id,
+          slug: o.slug,
+          name: o.name,
+          organisationType: mapOrgType(orgCatById.get(o.category_id)),
+        }));
+
+        const collaborators = (collabProfilesRes.data ?? []).map((cp) => {
+          const cRoles = (collabRolesRes.data ?? []).filter((r) => r.profile_id === cp.id);
+          const pri = cRoles.find((r) => r.is_primary) ?? cRoles[0];
+          return {
+            id: cp.id,
+            handle: cp.handle,
+            displayName: cp.display_name,
+            primaryDiscipline:
+              (pri ? roleNameById.get(pri.role_id) : undefined) ?? "Contributor",
+            avatarUrl: resolvePublicMediaUrl(
+              cp.avatar_storage_path,
+              "profile-avatars",
+              "/media/people/sachin-singh.png",
+            ),
+          };
+        });
+
+        setMemberWorkspace({
+          loading: false,
+          primaryDiscipline,
+          locationLabel: primaryLoc,
+          craftPills: skills.slice(0, 4),
+          skills,
+          experience,
+          creditItems,
+          organisations,
+          collaborators,
+        });
+      } catch {
+        if (!cancelled) {
+          setMemberWorkspace((prev) => ({ ...prev, loading: false }));
+        }
+      }
+    }
+
+    void loadLiveWorkspace();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeHandle, isGuestDemo, liveProfile?.display_name, reloadNonce, user]);
+
+  async function handleImportImdb(incoming: readonly ParsedImdbCredit[]) {
+    if (isGuestDemo || !user) return;
+    setStatusFeedback(null);
+    const res = await importImdbCreditsToSupabaseAction(incoming);
+    if (res.error) {
+      setStatusFeedback(res.error);
+      return;
+    }
+    setStatusFeedback(`Saved ${res.importedCount} IMDb credit(s) to your live WIP profile.`);
     setActiveTab("credits");
+    refreshLiveWorkspace();
   }
 
-  function handleRemoveImdbCredit(id: string) {
-    setImdbCredits((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-      return next;
-    });
+  async function handleWithdrawCredit(creditId: string) {
+    if (isGuestDemo || !user) return;
+    const res = await withdrawSelfCreditAction(creditId);
+    if (res.error) {
+      setStatusFeedback(res.error);
+      return;
+    }
+    refreshLiveWorkspace();
   }
 
   const demoPerson = getPersonByHandle("isachinsingh");
@@ -152,15 +483,15 @@ function ProfileWorkspaceBody({
   const displayHandle = activeHandle;
   const displayHeadline = user
     ? (liveProfile?.headline?.trim() ||
-        "WIP member workspace — complete your credits and reel portfolio.")
+        "WIP member workspace — maintain your project credits and reel portfolio.")
     : demoPerson.statement;
   const displayAvailability =
     user && liveProfile
       ? AVAILABILITY_LABELS[liveProfile.availability]
       : AVAILABILITY_LABELS[demoPerson.availability];
-  const displaySubtitle = isFlagshipDemoIdentity
+  const displaySubtitle = isGuestDemo
     ? `${demoPerson.primaryDiscipline.toLowerCase()} · ${demoPerson.locationLabel.toLowerCase()}`
-    : (liveProfile?.headline?.trim() || "creative contributor · wip workspace").toLowerCase();
+    : `${memberWorkspace.primaryDiscipline.toLowerCase()} · ${memberWorkspace.locationLabel.toLowerCase()}`;
 
   const initials =
     displayName
@@ -170,14 +501,44 @@ function ProfileWorkspaceBody({
       .map((part) => part[0]?.toUpperCase() ?? "")
       .join("") || "W";
 
-  const credits = isFlagshipDemoIdentity ? getCreditsForPerson(demoPerson.id) : [];
-  const collaborators = isFlagshipDemoIdentity ? getCollaboratorsForPerson(demoPerson.id) : [];
-  const organisations = isFlagshipDemoIdentity ? getOrganisationsForPerson(demoPerson.id) : [];
-  const craftPills = isFlagshipDemoIdentity ? SHORT_CRAFT_PILLS : [];
+  const avatarSrc = isGuestDemo
+    ? demoPerson.avatarUrl
+    : liveProfile?.avatar_storage_path
+      ? resolvePublicMediaUrl(liveProfile.avatar_storage_path, "profile-avatars", "")
+      : "";
 
-  const primaryProject = isFlagshipDemoIdentity ? getProjectById("proj-kiln-and-harbour") : undefined;
-  const secondaryProject = isFlagshipDemoIdentity ? getProjectById("proj-meridian-09") : undefined;
-  const thirdProject = isFlagshipDemoIdentity ? getProjectById("proj-loom-and-mineral") : undefined;
+  const demoCreditItems: readonly { credit: LiveCreditRecord; project: ProjectRecord }[] = isGuestDemo
+    ? getCreditsForPerson(demoPerson.id)
+        .map((c) => {
+          const project = getProjectById(c.projectId);
+          if (!project) return null;
+          return {
+            credit: {
+              ...c,
+              dbStatus: c.acceptanceState,
+              isDisplayableAsConfirmed: c.confirmationState === "confirmed",
+              isDemo: true,
+            },
+            project,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null)
+    : [];
+
+  const creditItems = isGuestDemo ? demoCreditItems : memberWorkspace.creditItems;
+  const collaborators = isGuestDemo
+    ? getCollaboratorsForPerson(demoPerson.id)
+    : memberWorkspace.collaborators;
+  const organisations = isGuestDemo
+    ? getOrganisationsForPerson(demoPerson.id)
+    : memberWorkspace.organisations;
+  const craftPills = isGuestDemo ? SHORT_CRAFT_PILLS : memberWorkspace.craftPills;
+  const skills = isGuestDemo ? demoPerson.skills : memberWorkspace.skills;
+  const experience = isGuestDemo ? demoPerson.experience : memberWorkspace.experience;
+
+  const primaryProject = creditItems[0]?.project;
+  const secondaryProject = creditItems[1]?.project;
+  const thirdProject = creditItems[2]?.project;
 
   return (
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-5.5rem)] lg:min-h-[580px]">
@@ -185,11 +546,10 @@ function ProfileWorkspaceBody({
         {/* LEFT PILLAR: Warm Espresso Anchor Card */}
         <aside className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between overflow-hidden rounded-[22px] bg-[#261912] text-[#FAF7EF] shadow-[0_14px_34px_rgba(38,27,19,0.14)]">
           <div className="flex flex-1 flex-col min-h-0">
-            {/* Seamless Portrait Bleed filling available height cleanly */}
             <div className="relative h-64 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[210px] w-full overflow-hidden">
-              {isFlagshipDemoIdentity ? (
+              {avatarSrc ? (
                 <Image
-                  src={demoPerson.avatarUrl}
+                  src={avatarSrc}
                   alt={displayName}
                   width={560}
                   height={520}
@@ -214,10 +574,7 @@ function ProfileWorkspaceBody({
 
               <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-emerald-400"
-                  />
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400" />
                   <span>{displayAvailability.toLowerCase()}</span>
                 </span>
                 <span className="rounded-full bg-black/65 px-3 py-1 font-mono text-[11px] text-white backdrop-blur-md">
@@ -226,7 +583,6 @@ function ProfileWorkspaceBody({
               </div>
             </div>
 
-            {/* Identity Copy */}
             <div className="shrink-0 px-6 pt-1 pb-4 space-y-2.5">
               <div>
                 <h1
@@ -280,7 +636,7 @@ function ProfileWorkspaceBody({
                             width={26}
                             height={26}
                             unoptimized
-                            className="size-6.5 rounded-full object-cover"
+                            className="size-6.5 rounded-full object-cover object-top"
                           />
                         </Link>
                       ))}
@@ -291,12 +647,12 @@ function ProfileWorkspaceBody({
                   </>
                 ) : (
                   <span className="text-[11px] text-white/65">
-                    0 project collaborators yet
+                    {creditItems.length} public credit{creditItems.length === 1 ? "" : "s"}
                   </span>
                 )}
               </div>
 
-              {isFlagshipDemoIdentity ? (
+              {liveProfile || isGuestDemo ? (
                 <Link
                   href={`/people/${displayHandle}`}
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white"
@@ -352,12 +708,11 @@ function ProfileWorkspaceBody({
           </div>
         </aside>
 
-        {/* RIGHT STAGE: Full-Bleed Visual Bento + In-Place Switcher */}
+        {/* RIGHT STAGE */}
         <section
           aria-label="Work and credits bento"
           className="lg:col-span-8 xl:col-span-9 flex flex-col gap-3.5 min-h-0"
         >
-          {/* Floating Segmented Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
@@ -367,7 +722,7 @@ function ProfileWorkspaceBody({
               {(
                 [
                   { id: "work", label: "work" },
-                  { id: "credits", label: `credits · ${credits.length + imdbCredits.length}` },
+                  { id: "credits", label: `credits · ${creditItems.length}` },
                   { id: "about", label: "crew & gear" },
                 ] as const
               ).map((tab) => {
@@ -392,7 +747,10 @@ function ProfileWorkspaceBody({
               })}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {user && liveProfile ? (
+                <AddProjectCreditModal onSaved={refreshLiveWorkspace} />
+              ) : null}
               <ImdbConnectorModal onImportCredits={handleImportImdb} />
               <ThemePaletteSwitcher />
               {organisations[0] ? (
@@ -410,9 +768,19 @@ function ProfileWorkspaceBody({
             </div>
           </div>
 
-          {/* TAB 1: WORK (Full uncropped thumbnails inside single viewport) */}
+          {statusFeedback ? (
+            <div className="rounded-[12px] border border-rule bg-surface-muted px-4 py-2 text-xs text-ink">
+              {statusFeedback}
+            </div>
+          ) : null}
+
+          {/* TAB 1: WORK */}
           {activeTab === "work" ? (
-            !isFlagshipDemoIdentity ? (
+            memberWorkspace.loading && !isGuestDemo ? (
+              <div className="flex-1 rounded-[22px] border border-rule bg-surface p-8 text-sm text-ink-secondary">
+                Loading your live WIP credits and projects…
+              </div>
+            ) : creditItems.length === 0 ? (
               <div className="flex-1 flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-6 sm:p-8">
                 <div className="max-w-xl space-y-3">
                   <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
@@ -423,8 +791,7 @@ function ProfileWorkspaceBody({
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-secondary">
                     Projects and credits you create, claim, or accept appear here on
-                    your workspace. Start by connecting external IMDb credits or
-                    exploring existing WIP productions.
+                    your workspace. Click &ldquo;Add Project&rdquo; or &ldquo;Connect IMDb&rdquo; above to add your work to Supabase.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
@@ -432,7 +799,7 @@ function ProfileWorkspaceBody({
                       onClick={() => setActiveTab("credits")}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#3B2213] px-4 py-2 text-xs font-semibold text-[#FDFBF6] hover:bg-accent transition-colors"
                     >
-                      View Credits Ledger ({credits.length + imdbCredits.length})
+                      View Credits Ledger ({creditItems.length})
                     </button>
                     <Link
                       href="/projects"
@@ -444,202 +811,211 @@ function ProfileWorkspaceBody({
                   </div>
                 </div>
                 <p className="border-t border-rule pt-4 text-xs text-ink-secondary">
-                  Signed in as {displayName}. No sample data from other creator accounts is shown on your profile.
+                  Signed in as {displayName}. Your profile renders strictly your own database records.
                 </p>
               </div>
             ) : (
-            <div className="flex-1 flex flex-col justify-between gap-3.5 min-h-0">
-              {/* Top Row: Two Uncropped 16:9 Cinema Posters */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
-                {primaryProject ? (
-                  <Link
-                    href={`/projects/${primaryProject.slug}`}
-                    className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
-                  >
-                    <div className="relative w-full overflow-hidden bg-black">
-                      <Image
-                        src={primaryProject.artworkUrl}
-                        alt={primaryProject.title}
-                        width={1920}
-                        height={1080}
-                        priority
-                        unoptimized
-                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-3 px-4 py-3">
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          {PROJECT_MEDIUM_LABELS[primaryProject.medium]} · {primaryProject.releaseYear}
-                        </p>
-                        <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
-                          {primaryProject.title}
-                        </h2>
-                      </div>
-                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
-                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                      </span>
-                    </div>
-                  </Link>
-                ) : null}
-
-                {secondaryProject ? (
-                  <Link
-                    href={`/projects/${secondaryProject.slug}`}
-                    className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
-                  >
-                    <div className="relative w-full overflow-hidden bg-black">
-                      <Image
-                        src={secondaryProject.artworkUrl}
-                        alt={secondaryProject.title}
-                        width={1920}
-                        height={1012}
-                        priority
-                        unoptimized
-                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-3 px-4 py-3">
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          {PROJECT_MEDIUM_LABELS[secondaryProject.medium]} · {secondaryProject.releaseYear}
-                        </p>
-                        <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
-                          {secondaryProject.title}
-                        </h2>
-                      </div>
-                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
-                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                      </span>
-                    </div>
-                  </Link>
-                ) : null}
-              </div>
-
-              {/* Bottom Row: Uncropped 3rd Project Card + Numbered Filmography + Terracotta Studio Card */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
-                {thirdProject ? (
-                  <Link
-                    href={`/projects/${thirdProject.slug}`}
-                    className="group sm:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)]"
-                  >
-                    <div className="w-full overflow-hidden bg-black">
-                      <Image
-                        src={thirdProject.artworkUrl}
-                        alt={thirdProject.title}
-                        width={1920}
-                        height={1080}
-                        unoptimized
-                        className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
-                          {PROJECT_MEDIUM_LABELS[thirdProject.medium]} · {thirdProject.releaseYear}
-                        </p>
-                        <h3 className="truncate font-display text-base font-medium text-white">
-                          {thirdProject.title}
-                        </h3>
-                      </div>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0 text-white/80 group-hover:text-white"
-                      />
-                    </div>
-                  </Link>
-                ) : null}
-
-                {/* Sleek Numbered Credits Card */}
-                <div className="sm:col-span-5 flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
-                      <GlyphStamp glyph="w" className="h-2.5 text-accent" />
-                      <span>Credits · 0{credits.length}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("credits")}
-                      className="text-xs font-semibold text-accent hover:underline"
+              <div className="flex-1 flex flex-col justify-between gap-3.5 min-h-0">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
+                  {primaryProject ? (
+                    <Link
+                      href={`/projects/${primaryProject.slug}`}
+                      className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
                     >
-                      Expand ↗
-                    </button>
-                  </div>
+                      <div className="relative w-full overflow-hidden bg-black">
+                        <Image
+                          src={primaryProject.artworkUrl}
+                          alt={primaryProject.title}
+                          width={1920}
+                          height={1080}
+                          priority
+                          unoptimized
+                          className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                            {PROJECT_MEDIUM_LABELS[primaryProject.medium]} · {primaryProject.releaseYear}
+                          </p>
+                          <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
+                            {primaryProject.title}
+                          </h2>
+                        </div>
+                        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
+                          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ) : null}
 
-                  <div className="divide-y divide-rule">
-                    {credits.slice(0, 3).map((credit, idx) => {
-                      const project = getProjectById(credit.projectId);
-                      if (!project) return null;
-                      const statusDisplay = resolveCreditStatusDisplay(credit, {
-                        isDemo: isFlagshipDemoIdentity,
-                      });
-                      return (
-                        <Link
-                          key={credit.id}
-                          href={`/projects/${project.slug}`}
-                          className="group flex items-center justify-between py-2 text-xs"
-                        >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono text-[10px] text-ink-secondary">
-                              0{idx + 1}
-                            </span>
-                            <span className="truncate font-semibold text-ink group-hover:text-accent">
-                              {project.title}
-                            </span>
-                          </span>
-                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
-                            <span>{credit.roleTitle}</span>
-                            {statusDisplay.showVerificationMark ? (
-                              <CheckCircle2
-                                aria-hidden="true"
-                                className="size-3 text-positive"
-                              />
-                            ) : (
-                              <span className="rounded-full bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary">
-                                {statusDisplay.shortLabel}
+                  {secondaryProject ? (
+                    <Link
+                      href={`/projects/${secondaryProject.slug}`}
+                      className="group sm:col-span-6 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)] transition-transform duration-200 hover:-translate-y-0.5"
+                    >
+                      <div className="relative w-full overflow-hidden bg-black">
+                        <Image
+                          src={secondaryProject.artworkUrl}
+                          alt={secondaryProject.title}
+                          width={1920}
+                          height={1012}
+                          priority
+                          unoptimized
+                          className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                            {PROJECT_MEDIUM_LABELS[secondaryProject.medium]} · {secondaryProject.releaseYear}
+                          </p>
+                          <h2 className="truncate font-display text-xl font-medium text-white group-hover:text-[#F0D3C6]">
+                            {secondaryProject.title}
+                          </h2>
+                        </div>
+                        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors group-hover:bg-accent group-hover:text-white">
+                          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ) : null}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-stretch">
+                  {thirdProject ? (
+                    <Link
+                      href={`/projects/${thirdProject.slug}`}
+                      className="group sm:col-span-4 flex flex-col justify-between overflow-hidden rounded-[20px] border border-rule bg-[#1E140E] text-white shadow-[0_6px_20px_rgba(38,27,19,0.08)]"
+                    >
+                      <div className="w-full overflow-hidden bg-black">
+                        <Image
+                          src={thirdProject.artworkUrl}
+                          alt={thirdProject.title}
+                          width={1920}
+                          height={1080}
+                          unoptimized
+                          className="block w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
+                            {PROJECT_MEDIUM_LABELS[thirdProject.medium]} · {thirdProject.releaseYear}
+                          </p>
+                          <h3 className="truncate font-display text-base font-medium text-white">
+                            {thirdProject.title}
+                          </h3>
+                        </div>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 text-white/80 group-hover:text-white"
+                        />
+                      </div>
+                    </Link>
+                  ) : null}
+
+                  <div
+                    className={cn(
+                      "flex flex-col justify-between rounded-[22px] border border-rule bg-surface p-5",
+                      thirdProject ? "sm:col-span-5" : "sm:col-span-9",
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
+                        <GlyphStamp glyph="w" className="h-2.5 text-accent" />
+                        <span>Credits · {String(creditItems.length).padStart(2, "0")}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("credits")}
+                        className="text-xs font-semibold text-accent hover:underline"
+                      >
+                        Expand ↗
+                      </button>
+                    </div>
+
+                    <div className="divide-y divide-rule">
+                      {creditItems.slice(0, 3).map(({ credit, project }, idx) => {
+                        const statusDisplay = resolveCreditStatusDisplay(
+                          {
+                            status: credit.dbStatus ?? credit.acceptanceState,
+                            acceptanceState: credit.acceptanceState,
+                            confirmationState: credit.confirmationState,
+                            isDisplayableAsConfirmed: credit.isDisplayableAsConfirmed,
+                            sourceLabel: credit.sourceLabel,
+                          },
+                          {
+                            isDemo: credit.isDemo,
+                            sourceLabel: credit.sourceLabel,
+                          },
+                        );
+                        return (
+                          <Link
+                            key={credit.id}
+                            href={`/projects/${project.slug}`}
+                            className="group flex items-center justify-between py-2 text-xs"
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="font-mono text-[10px] text-ink-secondary">
+                                0{idx + 1}
                               </span>
-                            )}
-                          </span>
-                        </Link>
-                      );
-                    })}
+                              <span className="truncate font-semibold text-ink group-hover:text-accent">
+                                {project.title}
+                              </span>
+                            </span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-secondary">
+                              <span>{credit.roleTitle}</span>
+                              {statusDisplay.showVerificationMark ? (
+                                <CheckCircle2
+                                  aria-hidden="true"
+                                  className="size-3 text-positive"
+                                />
+                              ) : (
+                                <span className="rounded-full bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary">
+                                  {statusDisplay.shortLabel}
+                                </span>
+                              )}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                {/* Tactile Terracotta Accent Tile with Oversized Flegrei P-Arch Watermark */}
-                <div className="relative overflow-hidden sm:col-span-3 flex flex-col justify-between rounded-[22px] bg-accent-tint border border-[#E6CEC7] p-5">
-                  <svg
-                    viewBox="0 0 79 101"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-auto fill-[#EDD0C6]/75"
-                  >
-                    <path d="M0 0 H42 C66 0 79 14 79 36 C79 56 64 70 34 71 V101 H0 Z" />
-                  </svg>
-
-                  <div className="relative flex items-center justify-between">
-                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-white">
-                      <Camera aria-hidden="true" className="size-3.5" />
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("about")}
-                      className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline"
+                  <div className="relative overflow-hidden sm:col-span-3 flex flex-col justify-between rounded-[22px] bg-accent-tint border border-[#E6CEC7] p-5">
+                    <svg
+                      viewBox="0 0 79 101"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-auto fill-[#EDD0C6]/75"
                     >
-                      Gear →
-                    </button>
-                  </div>
+                      <path d="M0 0 H42 C66 0 79 14 79 36 C79 56 64 70 34 71 V101 H0 Z" />
+                    </svg>
 
-                  <div className="relative space-y-1">
-                    <p className="font-display text-lg font-medium leading-tight text-ink">
-                      Stills &amp; Lookbook
-                    </p>
-                    <p className="text-[11px] leading-snug text-ink-secondary">
-                      35mm / 16mm optical tests &amp; frame grabs.
-                    </p>
+                    <div className="relative flex items-center justify-between">
+                      <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent text-white">
+                        <Camera aria-hidden="true" className="size-3.5" />
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("about")}
+                        className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent hover:underline"
+                      >
+                        Gear →
+                      </button>
+                    </div>
+
+                    <div className="relative space-y-1">
+                      <p className="font-display text-lg font-medium leading-tight text-ink">
+                        Stills &amp; Lookbook
+                      </p>
+                      <p className="text-[11px] leading-snug text-ink-secondary">
+                        Optical tests &amp; frame grabs.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
             )
           ) : null}
 
@@ -656,29 +1032,39 @@ function ProfileWorkspaceBody({
                   </span>
                 </div>
 
-                {credits.length === 0 && imdbCredits.length === 0 ? (
+                {creditItems.length === 0 ? (
                   <p className="py-8 text-sm text-ink-secondary">
-                    No credits recorded on @{displayHandle} yet. Use “Connect IMDb” above or accept a project credit invitation to populate your ledger.
+                    No credits recorded on @{displayHandle} yet. Use &ldquo;Add Project&rdquo; or &ldquo;Connect IMDb&rdquo; above to populate your ledger.
                   </p>
                 ) : null}
 
                 <div className="divide-y divide-rule">
-                  {credits.map((credit, idx) => {
-                    const project = getProjectById(credit.projectId);
-                    if (!project) return null;
-                    const statusDisplay = resolveCreditStatusDisplay(credit, {
-                      isDemo: isFlagshipDemoIdentity,
-                    });
+                  {creditItems.map(({ credit, project }, idx) => {
+                    const statusDisplay = resolveCreditStatusDisplay(
+                      {
+                        status: credit.dbStatus ?? credit.acceptanceState,
+                        acceptanceState: credit.acceptanceState,
+                        confirmationState: credit.confirmationState,
+                        isDisplayableAsConfirmed: credit.isDisplayableAsConfirmed,
+                        sourceLabel: credit.sourceLabel,
+                      },
+                      {
+                        isDemo: credit.isDemo,
+                        sourceLabel: credit.sourceLabel,
+                      },
+                    );
 
                     return (
-                      <Link
+                      <div
                         key={credit.id}
-                        href={`/projects/${project.slug}`}
                         className="group grid grid-cols-1 gap-3 py-3 sm:grid-cols-12 sm:items-center"
                       >
-                        <div className="sm:col-span-2 flex items-center gap-2.5">
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="sm:col-span-2 flex items-center gap-2.5"
+                        >
                           <span className="font-mono text-xs text-ink-secondary">
-                            0{idx + 1}
+                            {String(idx + 1).padStart(2, "0")}
                           </span>
                           <Image
                             src={project.artworkUrl}
@@ -688,8 +1074,11 @@ function ProfileWorkspaceBody({
                             unoptimized
                             className="block w-24 h-auto rounded-[6px] border border-rule"
                           />
-                        </div>
-                        <div className="sm:col-span-4">
+                        </Link>
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="sm:col-span-4"
+                        >
                           <p className="font-mono text-[10px] uppercase tracking-wider text-ink-secondary">
                             {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
                           </p>
@@ -699,11 +1088,11 @@ function ProfileWorkspaceBody({
                           <p className="text-xs font-semibold text-accent">
                             {credit.roleTitle}
                           </p>
-                        </div>
+                        </Link>
                         <p className="sm:col-span-4 text-xs leading-relaxed text-ink-secondary">
                           {credit.contributionNote}
                         </p>
-                        <div className="sm:col-span-2 flex sm:justify-end">
+                        <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
                           <span
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
@@ -719,59 +1108,21 @@ function ProfileWorkspaceBody({
                             ) : null}
                             <span>{statusDisplay.label}</span>
                           </span>
+                          {!isGuestDemo && credit.dbStatus === "claimed" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleWithdrawCredit(credit.id)}
+                              aria-label={`Withdraw ${project.title} credit`}
+                              title="Withdraw self-attested credit"
+                              className="rounded-full p-1 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-accent"
+                            >
+                              <Trash2 aria-hidden="true" className="size-3.5" />
+                            </button>
+                          ) : null}
                         </div>
-                      </Link>
+                      </div>
                     );
                   })}
-                  {imdbCredits.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className="group grid gap-3 py-3.5 sm:grid-cols-12 sm:items-center transition-colors hover:bg-surface-muted/40 px-2 rounded-[10px]"
-                    >
-                      <div className="sm:col-span-2 flex items-center gap-2 font-mono text-xs text-ink-secondary">
-                        <span>{String(credits.length + idx + 1).padStart(2, "0")}</span>
-                        <span>·</span>
-                        <span>{item.year}</span>
-                      </div>
-                      <a
-                        href={item.imdbUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="sm:col-span-4"
-                      >
-                        <p className="font-display text-lg font-medium text-ink group-hover:text-accent">
-                          {item.title}
-                        </p>
-                        <p className="text-xs font-semibold text-accent">
-                          {item.role}
-                        </p>
-                      </a>
-                      <p className="sm:col-span-4 text-xs leading-relaxed text-ink-secondary">
-                        Imported from IMDb profile
-                      </p>
-                      <div className="sm:col-span-2 flex items-center gap-2 sm:justify-end">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2.5 py-0.5 text-[11px] font-medium text-accent">
-                          <span>
-                            {
-                              resolveCreditStatusDisplay({
-                                status: "claimed",
-                                sourceLabel: "IMDb",
-                              }).label
-                            }
-                          </span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImdbCredit(item.id)}
-                          aria-label={`Remove ${item.title} from IMDb credits`}
-                          title="Remove IMDb credit"
-                          className="rounded-full p-1 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-accent"
-                        >
-                          <Trash2 aria-hidden="true" className="size-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
 
@@ -783,61 +1134,67 @@ function ProfileWorkspaceBody({
 
           {/* TAB 3: CREW & GEAR */}
           {activeTab === "about" ? (
-            !isFlagshipDemoIdentity ? (
-              <div className="flex-1 rounded-[20px] border border-rule bg-surface p-6 space-y-3">
-                <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
-                  Experience, Toolkit &amp; Crew
-                </h2>
-                <p className="text-sm text-ink-secondary">
-                  Add your primary discipline, toolkit, and credited collaborators as you join WIP productions.
-                </p>
-              </div>
-            ) : (
             <div className="flex-1 grid grid-cols-1 gap-3.5 md:grid-cols-12">
               <div className="md:col-span-7 flex flex-col justify-between rounded-[20px] border border-rule bg-surface p-5 space-y-4">
                 <div className="space-y-3">
                   <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
-                    Experience &amp; Camera Systems
+                    Experience &amp; Craft Toolkit
                   </h2>
-                  <div className="divide-y divide-rule">
-                    {demoPerson.experience.map((exp) => (
-                      <div key={exp.id} className="py-2.5 space-y-0.5">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="text-sm font-semibold text-ink">
-                            {exp.roleTitle}
-                          </p>
-                          <span className="font-mono text-[11px] text-ink-secondary">
-                            {exp.periodLabel}
-                          </span>
+                  {experience.length === 0 ? (
+                    <p className="text-xs text-ink-secondary">
+                      Add your organisation and discipline milestones as your WIP history grows.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-rule">
+                      {experience.map((exp) => (
+                        <div key={exp.id} className="py-2.5 space-y-0.5">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="text-sm font-semibold text-ink">
+                              {exp.roleTitle}
+                            </p>
+                            <span className="font-mono text-[11px] text-ink-secondary">
+                              {exp.periodLabel}
+                            </span>
+                          </div>
+                          {exp.organisationSlug ? (
+                            <Link
+                              href={`/organisations/${exp.organisationSlug}`}
+                              className="text-xs font-medium text-accent hover:underline"
+                            >
+                              {exp.organisationName}
+                            </Link>
+                          ) : (
+                            <span className="text-xs font-medium text-accent">
+                              {exp.organisationName}
+                            </span>
+                          )}
+                          <p className="text-xs text-ink-secondary">{exp.summary}</p>
                         </div>
-                        {exp.organisationSlug ? (
-                          <Link
-                            href={`/organisations/${exp.organisationSlug}`}
-                            className="text-xs font-medium text-accent hover:underline"
-                          >
-                            {exp.organisationName}
-                          </Link>
-                        ) : null}
-                        <p className="text-xs text-ink-secondary">{exp.summary}</p>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 border-t border-rule pt-3">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
                     Toolkit
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {demoPerson.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                  {skills.length === 0 ? (
+                    <p className="text-xs text-ink-secondary">
+                      No skills attached yet.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -846,42 +1203,48 @@ function ProfileWorkspaceBody({
                   <h2 className="font-display text-xl font-medium text-ink border-b border-rule pb-2">
                     Crew &amp; Collaborators
                   </h2>
-                  <ul className="divide-y divide-rule">
-                    {collaborators.slice(0, 4).map((collab) => (
-                      <li key={collab.id} className="py-2">
-                        <Link
-                          href={`/people/${collab.handle}`}
-                          className="group flex items-center justify-between gap-2.5"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Image
-                              src={collab.avatarUrl}
-                              alt={collab.displayName}
-                              width={36}
-                              height={36}
-                              unoptimized
-                              className="size-9 shrink-0 rounded-full border border-rule object-cover"
-                            />
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-ink group-hover:text-accent">
-                                {collab.displayName}
-                              </p>
-                              <p className="truncate text-[11px] text-ink-secondary">
-                                {collab.primaryDiscipline}
-                              </p>
+                  {collaborators.length === 0 ? (
+                    <p className="text-xs text-ink-secondary">
+                      Credited collaborators across shared WIP projects will appear here.
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-rule">
+                      {collaborators.slice(0, 4).map((collab) => (
+                        <li key={collab.id} className="py-2">
+                          <Link
+                            href={`/people/${collab.handle}`}
+                            className="group flex items-center justify-between gap-2.5"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <Image
+                                src={collab.avatarUrl}
+                                alt={collab.displayName}
+                                width={36}
+                                height={36}
+                                unoptimized
+                                className="size-9 shrink-0 rounded-full border border-rule object-cover object-top"
+                              />
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-ink group-hover:text-accent">
+                                  {collab.displayName}
+                                </p>
+                                <p className="truncate text-[11px] text-ink-secondary">
+                                  {collab.primaryDiscipline}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                          <ArrowUpRight className="size-3.5 shrink-0 text-ink-secondary group-hover:text-accent" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                            <ArrowUpRight className="size-3.5 shrink-0 text-ink-secondary group-hover:text-accent" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 {organisations.length > 0 ? (
                   <div className="border-t border-rule pt-3 space-y-1.5">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">
-                      Studios
+                      Studios &amp; Clients
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {organisations.map((org) => (
@@ -898,7 +1261,6 @@ function ProfileWorkspaceBody({
                 ) : null}
               </div>
             </div>
-            )
           ) : null}
         </section>
       </div>

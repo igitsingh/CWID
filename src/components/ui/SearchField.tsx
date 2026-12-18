@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
-import { DEMO_PEOPLE } from "@/data/demo";
+import type { HeaderSearchPersonSummary } from "@/modules/search/queries";
 import { cn } from "@/lib/cn";
 
 export interface SearchFieldProps {
@@ -30,16 +30,33 @@ export function SearchField({
   const containerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
+  const [peopleIndex, setPeopleIndex] = useState<readonly HeaderSearchPersonSummary[]>([]);
+  const hasLoadedPeople = useRef(false);
+
+  function ensurePeopleLoaded() {
+    if (hasLoadedPeople.current) return;
+    hasLoadedPeople.current = true;
+    void fetch("/api/search/people")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { people?: HeaderSearchPersonSummary[] } | null) => {
+        if (data?.people) {
+          setPeopleIndex(data.people);
+        }
+      })
+      .catch(() => {
+        hasLoadedPeople.current = false;
+      });
+  }
 
   const matchedPeople = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const startsWith = DEMO_PEOPLE.filter(
+    if (!q || peopleIndex.length === 0) return [];
+    const startsWith = peopleIndex.filter(
       (p) =>
         p.displayName.toLowerCase().startsWith(q) ||
         p.handle.toLowerCase().startsWith(q),
     );
-    const wordStartsWith = DEMO_PEOPLE.filter(
+    const wordStartsWith = peopleIndex.filter(
       (p) =>
         !startsWith.includes(p) &&
         p.displayName
@@ -48,7 +65,7 @@ export function SearchField({
           .some((part) => part.startsWith(q)),
     );
     return [...startsWith, ...wordStartsWith].slice(0, 6);
-  }, [query]);
+  }, [peopleIndex, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -99,8 +116,12 @@ export function SearchField({
             name="q"
             type="search"
             value={query}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              ensurePeopleLoaded();
+              setOpen(true);
+            }}
             onChange={(event) => {
+              ensurePeopleLoaded();
               setQuery(event.target.value);
               setOpen(true);
             }}

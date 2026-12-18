@@ -154,7 +154,7 @@ export function MobileNavDrawer() {
           </div>
 
           <p className="mt-8 border-t border-rule pt-4 text-xs text-ink-secondary">
-            Your work. Your identity. · Demonstration environment
+            Your work. Your people. Your story. · WIP Network
           </p>
         </div>
       </dialog>

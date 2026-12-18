@@ -4,14 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Globe, MapPin, RotateCcw } from "lucide-react";
-import {
-  DEMO_ORGANISATIONS,
-  ORGANISATION_TYPE_LABELS,
-  getProfessionalsForOrganisation,
-  getProjectsForOrganisation,
-} from "@/data/demo";
-import type { OrganisationType } from "@/modules/organisations";
+import { ORGANISATION_TYPE_LABELS } from "@/lib/labels";
+import type { OrganisationRecord, OrganisationType } from "@/modules/organisations";
 import { Badge, Button, SelectField, Surface } from "@/components/ui";
+
+export interface OrganisationsDirectoryViewProps {
+  readonly initialOrganisations: readonly OrganisationRecord[];
+  readonly projectCountByOrgId: Readonly<Record<string, number>>;
+  readonly professionalCountByOrgId: Readonly<Record<string, number>>;
+  readonly dataSource: "supabase" | "demo";
+}
 
 const ORG_TYPES: readonly { value: OrganisationType; label: string }[] = [
   { value: "production_house", label: "Production House" },
@@ -22,13 +24,18 @@ const ORG_TYPES: readonly { value: OrganisationType; label: string }[] = [
   { value: "brand", label: "Brand" },
 ];
 
-export function OrganisationsDirectoryView() {
+export function OrganisationsDirectoryView({
+  initialOrganisations,
+  projectCountByOrgId,
+  professionalCountByOrgId,
+  dataSource,
+}: OrganisationsDirectoryViewProps) {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | OrganisationType>("all");
 
   const filteredOrgs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DEMO_ORGANISATIONS.filter((org) => {
+    return initialOrganisations.filter((org) => {
       if (typeFilter !== "all" && org.organisationType !== typeFilter) {
         return false;
       }
@@ -46,7 +53,7 @@ export function OrganisationsDirectoryView() {
       }
       return true;
     });
-  }, [query, typeFilter]);
+  }, [initialOrganisations, query, typeFilter]);
 
   const hasFilters = query.trim() !== "" || typeFilter !== "all";
 
@@ -89,7 +96,8 @@ export function OrganisationsDirectoryView() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
           <p role="status" aria-live="polite" className="text-sm text-ink-secondary">
             Showing <strong className="text-ink">{filteredOrgs.length}</strong>{" "}
-            of {DEMO_ORGANISATIONS.length} demonstration organisations
+            of {initialOrganisations.length}{" "}
+            {dataSource === "supabase" ? "organisations" : "demonstration organisations"}
           </p>
           {hasFilters ? (
             <Button
@@ -129,8 +137,8 @@ export function OrganisationsDirectoryView() {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
           {filteredOrgs.map((org) => {
-            const projects = getProjectsForOrganisation(org.id);
-            const professionals = getProfessionalsForOrganisation(org.id);
+            const projectCount = projectCountByOrgId[org.id] ?? 0;
+            const professionalCount = professionalCountByOrgId[org.id] ?? 0;
 
             return (
               <article
@@ -186,21 +194,9 @@ export function OrganisationsDirectoryView() {
                 <div className="border-t border-rule bg-surface-muted/50 px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div className="space-y-1">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                      {projects.length} Selected Projects · {professionals.length}{" "}
+                      {projectCount} Selected Projects · {professionalCount}{" "}
                       Associated Crew
                     </p>
-                    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                      {projects.slice(0, 3).map((project) => (
-                        <li key={project.id}>
-                          <Link
-                            href={`/projects/${project.slug}`}
-                            className="font-medium text-ink hover:text-accent hover:underline"
-                          >
-                            {project.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
                   <Link

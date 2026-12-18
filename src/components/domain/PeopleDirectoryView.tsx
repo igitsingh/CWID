@@ -4,32 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, MapPin, RotateCcw } from "lucide-react";
-import {
-  AVAILABILITY_LABELS,
-  DEMO_PEOPLE,
-  getCreditsForPerson,
-  getProjectById,
-} from "@/data/demo";
+import { AVAILABILITY_LABELS } from "@/lib/labels";
 import type { PeopleDirectoryRecord } from "@/modules/people/queries";
 import { Badge, Button, SelectField, Surface } from "@/components/ui";
-
-function buildDefaultRecords(): readonly PeopleDirectoryRecord[] {
-  return DEMO_PEOPLE.map((person) => ({
-    person,
-    credits: getCreditsForPerson(person.id)
-      .map((credit) => {
-        const project = getProjectById(credit.projectId);
-        if (!project) return null;
-        return {
-          id: credit.id,
-          projectSlug: project.slug,
-          projectTitle: project.title,
-          roleTitle: credit.roleTitle,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null),
-  }));
-}
 
 interface PeopleDirectoryViewProps {
   readonly initialRecords?: readonly PeopleDirectoryRecord[];
@@ -37,13 +14,10 @@ interface PeopleDirectoryViewProps {
 }
 
 export function PeopleDirectoryView({
-  initialRecords,
+  initialRecords = [],
   dataSource = "demo",
 }: PeopleDirectoryViewProps) {
-  const records = useMemo(
-    () => initialRecords ?? buildDefaultRecords(),
-    [initialRecords],
-  );
+  const records = initialRecords;
   const [query, setQuery] = useState("");
   const [disciplineFilter, setDisciplineFilter] = useState("all");
   const [skillFilter, setSkillFilter] = useState("all");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -9,18 +10,13 @@ import {
   ExternalLink,
   MapPin,
 } from "lucide-react";
+import { DEMO_PEOPLE } from "@/data/demo";
 import {
   AVAILABILITY_LABELS,
-  DEMO_PEOPLE,
   ORGANISATION_TYPE_LABELS,
   PROJECT_MEDIUM_LABELS,
-  getCollaboratorsForPerson,
-  getCreditsForPerson,
-  getOrganisationsForPerson,
-  getPersonByHandle,
-  getPortfolioForPerson,
-  getProjectById,
-} from "@/data/demo";
+} from "@/lib/labels";
+import { getPublicProfileByHandle } from "@/modules/people/queries";
 import { resolveCreditStatusDisplay } from "@/modules/projects";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
@@ -34,31 +30,29 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { handle } = await params;
-  const person = getPersonByHandle(handle);
-  if (!person) {
+  const dataset = await getPublicProfileByHandle(handle);
+  if (!dataset) {
     return { title: "Profile Not Found" };
   }
   return {
-    title: `${person.displayName} — ${person.primaryDiscipline}`,
-    description: person.headline,
+    title: `${dataset.person.displayName} — ${dataset.person.primaryDiscipline}`,
+    description: dataset.person.headline,
   };
 }
 
-export default async function PersonProfilePage({
+async function PersonProfileContent({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const person = getPersonByHandle(handle);
-  if (!person) {
+  const dataset = await getPublicProfileByHandle(handle);
+  if (!dataset) {
     notFound();
   }
 
-  const credits = getCreditsForPerson(person.id);
-  const portfolioEntries = getPortfolioForPerson(person.id);
-  const collaborators = getCollaboratorsForPerson(person.id);
-  const organisations = getOrganisationsForPerson(person.id);
+  const { source, person, creditItems, organisations, collaborators } = dataset;
+  const portfolioEntries = creditItems.filter((item) => item.portfolioEntry !== null);
 
   return (
     <div className="space-y-10">
@@ -83,7 +77,7 @@ export default async function PersonProfilePage({
               height={136}
               priority
               unoptimized
-              className="size-28 sm:size-34 shrink-0 rounded-[6px] border border-rule object-cover"
+              className="size-28 sm:size-34 shrink-0 rounded-[6px] border border-rule object-cover object-top"
             />
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -96,7 +90,11 @@ export default async function PersonProfilePage({
                 >
                   {AVAILABILITY_LABELS[person.availability]}
                 </Badge>
-                <Badge tone="editorial">Demo Profile</Badge>
+                {source === "demo" ? (
+                  <Badge tone="editorial">Demo Profile</Badge>
+                ) : (
+                  <Badge tone="outline">WIP Profile</Badge>
+                )}
               </div>
 
               <div>
@@ -138,12 +136,16 @@ export default async function PersonProfilePage({
         </div>
 
         <div className="mt-6 border-t border-rule pt-6 max-w-[68ch] space-y-2.5">
-          <p className="text-base font-medium leading-relaxed text-ink">
-            {person.headline}
-          </p>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            {person.statement}
-          </p>
+          {person.headline ? (
+            <p className="text-base font-medium leading-relaxed text-ink">
+              {person.headline}
+            </p>
+          ) : null}
+          {person.statement ? (
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              {person.statement}
+            </p>
+          ) : null}
         </div>
       </Surface>
 
@@ -169,17 +171,17 @@ export default async function PersonProfilePage({
 
             {portfolioEntries.length === 0 ? (
               <Surface className="p-6 text-sm text-ink-secondary">
-                No featured work selected in this demonstration profile.
+                {source === "demo"
+                  ? "No featured work selected in this demonstration profile."
+                  : "No curated portfolio highlights selected yet."}
               </Surface>
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {portfolioEntries.map((entry) => {
-                  const project = getProjectById(entry.projectId);
-                  if (!project) return null;
-
+                {portfolioEntries.map(({ project, portfolioEntry }) => {
+                  if (!portfolioEntry) return null;
                   return (
                     <article
-                      key={entry.id}
+                      key={portfolioEntry.id}
                       className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)] transition-all duration-200 hover:border-rule-strong hover:shadow-[0_6px_18px_rgba(23,23,23,0.05)]"
                     >
                       <div>
@@ -210,11 +212,11 @@ export default async function PersonProfilePage({
                               href={`/projects/${project.slug}`}
                               className="hover:text-accent"
                             >
-                              {entry.customHeading}
+                              {portfolioEntry.customHeading}
                             </Link>
                           </h3>
                           <p className="text-sm leading-relaxed text-ink-secondary">
-                            {entry.curatorCommentary}
+                            {portfolioEntry.curatorCommentary}
                           </p>
                         </div>
                       </div>
@@ -239,7 +241,7 @@ export default async function PersonProfilePage({
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
               <div>
                 <h2 id="credits-heading" className="type-h2 text-ink">
-                  Project Credits ({credits.length})
+                  Project Credits ({creditItems.length})
                 </h2>
                 <p className="mt-0.5 text-sm text-ink-secondary">
                   Exact roles and individual contribution statements governed by{" "}
@@ -250,139 +252,157 @@ export default async function PersonProfilePage({
               </div>
             </div>
 
-            <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
-              {credits.map((credit) => {
-                const project = getProjectById(credit.projectId);
-                if (!project) return null;
-                const statusDisplay = resolveCreditStatusDisplay(credit, {
-                  isDemo: true,
-                });
+            {creditItems.length === 0 ? (
+              <Surface className="p-6 text-sm text-ink-secondary">
+                No public project credits have been added to this profile yet.
+              </Surface>
+            ) : (
+              <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface shadow-[0_1px_2px_rgba(23,23,23,0.03)]">
+                {creditItems.map(({ credit, project }) => {
+                  const statusDisplay = resolveCreditStatusDisplay(
+                    {
+                      status: credit.dbStatus ?? credit.acceptanceState,
+                      acceptanceState: credit.acceptanceState,
+                      confirmationState: credit.confirmationState,
+                      isDisplayableAsConfirmed: credit.isDisplayableAsConfirmed,
+                      sourceLabel: credit.sourceLabel,
+                    },
+                    {
+                      isDemo: credit.isDemo,
+                      sourceLabel: credit.sourceLabel,
+                    },
+                  );
 
-                return (
-                  <article
-                    key={credit.id}
-                    className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-12 sm:items-start"
-                  >
-                    <div className="sm:col-span-3">
-                      <Link href={`/projects/${project.slug}`} className="block">
-                        <Image
-                          src={project.artworkUrl}
-                          alt={`${project.title} thumbnail`}
-                          width={1920}
-                          height={1080}
-                          unoptimized
-                          className="block w-full h-auto rounded-[4px] border border-rule bg-surface-muted"
-                        />
-                      </Link>
-                    </div>
-
-                    <div className="sm:col-span-9 space-y-2.5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                            <span>{credit.department}</span>
-                            <span>·</span>
-                            <span>{PROJECT_MEDIUM_LABELS[project.medium]}</span>
-                            <span className="font-mono">
-                              ({project.releaseYear})
-                            </span>
-                          </div>
-                          <h3 className="mt-0.5 font-display text-xl font-medium text-ink">
-                            <Link
-                              href={`/projects/${project.slug}`}
-                              className="hover:text-accent"
-                            >
-                              {project.title}
-                            </Link>
-                          </h3>
-                          <p className="text-sm font-semibold text-accent">
-                            {credit.roleTitle}
-                          </p>
-                        </div>
-
-                        <Badge tone={statusDisplay.badgeTone}>
-                          {statusDisplay.showVerificationMark ? (
-                            <CheckCircle2 aria-hidden="true" className="size-3" />
-                          ) : null}
-                          <span>{statusDisplay.label}</span>
-                        </Badge>
-                      </div>
-
-                      <p className="text-sm leading-relaxed text-ink-secondary">
-                        {credit.contributionNote}
-                      </p>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                        <span className="font-mono text-ink-secondary">
-                          Visibility: {credit.visibility.replace("_", " ")}
-                        </span>
-                        <Link
-                          href={`/projects/${project.slug}`}
-                          className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
-                        >
-                          <span>Full project credits</span>
-                          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  return (
+                    <article
+                      key={credit.id}
+                      className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-12 sm:items-start"
+                    >
+                      <div className="sm:col-span-3">
+                        <Link href={`/projects/${project.slug}`} className="block">
+                          <Image
+                            src={project.artworkUrl}
+                            alt={`${project.title} thumbnail`}
+                            width={1920}
+                            height={1080}
+                            unoptimized
+                            className="block w-full h-auto rounded-[4px] border border-rule bg-surface-muted"
+                          />
                         </Link>
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+
+                      <div className="sm:col-span-9 space-y-2.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                              <span>{credit.department}</span>
+                              <span>·</span>
+                              <span>{PROJECT_MEDIUM_LABELS[project.medium]}</span>
+                              <span className="font-mono">
+                                ({project.releaseYear})
+                              </span>
+                            </div>
+                            <h3 className="mt-0.5 font-display text-xl font-medium text-ink">
+                              <Link
+                                href={`/projects/${project.slug}`}
+                                className="hover:text-accent"
+                              >
+                                {project.title}
+                              </Link>
+                            </h3>
+                            <p className="text-sm font-semibold text-accent">
+                              {credit.roleTitle}
+                            </p>
+                          </div>
+
+                          <Badge tone={statusDisplay.badgeTone}>
+                            {statusDisplay.showVerificationMark ? (
+                              <CheckCircle2 aria-hidden="true" className="size-3" />
+                            ) : null}
+                            <span>{statusDisplay.label}</span>
+                          </Badge>
+                        </div>
+
+                        <p className="text-sm leading-relaxed text-ink-secondary">
+                          {credit.contributionNote}
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                          <span className="font-mono text-ink-secondary">
+                            Visibility: {credit.visibility.replace("_", " ")}
+                          </span>
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+                          >
+                            <span>Full project credits</span>
+                            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           {/* Experience */}
-          <section aria-labelledby="experience-heading" className="space-y-4">
-            <h2
-              id="experience-heading"
-              className="type-h2 border-b border-rule pb-3 text-ink"
-            >
-              Experience
-            </h2>
-            <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface">
-              {person.experience.map((exp) => (
-                <div key={exp.id} className="p-5 space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold text-ink">
-                      {exp.roleTitle}
-                    </h3>
-                    <span className="font-mono text-xs text-ink-secondary">
-                      {exp.periodLabel}
-                    </span>
+          {person.experience.length > 0 ? (
+            <section aria-labelledby="experience-heading" className="space-y-4">
+              <h2
+                id="experience-heading"
+                className="type-h2 border-b border-rule pb-3 text-ink"
+              >
+                Experience
+              </h2>
+              <div className="divide-y divide-rule overflow-hidden rounded-[6px] border border-rule bg-surface">
+                {person.experience.map((exp) => (
+                  <div key={exp.id} className="p-5 space-y-1.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-base font-semibold text-ink">
+                        {exp.roleTitle}
+                      </h3>
+                      <span className="font-mono text-xs text-ink-secondary">
+                        {exp.periodLabel}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-accent">
+                      {exp.organisationSlug ? (
+                        <Link
+                          href={`/organisations/${exp.organisationSlug}`}
+                          className="hover:underline"
+                        >
+                          {exp.organisationName}
+                        </Link>
+                      ) : (
+                        exp.organisationName
+                      )}
+                    </p>
+                    <p className="text-sm leading-relaxed text-ink-secondary">
+                      {exp.summary}
+                    </p>
                   </div>
-                  <p className="text-sm font-medium text-accent">
-                    {exp.organisationSlug ? (
-                      <Link
-                        href={`/organisations/${exp.organisationSlug}`}
-                        className="hover:underline"
-                      >
-                        {exp.organisationName}
-                      </Link>
-                    ) : (
-                      exp.organisationName
-                    )}
-                  </p>
-                  <p className="text-sm leading-relaxed text-ink-secondary">
-                    {exp.summary}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
 
         {/* Sidebar */}
         <aside className="space-y-6 lg:col-span-4">
-          <Surface className="p-5 space-y-3">
-            <h2 className="type-h3 text-ink">Skills &amp; Tools</h2>
-            <div className="flex flex-wrap gap-1.5">
-              {person.skills.map((skill) => (
-                <Badge key={skill} tone="neutral">
-                  {skill}
-                </Badge>
-              ))}
-            </div>
-          </Surface>
+          {person.skills.length > 0 ? (
+            <Surface className="p-5 space-y-3">
+              <h2 className="type-h3 text-ink">Skills &amp; Tools</h2>
+              <div className="flex flex-wrap gap-1.5">
+                {person.skills.map((skill) => (
+                  <Badge key={skill} tone="neutral">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            </Surface>
+          ) : null}
 
           <Surface className="p-5 space-y-3">
             <h2 className="type-h3 text-ink">
@@ -391,92 +411,124 @@ export default async function PersonProfilePage({
             <p className="text-xs text-ink-secondary">
               Professionals credited alongside {person.displayName}.
             </p>
-            <ul className="divide-y divide-rule border-t border-rule">
-              {collaborators.map((collab) => (
-                <li key={collab.id} className="py-3">
-                  <Link
-                    href={`/people/${collab.handle}`}
-                    className="group flex items-center gap-3"
-                  >
-                    <Image
-                      src={collab.avatarUrl}
-                      alt={collab.displayName}
-                      width={44}
-                      height={44}
-                      unoptimized
-                      className="size-11 shrink-0 rounded-[6px] border border-rule object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink group-hover:text-accent">
-                        {collab.displayName}
-                      </p>
-                      <p className="text-xs text-ink-secondary">
-                        {collab.primaryDiscipline}
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {collaborators.length === 0 ? (
+              <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
+                No registered WIP collaborators linked yet.
+              </p>
+            ) : (
+              <ul className="divide-y divide-rule border-t border-rule">
+                {collaborators.map((collab) => (
+                  <li key={collab.id} className="py-3">
+                    <Link
+                      href={`/people/${collab.handle}`}
+                      className="group flex items-center gap-3"
+                    >
+                      <Image
+                        src={collab.avatarUrl}
+                        alt={collab.displayName}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="size-11 shrink-0 rounded-[6px] border border-rule object-cover object-top"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink group-hover:text-accent">
+                          {collab.displayName}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          {collab.primaryDiscipline}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Surface>
 
           <Surface className="p-5 space-y-3">
             <h2 className="type-h3 text-ink">
               Organisation Associations ({organisations.length})
             </h2>
-            <ul className="divide-y divide-rule border-t border-rule">
-              {organisations.map((org) => (
-                <li key={org.id} className="py-3">
-                  <Link
-                    href={`/organisations/${org.slug}`}
-                    className="group flex items-center gap-3"
-                  >
-                    <Image
-                      src={org.logoUrl}
-                      alt={`${org.name} emblem`}
-                      width={44}
-                      height={44}
-                      unoptimized
-                      className="size-11 shrink-0 rounded-[4px] border border-rule object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink group-hover:text-accent">
-                        {org.name}
-                      </p>
-                      <p className="text-xs text-ink-secondary">
-                        {ORGANISATION_TYPE_LABELS[org.organisationType]}
-                      </p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {organisations.length === 0 ? (
+              <p className="border-t border-rule pt-3 text-xs text-ink-secondary">
+                No public organisation links yet.
+              </p>
+            ) : (
+              <ul className="divide-y divide-rule border-t border-rule">
+                {organisations.map((org) => (
+                  <li key={org.id} className="py-3">
+                    <Link
+                      href={`/organisations/${org.slug}`}
+                      className="group flex items-center gap-3"
+                    >
+                      <Image
+                        src={org.logoUrl}
+                        alt={`${org.name} emblem`}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="size-11 shrink-0 rounded-[4px] border border-rule object-contain p-1"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink group-hover:text-accent">
+                          {org.name}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          {ORGANISATION_TYPE_LABELS[org.organisationType]}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Surface>
 
-          <Surface tone="muted" className="p-5 space-y-3">
-            <h2 className="type-h3 text-ink">Portfolio Links</h2>
-            <ul className="space-y-2.5 text-xs">
-              {person.portfolioLinks.map((link) => (
-                <li
-                  key={link.label}
-                  className="flex items-start justify-between gap-2 border-t border-rule pt-2.5"
-                >
-                  <div>
-                    <p className="font-medium text-ink">{link.label}</p>
-                    <p className="font-mono text-ink-secondary">
-                      {link.urlLabel}
-                    </p>
-                  </div>
-                  <ExternalLink
-                    aria-hidden="true"
-                    className="mt-0.5 size-3.5 shrink-0 text-ink-secondary"
-                  />
-                </li>
-              ))}
-            </ul>
-          </Surface>
+          {person.portfolioLinks.length > 0 ? (
+            <Surface tone="muted" className="p-5 space-y-3">
+              <h2 className="type-h3 text-ink">Portfolio Links</h2>
+              <ul className="space-y-2.5 text-xs">
+                {person.portfolioLinks.map((link) => (
+                  <li
+                    key={link.label}
+                    className="flex items-start justify-between gap-2 border-t border-rule pt-2.5"
+                  >
+                    <div>
+                      <p className="font-medium text-ink">{link.label}</p>
+                      <p className="font-mono text-ink-secondary">
+                        {link.urlLabel}
+                      </p>
+                    </div>
+                    <ExternalLink
+                      aria-hidden="true"
+                      className="mt-0.5 size-3.5 shrink-0 text-ink-secondary"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+          ) : null}
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function PersonProfilePage({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <Surface className="p-8 text-sm text-ink-secondary">
+          Loading profile…
+        </Surface>
+      }
+    >
+      <PersonProfileContent params={params} />
+    </Suspense>
   );
 }
