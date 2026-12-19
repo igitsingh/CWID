@@ -5,7 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 function safeNextPath(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return "/profile";
+    return "/";
   }
   return value;
 }

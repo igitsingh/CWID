@@ -36,7 +36,6 @@ import { EditProfileModal } from "@/components/domain/EditProfileModal";
 import { EditProjectModal } from "@/components/domain/EditProjectModal";
 import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
 import { SlateBuilderModal } from "@/components/domain/SlateBuilderModal";
-import { ThemePaletteSwitcher } from "@/components/ui/ThemePaletteSwitcher";
 import { cn } from "@/lib/cn";
 import { AuthActionButton, GlyphStamp } from "@/components/ui";
 import type { OrganisationRecord, OrganisationType } from "@/modules/organisations";
@@ -137,6 +136,7 @@ function ProfileWorkspaceBody({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
   const [copiedSlateId, setCopiedSlateId] = useState<string | null>(null);
+  const [copiedProfileLink, setCopiedProfileLink] = useState(false);
   const [memberWorkspace, setMemberWorkspace] = useState<LiveMemberWorkspaceState>({
     ...EMPTY_MEMBER_WORKSPACE,
     loading: !isGuestDemo,
@@ -581,6 +581,15 @@ function ProfileWorkspaceBody({
     });
   }
 
+  function handleCopyProfileLink() {
+    if (typeof window === "undefined") return;
+    const url = `${window.location.origin}/people/${displayHandle}`;
+    void navigator.clipboard?.writeText(url).then(() => {
+      setCopiedProfileLink(true);
+      window.setTimeout(() => setCopiedProfileLink(false), 2000);
+    });
+  }
+
   const demoPerson = getPersonByHandle("isachinsingh");
   if (!demoPerson) return null;
 
@@ -784,14 +793,18 @@ function ProfileWorkspaceBody({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <AuthActionButton
-                label="Book / Inquire"
-                variant="primary"
-                size="sm"
-                className="w-full justify-center rounded-full border-0 bg-accent text-white hover:bg-accent-hover"
-                actionTitle={`Contact ${displayName}`}
-                actionSummary="Direct production bookings and creative briefs open once your WIP session is authenticated."
-              />
+              <button
+                type="button"
+                onClick={handleCopyProfileLink}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-accent py-2 px-3 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+              >
+                {copiedProfileLink ? (
+                  <Check aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <Copy aria-hidden="true" className="size-3.5" />
+                )}
+                <span>{copiedProfileLink ? "Link copied" : "Copy WIP link"}</span>
+              </button>
               {user && liveProfile ? (
                 <EditProfileModal
                   initialDisplayName={liveProfile.display_name}
@@ -865,19 +878,6 @@ function ProfileWorkspaceBody({
                 <AddProjectCreditModal onSaved={refreshLiveWorkspace} />
               ) : null}
               <ImdbConnectorModal onImportCredits={handleImportImdb} />
-              <ThemePaletteSwitcher />
-              {organisations[0] ? (
-                <div className="hidden sm:flex items-center gap-2">
-                  <Link
-                    href={`/organisations/${organisations[0].slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
-                  >
-                    <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                    <span>{organisations[0].name}</span>
-                    <ArrowUpRight aria-hidden="true" className="size-3 text-ink-secondary" />
-                  </Link>
-                </div>
-              ) : null}
             </div>
           </div>
 
@@ -904,7 +904,7 @@ function ProfileWorkspaceBody({
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-secondary">
                     Projects and credits you create, claim, or accept appear here on
-                    your workspace. Click &ldquo;Add Project&rdquo; or &ldquo;Connect IMDb&rdquo; above to add your work to Supabase.
+                    your workspace. Click &ldquo;Add Project&rdquo; or &ldquo;Connect IMDb&rdquo; above to add your work.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
@@ -924,7 +924,7 @@ function ProfileWorkspaceBody({
                   </div>
                 </div>
                 <p className="border-t border-rule pt-4 text-xs text-ink-secondary">
-                  Signed in as {displayName}. Your profile renders strictly your own database records.
+                  Signed in as {displayName}. Only your own credits and projects appear here.
                 </p>
               </div>
             ) : (

@@ -104,7 +104,7 @@ export function EditProfileModal({
           {state.saved ? (
             <div className="flex items-center gap-2 rounded-[10px] border border-positive/40 bg-canvas px-3.5 py-2.5 text-xs text-ink">
               <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-positive" />
-              <span>Profile saved to Supabase!</span>
+              <span>Profile saved!</span>
             </div>
           ) : null}
 

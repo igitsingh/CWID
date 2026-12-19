@@ -125,7 +125,7 @@ export function EditCreditModal({
           {state.saved ? (
             <div className="flex items-center gap-2 rounded-[10px] border border-positive/40 bg-canvas px-3.5 py-2.5 text-xs text-ink">
               <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-positive" />
-              <span>Credit updated in Supabase!</span>
+              <span>Credit updated!</span>
             </div>
           ) : null}
 

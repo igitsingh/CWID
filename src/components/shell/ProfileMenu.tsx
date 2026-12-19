@@ -14,7 +14,7 @@ import { buttonClasses } from "@/components/ui";
  */
 export function ProfileMenu() {
   const pathname = usePathname();
-  const { user, profile, signOut } = useAuthSession();
+  const { user, profile, isPro, openThemeStudio, openUpgradeModal, signOut } = useAuthSession();
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -135,20 +135,34 @@ export function ProfileMenu() {
           >
             {isSignedIn && !profile ? "Claim Handle" : "View Public Profile"}
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              openThemeStudio();
+            }}
+            className="block w-full rounded-[4px] px-3 py-2 text-left text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            Theme Studio
+          </button>
           <Link
-            href="/messages"
+            href="/settings/profile"
             onClick={closeMenu}
             className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
           >
-            Messages
+            Settings
           </Link>
-          <Link
-            href="/notifications"
-            onClick={closeMenu}
-            className="block rounded-[4px] px-3 py-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              openUpgradeModal();
+            }}
+            className="flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
           >
-            Notifications
-          </Link>
+            <span>Plan</span>
+            <span className="text-xs font-medium text-ink-secondary">{isPro ? "pro" : "free"}</span>
+          </button>
         </nav>
 
         <div className="border-t border-rule p-3">

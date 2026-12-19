@@ -7,7 +7,7 @@ import { ArrowUpRight, CheckCircle2, Layers, Lock, MapPin } from "lucide-react";
 import { AVAILABILITY_LABELS, PROJECT_MEDIUM_LABELS } from "@/lib/labels";
 import { getPublicSlateByHandleAndSlug } from "@/modules/people/slates";
 import { resolveCreditStatusDisplay } from "@/modules/projects";
-import { AuthActionButton, Badge, Surface } from "@/components/ui";
+import { AuthActionButton, Badge, CopyLinkButton, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
   return [{ handle: "isachinsingh", slug: "featured-slate" }];
@@ -103,6 +103,12 @@ async function SlateDetailContent({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <CopyLinkButton
+              path={`/people/${person.handle}/slates/${slate.slug}`}
+              label="Copy slate link"
+              copiedLabel="Link copied"
+              variant="secondary"
+            />
             <AuthActionButton
               label="Book / Inquire"
               variant="primary"

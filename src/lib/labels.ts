@@ -2,6 +2,13 @@ import type { AvailabilityStatus } from "@/modules/people";
 import type { OrganisationType } from "@/modules/organisations";
 import type { ProjectMedium } from "@/modules/projects";
 import type { EngagementFormat } from "@/modules/opportunities";
+import type { VisibilityLevel } from "@/lib/supabase/database.types";
+
+export const VISIBILITY_LABELS: Record<VisibilityLevel, string> = {
+  public: "Public — Discoverable in People & Search",
+  network_only: "Network only — Visible to accepted connections",
+  private: "Private — Hidden from public directories",
+};
 
 export const AVAILABILITY_LABELS: Record<AvailabilityStatus, string> = {
   open_to_work: "Open to work",

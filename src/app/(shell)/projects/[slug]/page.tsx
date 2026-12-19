@@ -12,6 +12,7 @@ import {
   CreditRowEditControl,
   ProjectHeroManagementControls,
 } from "@/components/domain/ProjectManagementControls";
+import { RecentVisitTracker } from "@/components/domain/RecentVisitTracker";
 import { Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -86,6 +87,12 @@ async function ProjectDetailContent({
 
   return (
     <div className="space-y-12">
+      <RecentVisitTracker
+        kind="project"
+        href={`/projects/${project.slug}`}
+        title={project.title}
+        subtitle={`${PROJECT_MEDIUM_LABELS[project.medium]} · ${project.releaseYear}`}
+      />
       <nav aria-label="Breadcrumb">
         <Link
           href="/projects"

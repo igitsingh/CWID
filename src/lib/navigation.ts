@@ -9,7 +9,8 @@ export interface NavSectionItem {
     | "opportunities"
     | "messages"
     | "notifications"
-    | "profile";
+    | "profile"
+    | "settings";
   readonly label: string;
   readonly href: string;
   readonly group: NavGroup;
@@ -72,6 +73,13 @@ export const WIP_SECTIONS: readonly NavSectionItem[] = [
     href: "/profile",
     group: "workspace",
     summary: "Curated portfolio entries, accepted credits, and privacy controls.",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    href: "/settings/profile",
+    group: "workspace",
+    summary: "Personal info, billing & subscription, and workspace storage limits.",
   },
 ] as const;
 

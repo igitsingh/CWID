@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectsDirectoryView } from "@/components/domain/ProjectsDirectoryView";
+import { WipProjectsBanner } from "@/components/domain/WipProjectsBanner";
 import { SectionHeader, Surface } from "@/components/ui";
 import { getPublicProjectsDirectory } from "@/modules/projects/queries";
 
@@ -16,6 +17,7 @@ async function ProjectsDirectoryContent() {
 
   return (
     <div className="space-y-8">
+      <WipProjectsBanner showDirectoryCta={false} />
       <SectionHeader
         indexCode="WIP Projects"
         title="Projects"

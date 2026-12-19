@@ -175,7 +175,7 @@ export function MessagesPreviewView() {
                 variant="primary"
                 size="sm"
                 actionTitle="Sign In to Send Messages"
-                actionSummary="Private production threads and inquiry replies require Supabase Auth and Row Level Security, arriving in Milestone 3."
+                actionSummary="Private production threads and inquiry replies are available once you sign in to your WIP account."
               />
             </div>
           </Surface>

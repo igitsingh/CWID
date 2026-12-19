@@ -68,6 +68,8 @@ function toValidProjectSlug(input: string): string {
 
 function revalidateWipSurfacePaths(projectSlug?: string) {
   revalidatePath("/profile");
+  revalidatePath("/settings/profile");
+  revalidatePath("/settings/usage");
   revalidatePath("/people");
   revalidatePath("/projects");
   if (projectSlug) {

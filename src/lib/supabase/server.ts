@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getPublicEnvConfig, requirePublicSupabaseEnv } from "@/lib/env";
 import type { Database } from "./database.types";
@@ -9,6 +10,7 @@ import type { Database } from "./database.types";
  * Route Handlers, and Server Actions. Always enforces PostgreSQL RLS for the current user.
  */
 export async function createSupabaseServerClient(): Promise<SupabaseClient<Database>> {
+  await io();
   const { supabaseUrl, supabaseAnonKey } = requirePublicSupabaseEnv();
   const cookieStore = await cookies();
 

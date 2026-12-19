@@ -288,3 +288,10 @@ dialog::backdrop {
     transparent 100%
   );
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .wip-marquee-up,
+  .wip-marquee-down {
+    animation: none;
+  }
+}

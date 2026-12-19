@@ -59,7 +59,7 @@ export function NotificationsPreviewView() {
       <StatusNotice title="Operational Signals Only (Auth-Gated)">
         WIP notifications cover credit invitations, amendment consent requests,
         and project/opportunity updates—never engagement bait or profile-view
-        teasers. Live notification feeds arrive once Supabase Auth is connected.
+        teasers. Live notification feeds appear once you sign in.
       </StatusNotice>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -90,7 +90,7 @@ export function NotificationsPreviewView() {
           variant="secondary"
           size="sm"
           actionTitle="Personal Credit & Project Alerts"
-          actionSummary="Signing in with Supabase Auth in Milestone 3 will connect your personal credit invitations and amendment approvals here."
+          actionSummary="Sign in to your WIP account to receive and respond to personal credit invitations and amendment approvals here."
         />
       </div>
 

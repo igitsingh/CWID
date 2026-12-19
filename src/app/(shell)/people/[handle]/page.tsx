@@ -20,7 +20,8 @@ import {
 import { getPublicProfileByHandle } from "@/modules/people/queries";
 import { getPublicListedSlatesForOwner } from "@/modules/people/slates";
 import { resolveCreditStatusDisplay } from "@/modules/projects";
-import { AuthActionButton, Badge, Surface } from "@/components/ui";
+import { RecentVisitTracker } from "@/components/domain/RecentVisitTracker";
+import { AuthActionButton, Badge, CopyLinkButton, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
   return DEMO_PEOPLE.map((person) => ({ handle: person.handle }));
@@ -62,6 +63,12 @@ async function PersonProfileContent({
 
   return (
     <div className="space-y-10">
+      <RecentVisitTracker
+        kind="person"
+        href={`/people/${person.handle}`}
+        title={person.displayName}
+        subtitle={person.primaryDiscipline}
+      />
       <nav aria-label="Breadcrumb">
         <Link
           href="/people"
@@ -132,6 +139,12 @@ async function PersonProfileContent({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <CopyLinkButton
+              path={`/people/${person.handle}`}
+              label="Copy WIP link"
+              copiedLabel="Link copied"
+              variant="secondary"
+            />
             <AuthActionButton
               label="Request Collaboration"
               variant="primary"

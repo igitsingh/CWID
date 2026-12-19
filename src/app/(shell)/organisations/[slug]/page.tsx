@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowUpRight, Globe, MapPin } from "lucide-react";
 import { DEMO_ORGANISATIONS } from "@/data/demo";
 import { ORGANISATION_TYPE_LABELS, PROJECT_MEDIUM_LABELS } from "@/lib/labels";
 import { getPublicOrganisationBySlug } from "@/modules/organisations/queries";
+import { RecentVisitTracker } from "@/components/domain/RecentVisitTracker";
 import { AuthActionButton, Badge, Surface } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -48,6 +49,12 @@ async function OrganisationProfileContent({
 
   return (
     <div className="space-y-10">
+      <RecentVisitTracker
+        kind="organisation"
+        href={`/organisations/${org.slug}`}
+        title={org.name}
+        subtitle={ORGANISATION_TYPE_LABELS[org.organisationType]}
+      />
       <nav aria-label="Breadcrumb">
         <Link
           href="/organisations"

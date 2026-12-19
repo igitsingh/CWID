@@ -35,7 +35,7 @@ function parseManualLines(raw: string, imdbUrl: string): ParsedImdbCredit[] {
 }
 
 export function ImdbConnectorModal({
-  defaultUrl = "https://www.imdb.com/name/nm10663511/",
+  defaultUrl = "",
   onImportCredits,
 }: ImdbConnectorModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -158,7 +158,7 @@ export function ImdbConnectorModal({
                   required
                   value={imdbUrl}
                   onChange={(e) => setImdbUrl(e.target.value)}
-                  placeholder="https://www.imdb.com/name/nm10663511/"
+                  placeholder="https://www.imdb.com/name/nm..."
                   className="w-full rounded-[10px] border border-rule bg-surface pl-9 pr-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                 />
               </div>

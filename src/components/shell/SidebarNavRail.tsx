@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowUpRight,
   Bell,
   Briefcase,
   Building2,
@@ -14,22 +13,25 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Coins,
   Compass,
   Eye,
   FolderKanban,
   LogIn,
   LogOut,
   MessageSquare,
+  Paintbrush,
   Settings,
   Share2,
+  User,
   UserPlus,
   Users,
 } from "lucide-react";
 import { initialsFromName, useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { cn } from "@/lib/cn";
-import { AuthActionButton, buttonClasses, WipWordmark } from "@/components/ui";
+import { buttonClasses, WipWordmark } from "@/components/ui";
 
-const RAIL_LINKS = [
+const DISCOVERY_RAIL_LINKS = [
   { id: "home", label: "home", href: "/", icon: Compass },
   { id: "people", label: "people", href: "/people", icon: Users },
   { id: "projects", label: "projects", href: "/projects", icon: FolderKanban },
@@ -45,6 +47,10 @@ const RAIL_LINKS = [
     href: "/opportunities",
     icon: Briefcase,
   },
+] as const;
+
+const WORKSPACE_RAIL_LINKS = [
+  { id: "profile", label: "my profile", href: "/profile", icon: User },
   { id: "messages", label: "messages", href: "/messages", icon: MessageSquare },
   {
     id: "notifications",
@@ -65,7 +71,15 @@ function isActive(pathname: string, href: string): boolean {
  */
 export function SidebarNavRail() {
   const pathname = usePathname();
-  const { isConfigured, user, profile, isPro, upgradeToPro, signOut } = useAuthSession();
+  const {
+    isConfigured,
+    user,
+    profile,
+    isPro,
+    openUpgradeModal,
+    openThemeStudio,
+    signOut,
+  } = useAuthSession();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -79,9 +93,8 @@ export function SidebarNavRail() {
       user?.email?.split("@")[0] ||
       "WIP Member"
     : "Guest";
-  const handleSlug = isSignedIn ? profile?.handle ?? null : null;
+  const handleSlug = isSignedIn ? profile?.handle ?? null : "isachinsingh";
   const publicHref = handleSlug ? `/people/${handleSlug}` : "/onboarding";
-  const workspaceStatusLabel = isSignedIn ? "signed in" : isConfigured ? "guest" : "demo";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -163,7 +176,7 @@ export function SidebarNavRail() {
         </Link>
 
         <nav aria-label="Primary" className="space-y-1">
-          {RAIL_LINKS.map((item) => {
+          {DISCOVERY_RAIL_LINKS.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
 
@@ -193,6 +206,41 @@ export function SidebarNavRail() {
               </Link>
             );
           })}
+
+          <div className="my-2 border-t border-rule pt-2 space-y-1">
+            {WORKSPACE_RAIL_LINKS.map((item) => {
+              const Icon = item.icon;
+              const href =
+                item.id === "profile" && isSignedIn && !profile ? "/onboarding" : item.href;
+              const active = isActive(pathname, item.href);
+
+              return (
+                <Link
+                  key={item.id}
+                  href={href}
+                  title={collapsed ? item.label : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] transition-all",
+                    collapsed && "justify-center px-0 py-2.5",
+                    active
+                      ? "bg-surface-muted font-semibold text-ink shadow-[0_1px_2px_rgba(38,27,19,0.04)] border border-rule"
+                      : "font-medium text-ink-secondary hover:bg-surface-muted/60 hover:text-ink",
+                  )}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4 shrink-0",
+                      active ? "text-accent" : "text-ink-secondary",
+                    )}
+                    strokeWidth={1.8}
+                  />
+                  {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </div>
 
@@ -204,104 +252,93 @@ export function SidebarNavRail() {
             id={riseupId}
             role="region"
             aria-label="Profile quick menu"
-            className="absolute bottom-full left-0 z-40 mb-2.5 w-[15.25rem] rounded-[18px] border border-rule bg-surface p-2 shadow-[0_16px_42px_rgba(38,27,19,0.14)]"
+            className="absolute bottom-full left-0 z-40 mb-2.5 w-[15.25rem] rounded-[20px] border border-rule bg-surface p-2.5 shadow-[0_18px_46px_rgba(38,27,19,0.14)]"
           >
             {/* Riseup Header */}
-            <div className="border-b border-rule px-3 py-2.5">
-              <p className="text-[13px] font-semibold text-ink truncate">
+            <div className="border-b border-rule px-3 pb-3 pt-1.5">
+              <p className="truncate text-sm font-semibold text-ink">
                 {displayName}
               </p>
-              <p className="font-mono text-[11px] text-ink-secondary truncate">
-                {handleSlug ? `@${handleSlug}` : "profile setup pending"}
-              </p>
+              {handleSlug ? (
+                <Link
+                  href={publicHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="mt-0.5 block truncate font-serif italic text-xs text-ink-secondary transition-colors hover:text-accent"
+                >
+                  /people/{handleSlug}
+                </Link>
+              ) : (
+                <p className="mt-0.5 truncate font-serif italic text-xs text-ink-secondary">
+                  profile setup pending
+                </p>
+              )}
             </div>
 
             {/* Menu Actions */}
-            <nav aria-label="Account actions" className="py-1.5 space-y-0.5">
+            <nav aria-label="Account actions" className="py-2 space-y-0.5">
               <Link
                 href={isSignedIn && !profile ? "/onboarding" : "/profile"}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+                className="flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
               >
-                <Eye aria-hidden="true" className="size-4 text-ink-secondary" />
-                <span>{isSignedIn && !profile ? "finish onboarding" : "view my profile"}</span>
-              </Link>
-
-              <Link
-                href={publicHref}
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
-              >
-                <span className="flex items-center gap-2.5">
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 text-ink-secondary"
-                  />
-                  <span>{handleSlug ? "public wip page" : "claim handle"}</span>
-                </span>
+                <Eye aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                <span>{isSignedIn && !profile ? "finish onboarding" : "view my page"}</span>
               </Link>
 
               <button
                 type="button"
                 onClick={handleShareProfile}
-                className="flex w-full items-center justify-between gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+                className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
               >
-                <span className="flex items-center gap-2.5">
-                  {copied ? (
-                    <Check aria-hidden="true" className="size-4 text-positive" />
-                  ) : (
-                    <Share2
-                      aria-hidden="true"
-                      className="size-4 text-ink-secondary"
-                    />
-                  )}
-                  <span>{copied ? "link copied" : "share wip profile"}</span>
-                </span>
+                {copied ? (
+                  <Check aria-hidden="true" className="size-4 text-positive" strokeWidth={1.7} />
+                ) : (
+                  <Share2 aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                )}
+                <span>{copied ? "link copied" : "share my wip"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openThemeStudio();
+                }}
+                className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                <Paintbrush aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                <span>theme studio</span>
               </button>
 
               <Link
-                href="/messages"
+                href="/settings/profile"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+                className="flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
               >
-                <MessageSquare
-                  aria-hidden="true"
-                  className="size-4 text-ink-secondary"
-                />
-                <span>messages</span>
+                <Settings aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                <span>settings</span>
               </Link>
 
-              <Link
-                href="/notifications"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openUpgradeModal();
+                }}
+                className="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
               >
-                <Bell aria-hidden="true" className="size-4 text-ink-secondary" />
-                <span>notifications</span>
-              </Link>
-
-              <div className="px-1 pt-0.5">
-                <AuthActionButton
-                  label="settings & visibility"
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start px-2 py-2 text-[13px] font-medium text-ink"
-                  actionTitle="WIP Account Settings"
-                  actionSummary="Profile privacy, default credit visibility, and compensation settings are managed once signed in with Supabase Auth."
-                />
-              </div>
+                <span className="flex items-center gap-3">
+                  <Coins aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                  <span>plan</span>
+                </span>
+                <span className="text-xs font-normal text-ink-secondary">
+                  {isPro ? "pro" : "free"}
+                </span>
+              </button>
             </nav>
 
-            {/* Bottom Mode + Sign-In / Sign-Out Row */}
-            <div className="border-t border-rule pt-1.5 mt-0.5 space-y-1.5">
-              <div className="flex items-center justify-between px-3 py-1 text-[11px]">
-                <span className="inline-flex items-center gap-1.5 text-ink-secondary">
-                  <Settings aria-hidden="true" className="size-3.5" />
-                  <span>workspace</span>
-                </span>
-                <span className="font-mono text-ink-secondary">{workspaceStatusLabel}</span>
-              </div>
-
+            {/* Bottom Sign-In / Log-Out Row */}
+            <div className="border-t border-rule pt-1.5">
               {isSignedIn ? (
                 <button
                   type="button"
@@ -309,17 +346,13 @@ export function SidebarNavRail() {
                     setMenuOpen(false);
                     void signOut();
                   }}
-                  className={buttonClasses({
-                    variant: "secondary",
-                    size: "sm",
-                    className: "w-full justify-center gap-1.5 rounded-[10px]",
-                  })}
+                  className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-muted"
                 >
-                  <LogOut aria-hidden="true" className="size-3.5" />
-                  <span>sign out</span>
+                  <LogOut aria-hidden="true" className="size-4 text-ink-secondary" strokeWidth={1.7} />
+                  <span>log out</span>
                 </button>
               ) : isConfigured ? (
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
                   <Link
                     href="/login"
                     onClick={() => setMenuOpen(false)}
@@ -365,20 +398,25 @@ export function SidebarNavRail() {
         {/* Status Bar above Trigger when Expanded */}
         {!collapsed ? (
           <div className="flex items-center justify-between px-2 text-[11px]">
-            <span className="rounded-full bg-surface-muted px-2 py-0.5 font-medium text-ink-secondary">
-              {workspaceStatusLabel}
+            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 font-semibold text-ink">
+              {isPro ? "Pro" : "Free"}
             </span>
             {isPro ? (
-              <span className="rounded-full bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
-                Pro
-              </span>
-            ) : (
-              <Link
-                href="/pro"
+              <button
+                type="button"
+                onClick={openUpgradeModal}
                 className="font-medium text-accent hover:underline"
               >
-                upgrade to pro
-              </Link>
+                Manage
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openUpgradeModal}
+                className="font-medium text-[#D49A0B] hover:underline"
+              >
+                Upgrade
+              </button>
             )}
           </div>
         ) : null}
@@ -394,7 +432,7 @@ export function SidebarNavRail() {
           className={cn(
             "flex w-full items-center gap-2.5 rounded-[12px] p-1.5 text-left transition-colors",
             collapsed && "justify-center",
-            menuOpen || pathname === "/profile"
+            menuOpen || pathname === "/profile" || pathname.startsWith("/settings")
               ? "bg-surface-muted border border-rule"
               : "hover:bg-surface-muted/70",
           )}

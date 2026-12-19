@@ -21,6 +21,8 @@ export interface SlateBuilderModalProps {
   readonly creditOptions: readonly SlateBuilderCreditOption[];
   readonly existingSlate?: ProfileSlateRecord;
   readonly compact?: boolean;
+  readonly triggerLabel?: string;
+  readonly triggerClassName?: string;
   readonly onSaved?: () => void;
 }
 
@@ -39,6 +41,8 @@ export function SlateBuilderModal({
   creditOptions,
   existingSlate,
   compact = false,
+  triggerLabel,
+  triggerClassName,
   onSaved,
 }: SlateBuilderModalProps) {
   const router = useRouter();
@@ -87,18 +91,21 @@ export function SlateBuilderModal({
         type="button"
         onClick={openModal}
         className={
-          existingSlate
+          triggerClassName ??
+          (existingSlate
             ? compact
               ? "inline-flex items-center gap-1 rounded-full border border-rule bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
               : buttonClasses({ variant: "secondary", size: "sm" })
-            : "inline-flex items-center gap-1.5 rounded-full bg-[#3B2213] px-4 py-2 text-xs font-semibold text-[#FDFBF6] transition-colors hover:bg-accent"
+            : "inline-flex items-center gap-1.5 rounded-full bg-[#3B2213] px-4 py-2 text-xs font-semibold text-[#FDFBF6] transition-colors hover:bg-accent")
         }
       >
         {existingSlate ? (
           <>
             <PencilLine aria-hidden="true" className="size-3 text-accent" />
-            <span>Edit Slate</span>
+            <span>{triggerLabel ?? "Edit Slate"}</span>
           </>
+        ) : triggerLabel ? (
+          <span>{triggerLabel}</span>
         ) : (
           <>
             <Plus aria-hidden="true" className="size-3.5" />
