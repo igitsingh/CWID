@@ -21,6 +21,7 @@ import {
   readRecentVisitsForUser,
   type RecentVisitEntry,
 } from "@/components/domain/RecentVisitTracker";
+import { SignedInHeroSection } from "@/components/domain/SignedInHeroSection";
 import { SlateBuilderModal } from "@/components/domain/SlateBuilderModal";
 import { WipProjectsBanner } from "@/components/domain/WipProjectsBanner";
 import { Badge, buttonClasses, CopyLinkButton } from "@/components/ui";
@@ -121,7 +122,10 @@ export function SignedInHomeView({
 
   return (
     <div className="space-y-7 py-1">
-      {/* 1. WIP SLATES CREATIVE BANNER (Top Hero Highlight) */}
+      {/* 0. CINEMATIC STUDIO HERO WALL */}
+      <SignedInHeroSection data={data} />
+
+      {/* 1. WIP SLATES CREATIVE BANNER */}
       <section
         aria-label="WIP Slates pitch showcase"
         className="overflow-hidden rounded-[20px] border border-[#DFA092] bg-[linear-gradient(105deg,#FDF6F3_0%,#F5D3C9_55%,#C7513B_100%)] px-6 py-5 sm:px-8 sm:py-6 shadow-[0_6px_22px_rgba(182,74,53,0.08)]"
@@ -182,7 +186,7 @@ export function SignedInHomeView({
       <WipProjectsBanner showDirectoryCta />
 
       {/* 3. ALIGNED STUDIO DESK BENTO */}
-      <section aria-labelledby="main-heading" className="space-y-3">
+      <section aria-labelledby="studio-desk-heading" className="space-y-3">
         {/* Shared Full-Width Header Bar so all 3 columns below share exact top & bottom edges */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display italic text-lg text-ink">
@@ -237,13 +241,12 @@ export function SignedInHomeView({
                 )}
 
                 <div className="min-w-0">
-                  <h1
-                    id="main-heading"
-                    tabIndex={-1}
-                    className="truncate text-[1.45rem] leading-[1.12] font-semibold tracking-tight text-[#FAF7EF] focus:outline-none"
+                  <h2
+                    id="studio-desk-heading"
+                    className="truncate text-[1.45rem] leading-[1.12] font-semibold tracking-tight text-[#FAF7EF]"
                   >
                     {displayName.toLowerCase()}
-                  </h1>
+                  </h2>
                   <p className="mt-0.5 truncate font-display italic text-[15px] text-[#F0D3C6]">
                     {discipline.toLowerCase()}
                   </p>
