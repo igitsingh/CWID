@@ -3,24 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
-  FileCheck2,
   Layers,
   ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
-import type { OrganisationRecord } from "@/modules/organisations";
 import type { PersonProfile } from "@/modules/people";
 import type { ProjectRecord } from "@/modules/projects";
 import { resolveCreditStatusDisplay } from "@/modules/projects/creditStatus";
 import type { LiveCreditRecord } from "@/modules/projects/queries";
-import { Badge, WipWordmark } from "@/components/ui";
 
 /* -------------------------------------------------------------------------- */
 /* 1. Interactive Hero Handle Claim Bar                                       */
@@ -50,7 +47,7 @@ export function WipHeroClaimInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-lg flex-col gap-2 rounded-[14px] border border-rule-strong bg-surface p-1.5 shadow-[0_6px_22px_rgba(38,27,19,0.06)] sm:flex-row sm:items-center"
+      className="flex w-full max-w-lg flex-col gap-2 rounded-[14px] border border-[#CDBEAA] bg-[#FAF7EF] p-1.5 shadow-[0_8px_24px_rgba(38,27,19,0.08)] sm:flex-row sm:items-center"
     >
       <label htmlFor="wip-hero-handle" className="visually-hidden">
         Claim your WIP handle
@@ -66,14 +63,14 @@ export function WipHeroClaimInput({
           onChange={(e) => setDraftHandle(e.target.value)}
           placeholder="yourname"
           aria-label="Desired WIP handle"
-          className="min-w-0 flex-1 bg-transparent font-mono text-sm font-medium text-ink placeholder:text-ink-secondary/50 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent font-mono text-sm font-medium text-ink placeholder:text-ink-secondary/45 focus:outline-none"
         />
       </div>
       <button
         type="submit"
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent"
+        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#C8462B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A6351D]"
       >
-        <span>Claim your WIP</span>
+        <span>Start your WIP</span>
         <ArrowRight aria-hidden="true" className="size-4" />
       </button>
     </form>
@@ -81,415 +78,541 @@ export function WipHeroClaimInput({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. Interactive Production Credit Roll Inspector                            */
+/* 2. Hero Tactile NLE Editing Timeline & Monitor Stage                       */
 /* -------------------------------------------------------------------------- */
 
-export interface WipCreditLedgerInspectorProps {
+const TRACK_META = [
+  { track: "V1", label: "PICTURE / EDIT", barClass: "bg-[#C8462B]" },
+  { track: "C1", label: "COLOR / GRADE", barClass: "bg-[#26469A]" },
+  { track: "A1", label: "SOUND / MIX", barClass: "bg-[#3B592D]" },
+] as const;
+
+const TIMECODES = [
+  "00:04:18:12",
+  "00:11:42:04",
+  "00:19:07:21",
+  "00:26:51:09",
+] as const;
+
+export interface WipHeroTimelineStageProps {
   readonly projects: readonly ProjectRecord[];
-  readonly creditsByProjectId: Readonly<Record<string, readonly LiveCreditRecord[]>>;
-  readonly organisationsById: Readonly<Record<string, OrganisationRecord>>;
+  readonly creditsByProjectId: Readonly<
+    Record<string, readonly LiveCreditRecord[]>
+  >;
 }
 
-export function WipCreditLedgerInspector({
+export function WipHeroTimelineStage({
   projects,
   creditsByProjectId,
-  organisationsById,
-}: WipCreditLedgerInspectorProps) {
-  const selectable = projects.slice(0, 4);
-  const [selectedId, setSelectedId] = useState<string>(selectable[0]?.id ?? "");
+}: WipHeroTimelineStageProps) {
+  const clips = projects.slice(0, 4);
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  const activeProject =
-    selectable.find((item) => item.id === selectedId) ?? selectable[0] ?? null;
-
+  const activeProject = clips[activeIdx] ?? clips[0] ?? null;
   if (!activeProject) return null;
 
-  const activeCredits = creditsByProjectId[activeProject.id] ?? [];
-  const studioOrg = activeProject.commissioningOrganisationId
-    ? organisationsById[activeProject.commissioningOrganisationId]
-    : activeProject.productionOrganisationId
-      ? organisationsById[activeProject.productionOrganisationId]
-      : null;
+  const credits = creditsByProjectId[activeProject.id] ?? [];
+  const playheadPercent =
+    clips.length > 1 ? 12 + (activeIdx / (clips.length - 1)) * 76 : 24;
+
+  return (
+    <div className="relative space-y-4">
+      {/* Pinned Monitor Print Frame */}
+      <div className="relative mx-auto max-w-[94%] sm:max-w-full">
+        {/* Matte Drafting Tape Corner Strip */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-2.5 left-10 z-20 h-5 w-20 -rotate-3 rounded-[2px] border border-[#D4C39C]/70 bg-[#EFE3C4]/85 shadow-sm"
+        />
+
+        <div className="relative overflow-hidden rounded-[16px] border border-[#2D221B] bg-[#16110E] p-2.5 shadow-[0_24px_56px_rgba(38,27,19,0.22)]">
+          {/* Top Cinema Monitor Telemetry */}
+          <div className="mb-2 flex items-center justify-between px-1.5 font-mono text-[10px] text-[#E6DDD0]/80">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-[#C8462B]" />
+              <span>
+                CUT {String(activeIdx + 1).padStart(2, "0")} {"//"}{" "}
+                {PROJECT_MEDIUM_LABELS[activeProject.medium].toUpperCase()}
+              </span>
+            </span>
+            <span>TC {TIMECODES[activeIdx % TIMECODES.length]}</span>
+          </div>
+
+          <Link
+            href={`/projects/${activeProject.slug}`}
+            className="group relative block overflow-hidden rounded-[10px] border border-white/10"
+          >
+            <Image
+              src={activeProject.artworkUrl}
+              alt={`${activeProject.title} frame`}
+              width={1280}
+              height={720}
+              priority
+              unoptimized
+              className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate font-display text-xl font-medium text-white sm:text-2xl">
+                  {activeProject.title}
+                </p>
+                <p className="font-mono text-[11px] text-white/75">
+                  {credits.length} credited contributor{credits.length === 1 ? "" : "s"} ·{" "}
+                  {activeProject.releaseYear}
+                </p>
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm group-hover:bg-[#C8462B] transition-colors">
+                <span>Inspect</span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </span>
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* Multi-Track Interactive NLE Credit Timeline */}
+      <div className="relative overflow-hidden rounded-[16px] border border-[#2D221B] bg-[#1D1612] p-3.5 text-[#FAF7EF] shadow-[0_14px_34px_rgba(38,27,19,0.16)]">
+        {/* Timecode Ruler Header */}
+        <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2 font-mono text-[10px] text-white/55">
+          <span>TIMELINE // SCRUB PRODUCTIONS TO REVEAL CREDITS</span>
+          <span className="text-[#F0B938]">24 FPS</span>
+        </div>
+
+        {/* Playhead Marker */}
+        <div className="relative space-y-2">
+          <div
+            aria-hidden="true"
+            style={{ left: `${playheadPercent}%` }}
+            className="pointer-events-none absolute -top-2 bottom-0 z-10 w-[2px] bg-[#C8462B] transition-all duration-300"
+          >
+            <div className="-ml-[4px] size-2.5 rotate-45 bg-[#C8462B]" />
+          </div>
+
+          {/* Clickable Clip Selector Track (V1..A1 synced) */}
+          <div
+            role="tablist"
+            aria-label="Scrub productions on WIP timeline"
+            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          >
+            {clips.map((clip, idx) => {
+              const selected = idx === activeIdx;
+              return (
+                <button
+                  key={clip.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveIdx(idx)}
+                  className={cn(
+                    "relative rounded-[8px] border px-2.5 py-2 text-left transition-all",
+                    selected
+                      ? "border-[#C8462B] bg-[#C8462B]/25 text-white shadow-sm"
+                      : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/25 hover:text-white",
+                  )}
+                >
+                  <span className="block font-mono text-[9px] uppercase tracking-wider text-white/55">
+                    CLIP 0{idx + 1}
+                  </span>
+                  <span className="block truncate text-[11px] font-semibold">
+                    {clip.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Track Role Bars */}
+          <div className="space-y-1.5 pt-1">
+            {TRACK_META.map((row, idx) => {
+              const matchedCredit = credits[idx] ?? credits[0] ?? null;
+              const status = matchedCredit
+                ? resolveCreditStatusDisplay({
+                    status: matchedCredit.dbStatus,
+                    acceptanceState: matchedCredit.acceptanceState,
+                    confirmationState: matchedCredit.confirmationState,
+                    isDisplayableAsConfirmed:
+                      matchedCredit.isDisplayableAsConfirmed,
+                    sourceLabel: matchedCredit.sourceLabel,
+                    isDemo: matchedCredit.isDemo,
+                  })
+                : null;
+
+              return (
+                <div
+                  key={row.track}
+                  className="flex items-center gap-2 text-[11px]"
+                >
+                  <span className="w-6 shrink-0 font-mono text-[10px] font-semibold text-white/50">
+                    {row.track}
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[6px] border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className={cn("h-2.5 w-1.5 rounded-full shrink-0", row.barClass)}
+                      />
+                      <span className="font-mono text-[10px] text-white/60 shrink-0 hidden sm:inline">
+                        {row.label}
+                      </span>
+                      {matchedCredit ? (
+                        <span className="truncate font-medium text-white">
+                          {matchedCredit.contributorName} ·{" "}
+                          <span className="text-white/70">
+                            {matchedCredit.roleTitle}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="truncate text-white/60">
+                          {activeProject.title} crew slot
+                        </span>
+                      )}
+                    </div>
+                    {status ? (
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] text-[#E8DFD1]">
+                        {status.showVerificationMark ? (
+                          <ShieldCheck aria-hidden="true" className="size-2.5 text-emerald-400" />
+                        ) : null}
+                        <span>{status.shortLabel}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Full-Bleed Letterboxed Cinematic Craft Stage                            */
+/* -------------------------------------------------------------------------- */
+
+const CRAFT_REELS = [
+  {
+    id: "editors",
+    label: "video editors",
+    spec: "REEL 01 // OFFLINE · COMMERCIAL · YOUTUBE",
+  },
+  {
+    id: "directors",
+    label: "directors",
+    spec: "REEL 02 // BRAND FILMS · FEATURES · DOCS",
+  },
+  {
+    id: "cinematographers",
+    label: "cinematographers",
+    spec: "REEL 03 // CAMERA DEPT · LIGHTING · VISUAL",
+  },
+  {
+    id: "colorists",
+    label: "colorists",
+    spec: "REEL 04 // LOOK DEV · DI · FINISHING",
+  },
+  {
+    id: "sound",
+    label: "sound designers",
+    spec: "REEL 05 // MIX · SCORE · PODCASTS",
+  },
+  {
+    id: "producers",
+    label: "producers",
+    spec: "REEL 06 // LINE PRODUCING · STUDIOS",
+  },
+] as const;
+
+export function WipCraftReelStage({
+  projects,
+}: {
+  readonly projects: readonly ProjectRecord[];
+}) {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % CRAFT_REELS.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const current = CRAFT_REELS[activeIdx] ?? CRAFT_REELS[0];
+  const project =
+    projects.length > 0 ? projects[activeIdx % projects.length] : null;
 
   return (
     <section
-      aria-labelledby="credit-ledger-heading"
-      className="rounded-[20px] border border-rule bg-surface p-6 sm:p-8 shadow-[0_4px_20px_rgba(38,27,19,0.03)]"
+      aria-label="Crafts recognized on WIP"
+      className="relative overflow-hidden rounded-[26px] bg-[#14100E] text-[#FAF7EF] shadow-[0_20px_52px_rgba(38,27,19,0.2)]"
     >
-      <div className="flex flex-col gap-2 border-b border-rule pb-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-1.5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-            01 · Verified Credit Ledger
-          </p>
-          <h2 id="credit-ledger-heading" className="type-h2 text-ink">
-            Every frame has a crew. Select a production to inspect its record.
-          </h2>
-        </div>
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline shrink-0"
-        >
-          <span>Full project directory</span>
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Link>
+      {/* Top Cinema Letterbox Bar */}
+      <div className="relative z-20 flex items-center justify-between border-b border-white/10 bg-black/75 px-6 py-2.5 font-mono text-[10px] tracking-[0.14em] text-white/65 sm:px-10">
+        <span>{current.spec}</span>
+        <span>ASPECT 2.39:1 // WIP ARCHIVE</span>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Production Selector */}
+      {/* Main Letterboxed Still Stage */}
+      <div className="relative min-h-[380px] sm:min-h-[430px] flex flex-col justify-between p-6 sm:p-10">
+        {project ? (
+          <Image
+            key={project.id}
+            src={project.artworkUrl}
+            alt={project.title}
+            fill
+            unoptimized
+            className="object-cover object-center opacity-60 transition-opacity duration-700"
+          />
+        ) : null}
+
         <div
-          role="tablist"
-          aria-label="Select a project credit ledger"
-          className="lg:col-span-5 flex flex-col gap-2.5"
-        >
-          {selectable.map((project, index) => {
-            const isSelected = project.id === activeProject.id;
-            const crewCount = (creditsByProjectId[project.id] ?? []).length;
-            return (
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14100E]/92 via-[#14100E]/60 to-[#14100E]/35"
+        />
+
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="font-sans text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl leading-none">
+              built for
+            </p>
+            <p className="mt-1 font-display italic text-4xl font-normal tracking-[-0.02em] text-[#F0B938] sm:text-6xl leading-[1.05]">
+              {current.label}
+            </p>
+          </div>
+
+          {project ? (
+            <Link
+              href={`/projects/${project.slug}`}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-white/90 backdrop-blur-sm transition-colors hover:border-[#F0B938] hover:text-[#F0B938]"
+            >
+              <span>STILL: {project.title}</span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="relative z-10 mt-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="font-sans text-2xl font-bold tracking-[-0.02em] text-white sm:text-4xl max-w-xl leading-[1.12]">
+            for anyone whose career lives in the{" "}
+            <span className="font-display italic font-normal text-[#F0B938]">
+              end roll
+            </span>
+            , not a PDF resume.
+          </h2>
+
+          <div
+            role="tablist"
+            aria-label="Preview creative craft"
+            className="flex flex-wrap gap-1.5"
+          >
+            {CRAFT_REELS.map((item, idx) => (
               <button
-                key={project.id}
+                key={item.id}
                 type="button"
                 role="tab"
-                aria-selected={isSelected}
-                onClick={() => setSelectedId(project.id)}
+                aria-selected={idx === activeIdx}
+                onClick={() => setActiveIdx(idx)}
                 className={cn(
-                  "flex items-start justify-between gap-4 rounded-[14px] border p-4 text-left transition-all",
-                  isSelected
-                    ? "border-ink bg-canvas shadow-[0_4px_14px_rgba(38,27,19,0.06)]"
-                    : "border-rule bg-surface hover:border-rule-strong hover:bg-surface-muted/40",
+                  "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                  idx === activeIdx
+                    ? "bg-[#C8462B] text-white shadow-sm"
+                    : "border border-white/20 bg-black/35 text-white/80 hover:border-white/50 hover:text-white",
                 )}
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-ink-secondary">
-                    <span className={cn(isSelected && "text-accent font-semibold")}>
-                      0{index + 1}
-                    </span>
-                    <span>·</span>
-                    <span>{PROJECT_MEDIUM_LABELS[project.medium]}</span>
-                    <span>·</span>
-                    <span>{project.releaseYear}</span>
-                  </div>
-                  <p className="truncate font-display text-lg font-medium text-ink">
-                    {project.title}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full border border-rule bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-secondary">
-                  {crewCount} crew
-                </span>
+                {item.label}
               </button>
-            );
-          })}
-        </div>
-
-        {/* Right Live Production & Crew Attribution Card */}
-        <div className="lg:col-span-7 overflow-hidden rounded-[16px] border border-rule bg-canvas/70">
-          <div className="grid grid-cols-1 border-b border-rule sm:grid-cols-12">
-            <div className="sm:col-span-5 border-b border-rule sm:border-b-0 sm:border-r bg-surface-muted">
-              <Image
-                src={activeProject.artworkUrl}
-                alt={`${activeProject.title} still frame`}
-                width={960}
-                height={540}
-                unoptimized
-                className="h-full min-h-[160px] w-full object-cover"
-              />
-            </div>
-            <div className="sm:col-span-7 flex flex-col justify-between p-5 space-y-3">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="accent">
-                    {PROJECT_MEDIUM_LABELS[activeProject.medium]}
-                  </Badge>
-                  <span className="font-mono text-xs text-ink-secondary">
-                    {activeProject.releaseYear}
-                    {activeProject.runtimeOrFormat
-                      ? ` · ${activeProject.runtimeOrFormat}`
-                      : ""}
-                  </span>
-                </div>
-                <h3 className="font-display text-2xl font-medium text-ink">
-                  {activeProject.title}
-                </h3>
-                <p className="text-xs leading-relaxed text-ink-secondary line-clamp-2">
-                  {activeProject.logline}
-                </p>
-              </div>
-
-              {studioOrg ? (
-                <p className="text-xs text-ink-secondary">
-                  Studio / Brand:{" "}
-                  <Link
-                    href={`/organisations/${studioOrg.slug}`}
-                    className="font-semibold text-ink hover:text-accent hover:underline"
-                  >
-                    {studioOrg.name}
-                  </Link>
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
-                <FileCheck2 aria-hidden="true" className="size-3.5 text-accent" />
-                <span>Verified Crew Roll</span>
-              </span>
-              <Link
-                href={`/projects/${activeProject.slug}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
-              >
-                <span>Open project record</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            </div>
-
-            {activeCredits.length === 0 ? (
-              <p className="text-xs text-ink-secondary py-2">
-                Credits linked to this production appear on contributor profiles.
-              </p>
-            ) : (
-              <div className="divide-y divide-rule rounded-[12px] border border-rule bg-surface">
-                {activeCredits.slice(0, 4).map((credit) => {
-                  const statusDisplay = resolveCreditStatusDisplay({
-                    status: credit.dbStatus,
-                    acceptanceState: credit.acceptanceState,
-                    confirmationState: credit.confirmationState,
-                    isDisplayableAsConfirmed: credit.isDisplayableAsConfirmed,
-                    sourceLabel: credit.sourceLabel,
-                    isDemo: credit.isDemo,
-                  });
-                  return (
-                    <div
-                      key={credit.id}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
-                    >
-                      <div className="min-w-0">
-                        {credit.contributorHandle ? (
-                          <Link
-                            href={`/people/${credit.contributorHandle}`}
-                            className="font-semibold text-ink hover:text-accent hover:underline"
-                          >
-                            {credit.contributorName}
-                          </Link>
-                        ) : (
-                          <span className="font-semibold text-ink">
-                            {credit.contributorName}
-                          </span>
-                        )}
-                        <span className="text-ink-secondary">
-                          {" "}
-                          · {credit.roleTitle}
-                        </span>
-                      </div>
-                      <span
-                        className={cn(
-                          "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium",
-                          statusDisplay.showVerificationMark
-                            ? "bg-positive-tint text-positive"
-                            : "bg-surface-muted text-ink-secondary",
-                        )}
-                      >
-                        {statusDisplay.showVerificationMark ? (
-                          <ShieldCheck aria-hidden="true" className="size-3" />
-                        ) : null}
-                        <span>{statusDisplay.shortLabel}</span>
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* Bottom Cinema Letterbox Strip */}
+      <div className="relative z-20 flex items-center justify-between border-t border-white/10 bg-black/75 px-6 py-2 font-mono text-[10px] tracking-[0.12em] text-white/50 sm:px-10">
+        <span>CREDITS OWNED BY CONTRIBUTORS</span>
+        <span>WIP // WORK IN PROGRESS</span>
       </div>
     </section>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3. Interactive Live WIP Slate Workbench                                    */
+/* 4. Vivid Terracotta WIP Slates Poster & Fanned Folder Deck                 */
 /* -------------------------------------------------------------------------- */
 
-const SLATE_PRESETS = [
+const SLATE_FOLDERS = [
   {
     id: "brand",
-    audience: "Brand & Agency Pitch",
+    tab: "01 · BRAND FILMS",
     slug: "brand-films",
-    headline: "Commercial & Brand Films",
-    summary:
-      "30-second commercial cuts, founder films, and brand campaigns curated from your full library.",
-    matchNote: "Best when pitching brands, creative agencies, or retainers.",
+    title: "Commercial & Brand Films Slate",
+    note: "Tailored for creative agencies, founders & brand marketing leads.",
   },
   {
     id: "narrative",
-    audience: "Festival & Narrative",
+    tab: "02 · NARRATIVE CUTS",
     slug: "narrative-features",
-    headline: "Narrative & Documentary",
-    summary:
-      "Long-form pacing, festival shorts, and documentary storytelling isolated cleanly from commercial ads.",
-    matchNote: "Best when submitting to directors, showrunners, or festival labs.",
+    title: "Narrative & Documentary Slate",
+    note: "Long-form editorial cuts, festival selections & documentary pacing.",
   },
   {
     id: "post",
-    audience: "Offline & Finishing",
+    tab: "03 · POST & FINISHING",
     slug: "post-finishing",
-    headline: "Post-Production & Finishing",
-    summary:
-      "Editorial assembly, sound design, and color-graded deliverables arranged for studio heads.",
-    matchNote: "Best when applying to post houses and production retainers.",
+    title: "Offline Edit & Finishing Retainer",
+    note: "Full post workflow reels arranged for production houses & showrunners.",
   },
 ] as const;
 
-export interface WipSlateWorkbenchProps {
-  readonly leadPerson: PersonProfile | null;
-  readonly projects: readonly ProjectRecord[];
-}
-
-export function WipSlateWorkbench({
+export function WipSlatesDeckSection({
   leadPerson,
   projects,
-}: WipSlateWorkbenchProps) {
-  const [presetIndex, setPresetIndex] = useState(0);
-  const [copiedDemo, setCopiedDemo] = useState(false);
+}: {
+  readonly leadPerson: PersonProfile | null;
+  readonly projects: readonly ProjectRecord[];
+}) {
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
 
-  const preset = SLATE_PRESETS[presetIndex] ?? SLATE_PRESETS[0];
+  const active = SLATE_FOLDERS[selectedIdx] ?? SLATE_FOLDERS[0];
   const handle = leadPerson?.handle ?? "isachinsingh";
-  const displayName = leadPerson?.displayName ?? "Sachin Singh";
+  const sharePath = `wip/people/${handle}/slates/${active.slug}`;
 
-  // Rotate real projects cleanly across presets so each slate displays authentic items
-  const slateProjects: ProjectRecord[] =
+  const matchedProjects: ProjectRecord[] =
     projects.length >= 3
       ? [0, 1, 2]
-          .map((offset) => projects[(presetIndex + offset) % projects.length])
+          .map((offset) => projects[(selectedIdx + offset) % projects.length])
           .filter((item): item is ProjectRecord => Boolean(item))
       : projects.slice(0, 3);
 
-  const previewUrl = `wip/people/${handle}/slates/${preset.slug}`;
-
-  const handleCopyPreview = () => {
-    setCopiedDemo(true);
-    window.setTimeout(() => setCopiedDemo(false), 1800);
+  const handleCopy = () => {
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
   };
 
   return (
     <section
-      aria-labelledby="slate-workbench-heading"
-      className="grid grid-cols-1 items-center gap-8 rounded-[20px] border border-rule bg-surface p-6 sm:p-8 lg:grid-cols-12 shadow-[0_4px_20px_rgba(38,27,19,0.03)]"
+      aria-labelledby="slates-poster-heading"
+      className="relative overflow-hidden rounded-[26px] bg-[#C4462A] p-6 text-white shadow-[0_18px_46px_rgba(196,70,42,0.22)] sm:p-10"
     >
-      {/* Left Preset Controls */}
-      <div className="space-y-5 lg:col-span-5">
-        <div className="space-y-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-            02 · WIP Slates
-          </p>
-          <h2 id="slate-workbench-heading" className="type-h2 text-ink">
-            One credit archive. Focused links for every pitch.
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            Stop rebuilding custom PDF decks for each client. Select relevant
-            credits from your profile and send one focused{" "}
-            <span className="font-medium text-ink">WIP Slate</span>.
-          </p>
-        </div>
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        {/* Left Display Pitch Copy & Folder Selector */}
+        <div className="space-y-5 lg:col-span-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-white">
+            <Layers aria-hidden="true" className="size-3.5" />
+            <span>WIP Slates</span>
+          </span>
 
-        <div
-          role="tablist"
-          aria-label="Preview pitch slate presets"
-          className="space-y-2"
-        >
-          {SLATE_PRESETS.map((item, idx) => {
-            const active = idx === presetIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setPresetIndex(idx)}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-[12px] border px-4 py-3 text-left transition-all",
-                  active
-                    ? "border-accent bg-accent-tint/55 text-ink"
-                    : "border-rule bg-canvas/60 text-ink-secondary hover:border-rule-strong hover:text-ink",
-                )}
-              >
-                <span className="text-sm font-semibold">{item.audience}</span>
-                <span className="font-mono text-[11px] opacity-80">
-                  /{item.slug}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="text-xs text-ink-secondary">{preset.matchNote}</p>
-      </div>
-
-      {/* Right Live Dark Slate Specimen Card */}
-      <div className="lg:col-span-7">
-        <div className="rounded-[18px] border border-[#3B2C22] bg-[#1F1611] p-5 sm:p-6 text-[#FAF7EF] shadow-[0_18px_44px_rgba(38,27,19,0.18)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div className="flex items-center gap-2.5">
-              <WipWordmark size="xs" className="[&_svg]:text-white" />
-              <span className="text-white/30">·</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#E6B8A8]">
-                <Layers aria-hidden="true" className="size-3.5" />
-                <span>PUBLIC SLATE</span>
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCopyPreview}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-[11px] text-white/90 transition-colors hover:border-white/30 hover:bg-white/10"
-            >
-              <span>{previewUrl}</span>
-              {copiedDemo ? (
-                <Check aria-hidden="true" className="size-3.5 text-emerald-400" />
-              ) : (
-                <Copy aria-hidden="true" className="size-3.5 text-white/60" />
-              )}
-            </button>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <div>
-              <h3 className="font-display text-2xl font-medium text-white">
-                {preset.headline}
-              </h3>
-              <p className="mt-1 text-xs text-white/70 max-w-md">
-                {preset.summary}
-              </p>
-            </div>
-            <span className="font-mono text-[11px] text-white/60 shrink-0">
-              Curated by {displayName}
+          <h2
+            id="slates-poster-heading"
+            className="font-sans text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl leading-[1.06]"
+          >
+            same work.
+            <span className="block font-display italic font-normal text-[#FCE69D] mt-0.5">
+              different room.
             </span>
-          </div>
+          </h2>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {slateProjects.map((project) => (
-              <Link
-                key={project.id}
-                href={`/projects/${project.slug}`}
-                className="group overflow-hidden rounded-[12px] border border-white/12 bg-white/5 transition-colors hover:border-[#E6B8A8]/50"
-              >
-                <Image
-                  src={project.artworkUrl}
-                  alt={project.title}
-                  width={640}
-                  height={360}
-                  unoptimized
-                  className="aspect-[16/9] w-full object-cover"
-                />
-                <div className="p-2.5">
-                  <p className="truncate text-xs font-semibold text-white group-hover:text-[#E6B8A8]">
-                    {project.title}
+          <p className="text-sm leading-relaxed text-white/85 sm:text-base">
+            Sending the same portfolio link to every client? Group selected
+            credits into focused pitch links in seconds—one for brand films, one
+            for features, one for agencies.
+          </p>
+
+          <div
+            role="tablist"
+            aria-label="Choose slate preset"
+            className="space-y-2 pt-1"
+          >
+            {SLATE_FOLDERS.map((folder, idx) => {
+              const isSelected = idx === selectedIdx;
+              return (
+                <button
+                  key={folder.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedIdx(idx)}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-[12px] border px-4 py-3 text-left transition-all",
+                    isSelected
+                      ? "border-[#FAF7EF] bg-[#1D1511] text-white shadow-md"
+                      : "border-white/25 bg-black/15 text-white/85 hover:bg-black/25",
+                  )}
+                >
+                  <span className="font-mono text-xs font-semibold tracking-wider">
+                    {folder.tab}
+                  </span>
+                  <span className="font-mono text-[11px] text-white/65">
+                    /{folder.slug}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right Physical Slate Folder with Clapper Header */}
+        <div className="lg:col-span-7">
+          <div className="relative overflow-hidden rounded-[20px] border-2 border-[#1A130F] bg-[#FAF7EF] text-ink shadow-[0_22px_52px_rgba(26,19,15,0.28)]">
+            {/* Clapper Stripe Top Edge */}
+            <div className="h-4 w-full wip-clapper-stripes border-b-2 border-[#1A130F]" />
+
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C4462A]">
+                    {active.tab}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] text-white/60">
-                    {PROJECT_MEDIUM_LABELS[project.medium]} · {project.releaseYear}
-                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-medium text-ink">
+                    {active.title}
+                  </h3>
                 </div>
-              </Link>
-            ))}
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-2 rounded-[10px] border border-rule-strong bg-surface px-3 py-1.5 font-mono text-[11px] font-medium text-ink shadow-sm transition-colors hover:border-ink"
+                >
+                  <span>{sharePath}</span>
+                  {copied ? (
+                    <Check aria-hidden="true" className="size-3.5 text-positive" />
+                  ) : (
+                    <Copy aria-hidden="true" className="size-3.5 text-ink-secondary" />
+                  )}
+                </button>
+              </div>
+
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                {active.note}
+              </p>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {matchedProjects.map((project, idx) => (
+                  <Link
+                    key={project.id}
+                    href={`/projects/${project.slug}`}
+                    className="group overflow-hidden rounded-[12px] border border-rule bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:border-ink"
+                  >
+                    <Image
+                      src={project.artworkUrl}
+                      alt={project.title}
+                      width={600}
+                      height={340}
+                      unoptimized
+                      className="aspect-[16/9] w-full border-b border-rule object-cover"
+                    />
+                    <div className="p-2.5">
+                      <p className="font-mono text-[10px] text-[#C4462A] font-semibold">
+                        TAKE 0{idx + 1}
+                      </p>
+                      <p className="truncate text-xs font-semibold text-ink group-hover:text-accent">
+                        {project.title}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
