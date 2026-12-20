@@ -8,9 +8,12 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Clapperboard,
   Copy,
+  Film,
   Layers,
   ShieldCheck,
+  Sliders,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PROJECT_MEDIUM_LABELS } from "@/lib/labels";
@@ -18,6 +21,309 @@ import type { PersonProfile } from "@/modules/people";
 import type { ProjectRecord } from "@/modules/projects";
 import { resolveCreditStatusDisplay } from "@/modules/projects/creditStatus";
 import type { LiveCreditRecord } from "@/modules/projects/queries";
+import { WipWordmark } from "@/components/ui";
+
+/* -------------------------------------------------------------------------- */
+/* 0. Full-Screen Logged-Out Public Hero (100dvh Dual Moving Tracks)          */
+/* -------------------------------------------------------------------------- */
+
+const HERO_SHAPES = [
+  "w-40 sm:w-48 md:w-52 aspect-[4/5]",
+  "w-56 sm:w-72 md:w-80 aspect-[16/10] mt-4",
+  "w-48 sm:w-60 md:w-64 aspect-[4/3]",
+  "w-44 sm:w-52 md:w-56 aspect-[3/4] mt-3",
+  "w-56 sm:w-72 md:w-80 aspect-[16/10]",
+] as const;
+
+function PublicMarqueeTile({
+  project,
+  index,
+  splitPortraitUrl,
+}: {
+  readonly project: ProjectRecord;
+  readonly index: number;
+  readonly splitPortraitUrl: string | null;
+}) {
+  const isSplitGrade = index % 5 === 2 && Boolean(splitPortraitUrl);
+  const shapeClass = HERO_SHAPES[index % HERO_SHAPES.length] ?? HERO_SHAPES[0];
+  const src = isSplitGrade && splitPortraitUrl ? splitPortraitUrl : project.artworkUrl;
+  const Icon =
+    index % 4 === 0
+      ? Clapperboard
+      : index % 4 === 1
+        ? Film
+        : index % 4 === 2
+          ? Sliders
+          : Layers;
+
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className={cn(
+        "group relative shrink-0 overflow-hidden rounded-[16px] border border-white/15 bg-[#201D1A] shadow-[0_18px_42px_rgba(0,0,0,0.5)] transition-transform duration-300 hover:scale-[1.03]",
+        shapeClass,
+      )}
+    >
+      <Image
+        src={src}
+        alt={project.title}
+        fill
+        unoptimized
+        className={cn(
+          "object-cover transition-transform duration-500 group-hover:scale-105",
+          isSplitGrade ? "object-top" : "object-center",
+        )}
+      />
+      {isSplitGrade ? (
+        <div className="absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r border-white/80">
+          <div className="relative h-full w-[200%]">
+            <Image
+              src={src}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover object-top grayscale contrast-90 brightness-90"
+            />
+          </div>
+        </div>
+      ) : null}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15 opacity-80 group-hover:opacity-95 transition-opacity" />
+      <span className="absolute top-2.5 right-2.5 inline-flex size-6.5 items-center justify-center rounded-md bg-black/55 text-white/90 backdrop-blur-xs">
+        <Icon className="size-3.5" />
+      </span>
+      <div className="absolute inset-x-0 bottom-0 p-3">
+        <p className="truncate font-mono text-[10px] tracking-wide text-white/85 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          {project.title}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+export function WipPublicFullScreenHero({
+  projects,
+  leadPerson,
+  signupHref,
+}: {
+  readonly projects: readonly ProjectRecord[];
+  readonly leadPerson: PersonProfile | null;
+  readonly signupHref: string;
+}) {
+  const router = useRouter();
+  const [draftHandle, setDraftHandle] = useState("");
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleaned = draftHandle
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]/g, "");
+    if (cleaned && signupHref === "/signup") {
+      router.push(`/signup?handle=${encodeURIComponent(cleaned)}`);
+      return;
+    }
+    router.push(signupHref);
+  };
+
+  const uniqueProjects = projects.slice(0, 10);
+  const splitAt = Math.max(1, Math.ceil(uniqueProjects.length / 2));
+  const rawTop = uniqueProjects.slice(0, splitAt);
+  const rawBottom =
+    uniqueProjects.slice(splitAt).length > 0
+      ? uniqueProjects.slice(splitAt)
+      : uniqueProjects;
+
+  const topTrack =
+    rawTop.length >= 5
+      ? rawTop
+      : [...rawTop, ...uniqueProjects].slice(0, Math.min(6, uniqueProjects.length || 1));
+  const bottomTrack =
+    rawBottom.length >= 5
+      ? rawBottom
+      : [...rawBottom, ...uniqueProjects].slice(0, Math.min(6, uniqueProjects.length || 1));
+
+  return (
+    <section
+      aria-labelledby="main-heading"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#161513] text-[#FAF7EF]"
+    >
+      {/* Top Frameless Public Header (Logo + Directories + Log In / Claim WIP) */}
+      <header className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
+        <div className="flex items-center gap-7">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <WipWordmark size="md" className="[&_svg]:text-[#FAF7EF]" />
+            <span className="hidden sm:inline font-mono text-[11px] text-white/60">
+              Work In Progress.
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Public WIP directory links"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-white/80"
+          >
+            <Link href="/people" className="transition-colors hover:text-white">
+              People
+            </Link>
+            <Link href="/projects" className="transition-colors hover:text-white">
+              Projects
+            </Link>
+            <Link
+              href="/organisations"
+              className="transition-colors hover:text-white"
+            >
+              Studios
+            </Link>
+            <Link
+              href="/opportunities"
+              className="transition-colors hover:text-white"
+            >
+              Opportunities
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/login"
+            className="inline-flex items-center rounded-[10px] border border-white/20 bg-white/[0.06] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10 sm:text-sm"
+          >
+            log in
+          </Link>
+          <Link
+            href={signupHref}
+            className="inline-flex items-center rounded-[10px] bg-[#C8462B] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#AE3820] sm:text-sm"
+          >
+            claim your WIP
+          </Link>
+        </div>
+      </header>
+
+      {/* Moving Backdrop Tracks (Top moving RIGHT, Bottom moving LEFT) */}
+      <div className="relative flex flex-1 flex-col justify-between py-4 sm:py-6">
+        {topTrack.length > 0 ? (
+          <div className="wip-marquee-x-mask relative z-10 w-full overflow-hidden">
+            <div className="wip-track-right flex w-max items-start gap-5 sm:gap-7 px-4 hover:[animation-play-state:paused]">
+              {[...topTrack, ...topTrack].map((project, idx) => (
+                <PublicMarqueeTile
+                  key={`pub-top-${project.id}-${idx}`}
+                  project={project}
+                  index={idx}
+                  splitPortraitUrl={leadPerson?.avatarUrl ?? null}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {bottomTrack.length > 0 ? (
+          <div className="wip-marquee-x-mask relative z-10 mt-8 w-full overflow-hidden sm:mt-12">
+            <div className="wip-track-left flex w-max items-end gap-5 sm:gap-7 px-4 hover:[animation-play-state:paused]">
+              {[...bottomTrack, ...bottomTrack].map((project, idx) => (
+                <PublicMarqueeTile
+                  key={`pub-bot-${project.id}-${idx}`}
+                  project={project}
+                  index={idx + 3}
+                  splitPortraitUrl={null}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Center Protective Vignette + Expressive Headline + Claim Handle Bar */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center bg-[radial-gradient(ellipse_at_center,rgba(22,21,19,0.84)_0%,rgba(22,21,19,0.62)_46%,rgba(22,21,19,0.22)_100%)]">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-4xl flex-col items-center px-5 text-center sm:px-8">
+            <h1
+              id="main-heading"
+              tabIndex={-1}
+              className="font-sans text-[2.6rem] font-extrabold tracking-[-0.04em] leading-[0.98] text-[#FAF7EF] sm:text-[4.25rem] lg:text-[5rem] drop-shadow-[0_10px_34px_rgba(0,0,0,0.88)] focus:outline-none"
+            >
+              <span className="block">Your all-in-one</span>
+              <span className="mt-1 flex flex-wrap items-baseline justify-center gap-x-3.5 sm:gap-x-5">
+                <span className="relative inline-block font-display italic font-medium uppercase tracking-[-0.015em] text-[#F4B942] px-1">
+                  CREDITED
+                  <svg
+                    viewBox="0 0 260 20"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full sm:h-4 text-[#F4B942]"
+                  >
+                    <path
+                      d="M4 13 C68 5 186 4 256 12"
+                      stroke="currentColor"
+                      strokeWidth="5.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                <span>work record</span>
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#FAF7EF]/85 sm:text-base drop-shadow">
+              Clients get the campaign. Creators get the views.{" "}
+              <span className="font-semibold text-white">You get the credit</span>{" "}
+              — log verified credits, share WIP Slates, benchmark project rates,
+              and apply directly to open briefs.
+            </p>
+
+            {/* White Tactile Claim Handle Box (Screenshot 02 Login/Signup UX) */}
+            <form
+              onSubmit={handleSubmit}
+              className="mt-7 flex w-full max-w-md flex-col gap-2 rounded-[14px] bg-[#FAF7EF] p-1.5 text-ink shadow-[0_18px_46px_rgba(0,0,0,0.5)] sm:flex-row sm:items-center"
+            >
+              <label htmlFor="public-claim-handle" className="visually-hidden">
+                Claim your WIP handle
+              </label>
+              <div className="flex min-w-0 flex-1 items-center gap-1 px-3.5 py-2">
+                <span className="shrink-0 font-mono text-sm font-semibold text-ink">
+                  wip/people/
+                </span>
+                <input
+                  id="public-claim-handle"
+                  type="text"
+                  value={draftHandle}
+                  onChange={(e) => setDraftHandle(e.target.value)}
+                  placeholder="yourname"
+                  aria-label="Desired WIP handle"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm font-medium text-ink placeholder:text-ink-secondary/50 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[#C8462B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#AA361E]"
+              >
+                claim yours
+              </button>
+            </form>
+
+            <p className="mt-3.5 text-xs text-white/75">
+              have one already?{" "}
+              <Link
+                href="/login"
+                className="font-medium text-white underline underline-offset-4 hover:text-[#F4B942]"
+              >
+                log in
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Subtle Bottom Explore Anchor Strip */}
+      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 pb-4 font-mono text-[11px] text-white/55 sm:px-8 lg:px-12">
+        <span>FILM CREDITS ON IMDB · VIDEO CREDITS ON WIP</span>
+        <a
+          href="#wip-timeline-showcase"
+          className="hidden sm:inline-flex items-center gap-1.5 text-white/75 transition-colors hover:text-[#F4B942]"
+        >
+          <span>See how WIP works</span>
+          <ArrowRight aria-hidden="true" className="size-3.5 rotate-90" />
+        </a>
+      </div>
+    </section>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* 1. Interactive Hero Handle Claim Bar                                       */

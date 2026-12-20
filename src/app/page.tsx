@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PublicHomeView } from "@/components/domain/PublicHomeView";
 import { SignedInHomeView } from "@/components/domain/SignedInHomeView";
-import { Surface } from "@/components/ui";
+import { AppShell } from "@/components/shell";
 import { getPublicEnvConfig } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSignedInHomeWorkspace } from "@/modules/home";
@@ -41,7 +41,11 @@ async function HomePageContent() {
   }
 
   if (signedInData) {
-    return <SignedInHomeView data={signedInData} />;
+    return (
+      <AppShell>
+        <SignedInHomeView data={signedInData} />
+      </AppShell>
+    );
   }
 
   const [peopleRes, projectsRes, orgsRes, oppsRes] = await Promise.all([
@@ -66,9 +70,9 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <Surface className="p-8 text-sm text-ink-secondary">
+        <div className="min-block-size-[100dvh] flex items-center justify-center bg-[#161513] text-sm text-[#FAF7EF]/70">
           Loading WIP…
-        </Surface>
+        </div>
       }
     >
       <HomePageContent />

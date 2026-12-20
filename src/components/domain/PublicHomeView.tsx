@@ -23,8 +23,11 @@ import {
   WipCraftReelStage,
   WipHeroClaimInput,
   WipHeroTimelineStage,
+  WipPublicFullScreenHero,
   WipSlatesDeckSection,
 } from "@/components/domain/public-home/PublicHomeInteractiveSections";
+import { SkipLink } from "@/components/shell/SkipLink";
+import { WorkspaceFooter } from "@/components/shell/WorkspaceFooter";
 import { Badge, WipWordmark } from "@/components/ui";
 
 export interface PublicHomeViewProps {
@@ -96,52 +99,62 @@ export function PublicHomeView({
         : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <div className="space-y-12 sm:space-y-16">
-      {/* 1. EDIT SUITE HERO — Drafting Canvas + Interactive NLE Timeline */}
-      <section
-        aria-labelledby="main-heading"
-        className="relative overflow-hidden rounded-[26px] border border-[#D8CEBB] bg-gradient-to-b from-[#FBF4E4] via-[#F6EBCE] to-[#EFE0BE] wip-drafting-grid p-6 shadow-[0_14px_42px_rgba(38,27,19,0.07)] sm:p-9 lg:p-11"
-      >
-        {/* Corner Registration Crop Marks (Film/Print Architectural Detail) */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-4 left-4 size-4 border-t-2 border-l-2 border-ink/25"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-4 size-4 border-t-2 border-r-2 border-ink/25"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 left-4 size-4 border-b-2 border-l-2 border-ink/25"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 right-4 size-4 border-b-2 border-r-2 border-ink/25"
-        />
+    <div className="min-block-size-[100dvh] bg-canvas text-ink">
+      <SkipLink />
 
-        <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-[#FAF7EF]/90 px-3.5 py-1.5 text-xs font-medium text-ink shadow-sm">
-              <span className="size-2 rounded-full bg-[#C8462B]" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
-                Work In Progress · Record
-              </span>
-            </div>
+      {/* 0. FULL-SCREEN 100dvh HERO STAGE (No Side Menu, Dual Moving Tracks, Claim/Login UX) */}
+      <WipPublicFullScreenHero
+        projects={showcaseProjects}
+        leadPerson={leadEntry?.person ?? null}
+        signupHref={buildProfileHref}
+      />
 
-            <div className="space-y-4">
-              <h1
-                id="main-heading"
-                tabIndex={-1}
-                className="font-sans text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl xl:text-[3.75rem] leading-[1.03] focus:outline-none"
-              >
-                everyone sees
-                <br />
-                the campaign.
-                <span className="block font-display italic font-normal text-[#C8462B] mt-1">
-                  nobody sees who cut it.
+      <main className="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10 space-y-14 sm:space-y-16">
+        {/* 1. EDIT SUITE NLE TIMELINE SHOWCASE */}
+        <section
+          id="wip-timeline-showcase"
+          aria-labelledby="edit-suite-heading"
+          className="relative overflow-hidden rounded-[26px] border border-[#D8CEBB] bg-gradient-to-b from-[#FBF4E4] via-[#F6EBCE] to-[#EFE0BE] wip-drafting-grid p-6 shadow-[0_14px_42px_rgba(38,27,19,0.07)] sm:p-9 lg:p-11"
+        >
+          {/* Corner Registration Crop Marks (Film/Print Architectural Detail) */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 left-4 size-4 border-t-2 border-l-2 border-ink/25"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 size-4 border-t-2 border-r-2 border-ink/25"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 left-4 size-4 border-b-2 border-l-2 border-ink/25"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 right-4 size-4 border-b-2 border-r-2 border-ink/25"
+          />
+
+          <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-6">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-[#FAF7EF]/90 px-3.5 py-1.5 text-xs font-medium text-ink shadow-sm">
+                <span className="size-2 rounded-full bg-[#C8462B]" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+                  Work In Progress · Timeline
                 </span>
-              </h1>
+              </div>
+
+              <div className="space-y-4">
+                <h2
+                  id="edit-suite-heading"
+                  className="font-sans text-3xl font-bold tracking-[-0.035em] text-ink sm:text-5xl leading-[1.04]"
+                >
+                  everyone sees
+                  <br />
+                  the campaign.
+                  <span className="block font-display italic font-normal text-[#C8462B] mt-1">
+                    nobody sees who cut it.
+                  </span>
+                </h2>
               <p className="text-base leading-relaxed text-ink/80 max-w-lg sm:text-lg">
                 Clients get the campaign. Creators get the views.{" "}
                 <span className="font-semibold text-ink">
@@ -760,6 +773,11 @@ export function PublicHomeView({
           </div>
         </div>
       </section>
+
+        <div className="pt-4">
+          <WorkspaceFooter />
+        </div>
+      </main>
     </div>
   );
 }
