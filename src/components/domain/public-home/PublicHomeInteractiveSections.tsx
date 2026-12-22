@@ -446,28 +446,30 @@ export function WipHeroTimelineStage({
 
           <Link
             href={`/projects/${activeProject.slug}`}
-            className="group relative block overflow-hidden rounded-[10px] border border-white/10"
+            className="group block overflow-hidden rounded-[10px] border border-white/10"
           >
-            <Image
-              src={activeProject.artworkUrl}
-              alt={`${activeProject.title} frame`}
-              width={1280}
-              height={720}
-              priority
-              unoptimized
-              className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 flex items-end justify-between gap-3">
+            <div className="overflow-hidden">
+              <Image
+                src={activeProject.artworkUrl}
+                alt={`${activeProject.title} frame`}
+                width={1280}
+                height={720}
+                priority
+                unoptimized
+                className="aspect-[16/9] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#1B1512] px-3.5 py-2.5">
               <div className="min-w-0">
-                <p className="truncate font-display text-xl font-medium text-white sm:text-2xl">
+                <p className="truncate font-display text-lg font-medium text-white sm:text-xl">
                   {activeProject.title}
                 </p>
-                <p className="font-mono text-[11px] text-white/75">
+                <p className="font-mono text-[11px] text-white/70">
                   {credits.length} credited contributor{credits.length === 1 ? "" : "s"} ·{" "}
                   {activeProject.releaseYear}
                 </p>
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm group-hover:bg-[#C8462B] transition-colors">
+              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white group-hover:bg-[#C8462B] transition-colors">
                 <span>Inspect</span>
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
               </span>
@@ -650,16 +652,18 @@ export function WipCraftReelStage({
   return (
     <section
       aria-label="Crafts recognized on WIP"
-      className="relative overflow-hidden rounded-[26px] bg-[#14100E] text-[#FAF7EF] shadow-[0_20px_52px_rgba(38,27,19,0.2)]"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#14100E] text-[#FAF7EF]"
     >
       {/* Top Cinema Letterbox Bar */}
-      <div className="relative z-20 flex items-center justify-between border-b border-white/10 bg-black/75 px-6 py-2.5 font-mono text-[10px] tracking-[0.14em] text-white/65 sm:px-10">
-        <span>{current.spec}</span>
-        <span>ASPECT 2.39:1 // WIP ARCHIVE</span>
+      <div className="relative z-20 border-b border-white/10 bg-black/80">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 py-3 font-mono text-[11px] tracking-[0.14em] text-white/65 sm:px-10 lg:px-14">
+          <span>{current.spec}</span>
+          <span>ASPECT 2.39:1 // WIP ARCHIVE</span>
+        </div>
       </div>
 
       {/* Main Letterboxed Still Stage */}
-      <div className="relative min-h-[380px] sm:min-h-[430px] flex flex-col justify-between p-6 sm:p-10">
+      <div className="relative flex flex-1 flex-col justify-between">
         {project ? (
           <Image
             key={project.id}
@@ -667,7 +671,7 @@ export function WipCraftReelStage({
             alt={project.title}
             fill
             unoptimized
-            className="object-cover object-center opacity-60 transition-opacity duration-700"
+            className="object-cover object-center opacity-55 transition-opacity duration-700"
           />
         ) : null}
 
@@ -676,66 +680,70 @@ export function WipCraftReelStage({
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14100E]/92 via-[#14100E]/60 to-[#14100E]/35"
         />
 
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-sans text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl leading-none">
-              built for
-            </p>
-            <p className="mt-1 font-display italic text-4xl font-normal tracking-[-0.02em] text-[#F0B938] sm:text-6xl leading-[1.05]">
-              {current.label}
-            </p>
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-6 py-12 sm:px-10 sm:py-16 lg:px-14">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="font-sans text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl leading-none">
+                built for
+              </p>
+              <p className="mt-1 font-display italic text-4xl font-normal tracking-[-0.02em] text-[#F0B938] sm:text-6xl lg:text-7xl leading-[1.05]">
+                {current.label}
+              </p>
+            </div>
+
+            {project ? (
+              <Link
+                href={`/projects/${project.slug}`}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-4 py-2 font-mono text-xs text-white/90 backdrop-blur-sm transition-colors hover:border-[#F0B938] hover:text-[#F0B938]"
+              >
+                <span>STILL: {project.title}</span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            ) : null}
           </div>
 
-          {project ? (
-            <Link
-              href={`/projects/${project.slug}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-white/90 backdrop-blur-sm transition-colors hover:border-[#F0B938] hover:text-[#F0B938]"
+          <div className="mt-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <h2 className="font-sans text-2xl font-bold tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl max-w-2xl leading-[1.1]">
+              for anyone whose career lives in the{" "}
+              <span className="font-display italic font-normal text-[#F0B938]">
+                end roll
+              </span>
+              , not a PDF resume.
+            </h2>
+
+            <div
+              role="tablist"
+              aria-label="Preview creative craft"
+              className="flex flex-wrap gap-2"
             >
-              <span>STILL: {project.title}</span>
-              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          ) : null}
-        </div>
-
-        <div className="relative z-10 mt-14 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="font-sans text-2xl font-bold tracking-[-0.02em] text-white sm:text-4xl max-w-xl leading-[1.12]">
-            for anyone whose career lives in the{" "}
-            <span className="font-display italic font-normal text-[#F0B938]">
-              end roll
-            </span>
-            , not a PDF resume.
-          </h2>
-
-          <div
-            role="tablist"
-            aria-label="Preview creative craft"
-            className="flex flex-wrap gap-1.5"
-          >
-            {CRAFT_REELS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={idx === activeIdx}
-                onClick={() => setActiveIdx(idx)}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium transition-all",
-                  idx === activeIdx
-                    ? "bg-[#C8462B] text-white shadow-sm"
-                    : "border border-white/20 bg-black/35 text-white/80 hover:border-white/50 hover:text-white",
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
+              {CRAFT_REELS.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeIdx}
+                  onClick={() => setActiveIdx(idx)}
+                  className={cn(
+                    "rounded-full px-3.5 py-2 text-xs font-medium transition-all sm:text-sm",
+                    idx === activeIdx
+                      ? "bg-[#C8462B] text-white shadow-sm"
+                      : "border border-white/20 bg-black/35 text-white/80 hover:border-white/50 hover:text-white",
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Bottom Cinema Letterbox Strip */}
-      <div className="relative z-20 flex items-center justify-between border-t border-white/10 bg-black/75 px-6 py-2 font-mono text-[10px] tracking-[0.12em] text-white/50 sm:px-10">
-        <span>CREDITS OWNED BY CONTRIBUTORS</span>
-        <span>WIP // WORK IN PROGRESS</span>
+      <div className="relative z-20 border-t border-white/10 bg-black/80">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 py-2.5 font-mono text-[11px] tracking-[0.12em] text-white/55 sm:px-10 lg:px-14">
+          <span>CREDITS OWNED BY CONTRIBUTORS</span>
+          <span>WIP // WORK IN PROGRESS</span>
+        </div>
       </div>
     </section>
   );
@@ -798,9 +806,9 @@ export function WipSlatesDeckSection({
   return (
     <section
       aria-labelledby="slates-poster-heading"
-      className="relative overflow-hidden rounded-[26px] bg-[#C4462A] p-6 text-white shadow-[0_18px_46px_rgba(196,70,42,0.22)] sm:p-10"
+      className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#C4462A] text-white"
     >
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-14">
         {/* Left Display Pitch Copy & Folder Selector */}
         <div className="space-y-5 lg:col-span-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-white">

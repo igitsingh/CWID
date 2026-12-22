@@ -109,32 +109,32 @@ export function PublicHomeView({
         signupHref={buildProfileHref}
       />
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10 space-y-14 sm:space-y-16">
-        {/* 1. EDIT SUITE NLE TIMELINE SHOWCASE */}
+      <main className="w-full">
+        {/* 1. EDIT SUITE NLE TIMELINE SHOWCASE — Full Screen Viewport */}
         <section
           id="wip-timeline-showcase"
           aria-labelledby="edit-suite-heading"
-          className="relative overflow-hidden rounded-[26px] border border-[#D8CEBB] bg-gradient-to-b from-[#FBF4E4] via-[#F6EBCE] to-[#EFE0BE] wip-drafting-grid p-6 shadow-[0_14px_42px_rgba(38,27,19,0.07)] sm:p-9 lg:p-11"
+          className="relative flex min-h-[100dvh] w-full items-center overflow-hidden border-y border-[#D8CEBB] bg-gradient-to-b from-[#FBF4E4] via-[#F6EBCE] to-[#EFE0BE] wip-drafting-grid"
         >
-          {/* Corner Registration Crop Marks (Film/Print Architectural Detail) */}
+          {/* Corner Registration Crop Marks */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 left-4 size-4 border-t-2 border-l-2 border-ink/25"
+            className="pointer-events-none absolute top-6 left-6 size-5 border-t-2 border-l-2 border-ink/25"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-4 size-4 border-t-2 border-r-2 border-ink/25"
+            className="pointer-events-none absolute top-6 right-6 size-5 border-t-2 border-r-2 border-ink/25"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-4 left-4 size-4 border-b-2 border-l-2 border-ink/25"
+            className="pointer-events-none absolute bottom-6 left-6 size-5 border-b-2 border-l-2 border-ink/25"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-4 right-4 size-4 border-b-2 border-r-2 border-ink/25"
+            className="pointer-events-none absolute bottom-6 right-6 size-5 border-b-2 border-r-2 border-ink/25"
           />
 
-          <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-12 lg:gap-14 lg:px-14">
             <div className="space-y-6 lg:col-span-6">
               <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-[#FAF7EF]/90 px-3.5 py-1.5 text-xs font-medium text-ink shadow-sm">
                 <span className="size-2 rounded-full bg-[#C8462B]" />
@@ -207,12 +207,13 @@ export function PublicHomeView({
       {/* 2. FULL-BLEED LETTERBOXED CRAFT REEL */}
       <WipCraftReelStage projects={showcaseProjects} />
 
-      {/* 3. CYANOTYPE BLUEPRINT BAND — Lost Credits vs. Physical Production Pass */}
+      {/* 3. CYANOTYPE BLUEPRINT BAND — Full Screen Viewport */}
       <section
         aria-labelledby="blueprint-heading"
-        className="relative overflow-hidden rounded-[26px] border border-[#2B4380] bg-[#162752] wip-blueprint-grid p-6 text-white shadow-[0_18px_48px_rgba(22,39,82,0.22)] sm:p-10"
+        className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#162752] wip-blueprint-grid text-white"
       >
-        <div className="flex flex-col gap-3 border-b border-white/15 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto w-full max-w-[1440px] px-6 py-16 sm:px-10 lg:px-14">
+          <div className="flex flex-col gap-3 border-b border-white/15 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9BB7FF]">
               BLUEPRINT // WHY WIP EXISTS
@@ -317,6 +318,7 @@ export function PublicHomeView({
               </Link>
             ) : null}
           </div>
+          </div>
         </div>
       </section>
 
@@ -326,12 +328,12 @@ export function PublicHomeView({
         projects={showcaseProjects}
       />
 
-      {/* 5. MANILA CALL-SHEET BAND — Transparent Rates & Deal Memos */}
+      {/* 5. MANILA CALL-SHEET BAND — Full Screen Viewport */}
       <section
         aria-labelledby="rates-briefs-heading"
-        className="relative overflow-hidden rounded-[26px] border border-[#DDD0B6] bg-[#F3E9D2] p-6 shadow-[0_12px_34px_rgba(38,27,19,0.06)] sm:p-10"
+        className="relative flex min-h-[100dvh] w-full items-center overflow-hidden border-y border-[#DDD0B6] bg-[#F3E9D2]"
       >
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-14">
           {/* Left: Market Rate Benchmarks */}
           <div className="lg:col-span-5 space-y-5">
             <div className="space-y-2">
@@ -408,8 +410,8 @@ export function PublicHomeView({
                   idx === 1 && "sm:translate-x-2",
                 )}
               >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="min-w-0 space-y-1.5">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
+                  <div className="min-w-0 space-y-1.5 md:col-span-8">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
@@ -437,7 +439,7 @@ export function PublicHomeView({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-row items-center justify-between gap-3 sm:flex-col sm:items-end">
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-3 md:col-span-4 md:flex-col md:items-end md:text-right">
                     <span className="font-mono text-xs font-bold text-ink">
                       {opp.compensationSummary}
                     </span>
@@ -456,8 +458,12 @@ export function PublicHomeView({
         </div>
       </section>
 
-      {/* 6. ADAPTIVE LIVE WORK ARCHIVE (No Blank Whitespace!) */}
-      <section aria-labelledby="network-showcase-heading" className="space-y-8">
+      {/* 6. ADAPTIVE LIVE WORK ARCHIVE — Full Screen Viewport */}
+      <section
+        aria-labelledby="network-showcase-heading"
+        className="flex min-h-[100dvh] w-full items-center bg-canvas"
+      >
+        <div className="mx-auto w-full max-w-[1440px] space-y-8 px-6 py-16 sm:px-10 lg:px-14">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3.5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
@@ -725,17 +731,18 @@ export function PublicHomeView({
             );
           })}
         </div>
+        </div>
       </section>
 
-      {/* 7. OBSIDIAN PRODUCTION END-SLATE CLOSING POSTER (Zero Logo Watermark Filler) */}
+      {/* 7. OBSIDIAN PRODUCTION END-SLATE CLOSING POSTER — Full Width */}
       <section
         aria-label="Join WIP"
-        className="overflow-hidden rounded-[26px] border-2 border-[#18120F] bg-[#14100E] text-[#FAF7EF] shadow-[0_22px_54px_rgba(20,16,14,0.26)]"
+        className="flex min-h-[82dvh] w-full flex-col justify-between overflow-hidden bg-[#14100E] text-[#FAF7EF]"
       >
         {/* Top Clapper-Stripe Accent */}
-        <div className="h-5 w-full wip-clapper-stripes-accent border-b border-white/15" />
+        <div className="h-6 w-full wip-clapper-stripes-accent border-b border-white/15" />
 
-        <div className="flex flex-col items-center px-6 py-12 text-center sm:px-12 sm:py-16 space-y-6">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center space-y-6 px-6 py-16 text-center sm:px-12 lg:py-20">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">
             <span>SCENE: FINAL</span>
             <span>·</span>
@@ -744,7 +751,7 @@ export function PublicHomeView({
             <span className="text-[#F0B938]">CREDITS ON THE RECORD</span>
           </div>
 
-          <h2 className="font-sans text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl max-w-2xl leading-[1.06]">
+          <h2 className="font-sans text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl max-w-3xl leading-[1.04]">
             your cut is finished.
             <span className="block font-display italic font-normal text-[#F0B938] mt-1">
               your credit shouldn’t be.
@@ -759,24 +766,24 @@ export function PublicHomeView({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               href={buildProfileHref}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-[#C8462B] px-7 py-3.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#A83820]"
+              className="inline-flex items-center gap-2 rounded-[12px] bg-[#C8462B] px-8 py-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#A83820]"
             >
               <span>Claim your WIP</span>
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center rounded-[12px] border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/50"
+              className="inline-flex items-center rounded-[12px] border border-white/25 bg-white/5 px-6 py-4 text-sm font-semibold text-white transition-colors hover:border-white/50"
             >
               Sign in
             </Link>
           </div>
         </div>
-      </section>
 
-        <div className="pt-4">
+        <div className="mx-auto w-full max-w-[1440px] px-6 pb-8 sm:px-10 lg:px-14 text-ink">
           <WorkspaceFooter />
         </div>
+      </section>
       </main>
     </div>
   );
