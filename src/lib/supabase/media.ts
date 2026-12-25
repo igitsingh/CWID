@@ -3,7 +3,8 @@ import { getPublicEnvConfig } from "@/lib/env";
 export type PublicMediaBucket =
   | "profile-avatars"
   | "organisation-logos"
-  | "project-artwork";
+  | "project-artwork"
+  | "experience-covers";
 
 /**
  * Resolves a stored media path to a browser-loadable URL.

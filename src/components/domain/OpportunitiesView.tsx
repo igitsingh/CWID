@@ -241,27 +241,6 @@ export function OpportunitiesView({
     <div className="grid grid-cols-1 gap-7 xl:grid-cols-12 xl:items-start">
       {/* Main Left Feed */}
       <div className="xl:col-span-9 space-y-6">
-        {/* Sunlit Warm Editorial Hero Header */}
-        <header className="space-y-3">
-          <h1
-            id="main-heading"
-            tabIndex={-1}
-            className="text-[1.85rem] sm:text-[2.25rem] font-semibold leading-[1.12] tracking-tight text-ink focus:outline-none"
-          >
-            apply to briefs &amp; grow your wip record
-            <span className="block font-display italic font-normal text-ink/85">
-              doing work that gets credited
-            </span>
-          </h1>
-
-          <div className="inline-flex items-center gap-2.5 rounded-[10px] border border-rule bg-surface-muted px-3.5 py-2 text-xs text-ink">
-            <GlyphStamp glyph="trio" className="h-2.5" />
-            <span>
-              clear compensation terms &amp; contributor-owned wip credits on every brief.
-            </span>
-          </div>
-        </header>
-
         {/* Clean Compact Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div

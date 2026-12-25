@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MessagesPreviewView } from "@/components/domain/MessagesPreviewView";
-import { SectionHeader } from "@/components/ui";
+import { WipPageBanner } from "@/components/domain/WipPageBanner";
 
 export const metadata: Metadata = {
   title: "Messages",
@@ -11,12 +11,7 @@ export const metadata: Metadata = {
 export default function MessagesPage() {
   return (
     <div className="space-y-8">
-      <SectionHeader
-        indexCode="Messages"
-        title="Messages"
-        lead="Direct correspondence anchored to shared projects, credit reviews, and scoped opportunities."
-        statusLabel="Auth-Gated Preview"
-      />
+      <WipPageBanner variant="messages" />
       <MessagesPreviewView />
     </div>
   );

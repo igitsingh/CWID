@@ -4,6 +4,10 @@
 -- All records below correspond to the fictional demonstration entities from Milestone 2.
 -- =============================================================================
 
+BEGIN;
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
+
 -- 1. TAXONOMY LOOKUPS: Professional Roles, Skills, Organisation & Project Categories
 INSERT INTO public.professional_roles (slug, name, category) VALUES
   ('director', 'Director', 'direction'),
@@ -270,3 +274,5 @@ VALUES
     'open'
   )
 ON CONFLICT (id) DO NOTHING;
+
+COMMIT;

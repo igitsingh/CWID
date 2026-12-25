@@ -484,6 +484,27 @@ export async function updateProjectAction(
   return { error: null, saved: true };
 }
 
+const VALID_PAYOUT_ARRANGEMENTS: ReadonlySet<
+  Database["public"]["Enums"]["compensation_arrangement"]
+> = new Set([
+  "paid_commission",
+  "salaried_staff",
+  "revenue_share",
+  "pro_bono_collaborative",
+  "undisclosed",
+]);
+
+const VALID_CURRENCIES: ReadonlySet<string> = new Set([
+  "INR",
+  "USD",
+  "GBP",
+  "EUR",
+  "AED",
+  "SGD",
+  "AUD",
+  "CAD",
+]);
+
 export async function updateSelfCreditAction(
   _prevState: ActionSaveState,
   formData: FormData,
@@ -514,6 +535,43 @@ export async function updateSelfCreditAction(
   const visibility = VALID_CREDIT_VISIBILITIES.has(rawVisibility)
     ? rawVisibility
     : "public";
+
+  const rawArrangement = String(
+    formData.get("payoutArrangement") ?? "undisclosed",
+  ) as Database["public"]["Enums"]["compensation_arrangement"];
+  let arrangement = VALID_PAYOUT_ARRANGEMENTS.has(rawArrangement)
+    ? rawArrangement
+    : "undisclosed";
+  const rawCurrency = String(formData.get("payoutCurrency") ?? "INR")
+    .trim()
+    .toUpperCase();
+  const currencyCode = VALID_CURRENCIES.has(rawCurrency) ? rawCurrency : "INR";
+  const rawAmount = String(formData.get("payoutAmount") ?? "").trim();
+  const rateUnit = String(formData.get("payoutRateUnit") ?? "").trim().slice(0, 40);
+  const rawPayoutVisibility = String(
+    formData.get("payoutVisibility") ?? "private",
+  ) as Database["public"]["Enums"]["visibility_level"];
+  const payoutVisibility = VALID_CREDIT_VISIBILITIES.has(rawPayoutVisibility)
+    ? rawPayoutVisibility
+    : "private";
+  const payoutPrivateNote = String(formData.get("payoutPrivateNote") ?? "")
+    .trim()
+    .slice(0, 1000);
+
+  let amountCents: number | null = null;
+  if (rawAmount !== "") {
+    const parsedAmount = Number(rawAmount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 0 || parsedAmount > 1_000_000_000) {
+      return {
+        error: "Payout amount must be a valid non-negative number.",
+        saved: false,
+      };
+    }
+    amountCents = Math.round(parsedAmount * 100);
+    if (arrangement === "undisclosed") {
+      arrangement = "paid_commission";
+    }
+  }
 
   if (!creditId) {
     return { error: "Credit identifier is missing.", saved: false };
@@ -548,6 +606,31 @@ export async function updateSelfCreditAction(
       error: "You can only edit credits belonging to your own WIP profile.",
       saved: false,
     };
+  }
+
+  if (formData.has("payoutArrangement") || formData.has("payoutAmount")) {
+    const isDisclosed = payoutVisibility !== "private" && arrangement !== "undisclosed";
+    const { error: compError } = await supabase
+      .from("credit_compensation")
+      .upsert(
+        {
+          credit_id: creditId,
+          contributor_id: user.id,
+          arrangement,
+          currency_code: amountCents !== null ? currencyCode : null,
+          amount_min_cents: amountCents,
+          amount_max_cents: amountCents,
+          rate_unit: rateUnit,
+          visibility: payoutVisibility,
+          is_disclosed: isDisclosed,
+          private_note: payoutPrivateNote,
+        },
+        { onConflict: "credit_id" },
+      );
+
+    if (compError) {
+      return { error: compError.message, saved: false };
+    }
   }
 
   revalidateWipSurfacePaths(projectSlug || undefined);

@@ -8,6 +8,7 @@ import {
   Bell,
   Briefcase,
   Building2,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -47,6 +48,12 @@ const DISCOVERY_RAIL_LINKS = [
     href: "/opportunities",
     icon: Briefcase,
   },
+  {
+    id: "experiences",
+    label: "experiences",
+    href: "/experiences",
+    icon: CalendarDays,
+  },
 ] as const;
 
 const WORKSPACE_RAIL_LINKS = [
@@ -59,6 +66,50 @@ const WORKSPACE_RAIL_LINKS = [
     icon: Bell,
   },
 ] as const;
+
+const NAV_ACTIVE_STYLES: Readonly<
+  Record<
+    string,
+    { readonly pill: string; readonly icon: string }
+  >
+> = {
+  home: {
+    pill: "bg-[#F9EDE8] text-[#7A2819] border border-[#DFA092]",
+    icon: "text-[#B64A35]",
+  },
+  people: {
+    pill: "bg-[#E2EBF8] text-[#1C3563] border border-[#B8CBE8]",
+    icon: "text-[#1C3563]",
+  },
+  projects: {
+    pill: "bg-[#E8F0D8] text-[#2E4822] border border-[#BFD0A6]",
+    icon: "text-[#2E4822]",
+  },
+  organisations: {
+    pill: "bg-[#EAE0D1] text-[#4B3724] border border-[#D5C7B2]",
+    icon: "text-[#4B3724]",
+  },
+  opportunities: {
+    pill: "bg-[#F7E8B6] text-[#5B4209] border border-[#E2C97D]",
+    icon: "text-[#5B4209]",
+  },
+  experiences: {
+    pill: "bg-[#EAE1F6] text-[#43256E] border border-[#CBB8E6]",
+    icon: "text-[#43256E]",
+  },
+  profile: {
+    pill: "bg-[#F9EDE8] text-[#7A2819] border border-[#DFA092]",
+    icon: "text-[#B64A35]",
+  },
+  messages: {
+    pill: "bg-[#EFE7DA] text-[#4E3C2D] border border-[#D9CEBC]",
+    icon: "text-[#4E3C2D]",
+  },
+  notifications: {
+    pill: "bg-[#F4E1D9] text-[#78301F] border border-[#DFBCB0]",
+    icon: "text-[#78301F]",
+  },
+};
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -179,6 +230,7 @@ export function SidebarNavRail() {
           {DISCOVERY_RAIL_LINKS.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
+            const activeTone = NAV_ACTIVE_STYLES[item.id];
 
             return (
               <Link
@@ -189,8 +241,8 @@ export function SidebarNavRail() {
                 className={cn(
                   "flex items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] transition-all",
                   collapsed && "justify-center px-0 py-2.5",
-                  active
-                    ? "bg-surface-muted font-semibold text-ink shadow-[0_1px_2px_rgba(38,27,19,0.04)] border border-rule"
+                  active && activeTone
+                    ? `${activeTone.pill} font-semibold shadow-[0_1px_2px_rgba(38,27,19,0.04)]`
                     : "font-medium text-ink-secondary hover:bg-surface-muted/60 hover:text-ink",
                 )}
               >
@@ -198,7 +250,7 @@ export function SidebarNavRail() {
                   aria-hidden="true"
                   className={cn(
                     "size-4 shrink-0",
-                    active ? "text-accent" : "text-ink-secondary",
+                    active && activeTone ? activeTone.icon : "text-ink-secondary",
                   )}
                   strokeWidth={1.8}
                 />
@@ -213,6 +265,7 @@ export function SidebarNavRail() {
               const href =
                 item.id === "profile" && isSignedIn && !profile ? "/onboarding" : item.href;
               const active = isActive(pathname, item.href);
+              const activeTone = NAV_ACTIVE_STYLES[item.id];
 
               return (
                 <Link
@@ -223,8 +276,8 @@ export function SidebarNavRail() {
                   className={cn(
                     "flex items-center gap-3 rounded-[12px] px-3 py-2 text-[13px] transition-all",
                     collapsed && "justify-center px-0 py-2.5",
-                    active
-                      ? "bg-surface-muted font-semibold text-ink shadow-[0_1px_2px_rgba(38,27,19,0.04)] border border-rule"
+                    active && activeTone
+                      ? `${activeTone.pill} font-semibold shadow-[0_1px_2px_rgba(38,27,19,0.04)]`
                       : "font-medium text-ink-secondary hover:bg-surface-muted/60 hover:text-ink",
                   )}
                 >
@@ -232,7 +285,7 @@ export function SidebarNavRail() {
                     aria-hidden="true"
                     className={cn(
                       "size-4 shrink-0",
-                      active ? "text-accent" : "text-ink-secondary",
+                      active && activeTone ? activeTone.icon : "text-ink-secondary",
                     )}
                     strokeWidth={1.8}
                   />

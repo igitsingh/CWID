@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WipWordmark } from "@/components/ui/WipWordmark";
 
 /**
  * Crisp architectural benchmark rate specimen card for the WIP Projects banner.
@@ -51,16 +52,45 @@ export function WipProjectsBanner({
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-xl space-y-2.5">
-          <span className="inline-block rounded-[8px] border border-[#BBD09D] bg-[#E5EED4] px-2.5 py-0.5 text-[11px] font-semibold text-[#2E4822]">
-            wip projects
+          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#BBD09D] bg-[#E5EED4] px-2.5 py-1 text-[11px] font-semibold text-[#2E4822]">
+            <WipWordmark
+              size="xs"
+              className="inline-flex [&_svg]:h-2.5 [&_svg]:text-current"
+            />
+            <span>projects</span>
           </span>
 
-          <h2 className="text-2xl sm:text-[1.7rem] font-semibold leading-[1.16] tracking-tight text-[#1A2415]">
-            Not sure what to quote?
-            <br />
-            See real project rates on{" "}
-            <span className="font-display italic font-normal">WIP Projects.</span>
-          </h2>
+          {showDirectoryCta ? (
+            <h2 className="text-2xl sm:text-[1.7rem] font-semibold leading-[1.16] tracking-tight text-[#1A2415]">
+              Not sure what to quote?
+              <br />
+              See real project rates on{" "}
+              <span className="inline-flex items-baseline gap-1.5">
+                <WipWordmark
+                  size="sm"
+                  className="inline-flex translate-y-[1px] [&_svg]:h-[1.05rem] [&_svg]:text-current"
+                />
+                <span className="font-display italic font-normal">Projects.</span>
+              </span>
+            </h2>
+          ) : (
+            <h1
+              id="main-heading"
+              tabIndex={-1}
+              className="text-2xl sm:text-[1.7rem] font-semibold leading-[1.16] tracking-tight text-[#1A2415] focus:outline-none"
+            >
+              Not sure what to quote?
+              <br />
+              See real project rates on{" "}
+              <span className="inline-flex items-baseline gap-1.5">
+                <WipWordmark
+                  size="sm"
+                  className="inline-flex translate-y-[1px] [&_svg]:h-[1.05rem] [&_svg]:text-current"
+                />
+                <span className="font-display italic font-normal">Projects.</span>
+              </span>
+            </h1>
+          )}
 
           <p className="text-xs sm:text-sm text-[#43553A]">
             Check real shoots, crew roles, and disclosed payouts before you send your next estimate.

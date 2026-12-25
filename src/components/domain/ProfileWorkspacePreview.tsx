@@ -31,7 +31,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { resolvePublicMediaUrl } from "@/lib/supabase/media";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { AddProjectCreditModal } from "@/components/domain/AddProjectCreditModal";
-import { EditCreditModal } from "@/components/domain/EditCreditModal";
+import { EditCreditModal, type CreditPayoutInitial } from "@/components/domain/EditCreditModal";
 import { EditProfileModal } from "@/components/domain/EditProfileModal";
 import { EditProjectModal } from "@/components/domain/EditProjectModal";
 import { ImdbConnectorModal } from "@/components/domain/ImdbConnectorModal";
@@ -64,6 +64,7 @@ interface LiveMemberWorkspaceState {
     credit: LiveCreditRecord;
     project: ProjectRecord;
     primaryLink?: { label: string; url: string };
+    payout?: CreditPayoutInitial;
   }[];
   readonly organisations: readonly Pick<OrganisationRecord, "id" | "slug" | "name" | "organisationType">[];
   readonly collaborators: readonly Pick<PersonProfile, "id" | "handle" | "displayName" | "primaryDiscipline" | "avatarUrl">[];
@@ -221,6 +222,7 @@ function ProfileWorkspaceBody({
           disputesRes,
           projOrgsRes,
           coCreditsRes,
+          compRes,
         ] = await Promise.all([
           roleIds.length > 0
             ? supabase.from("professional_roles").select("id, name").in("id", roleIds)
@@ -262,6 +264,14 @@ function ProfileWorkspaceBody({
                 .select("contributor_id")
                 .in("project_id", projectIds)
                 .neq("contributor_id", currentUserId)
+            : Promise.resolve({ data: [] }),
+          creditIds.length > 0
+            ? supabase
+                .from("credit_compensation")
+                .select(
+                  "credit_id, arrangement, currency_code, amount_min_cents, rate_unit, visibility, private_note",
+                )
+                .in("credit_id", creditIds)
             : Promise.resolve({ data: [] }),
         ]);
 
@@ -338,6 +348,22 @@ function ProfileWorkspaceBody({
           periodLabel: e.period_label,
           summary: e.summary,
         }));
+
+        const payoutByCreditId = new Map<string, CreditPayoutInitial>();
+        for (const comp of compRes.data ?? []) {
+          const amountStr =
+            typeof comp.amount_min_cents === "number"
+              ? String(comp.amount_min_cents / 100)
+              : "";
+          payoutByCreditId.set(comp.credit_id, {
+            arrangement: comp.arrangement,
+            currencyCode: comp.currency_code ?? "INR",
+            amount: amountStr,
+            rateUnit: comp.rate_unit ?? "",
+            visibility: comp.visibility,
+            privateNote: comp.private_note ?? "",
+          });
+        }
 
         const openDisputeCredits = new Set(
           (disputesRes.data ?? []).map((d) => d.credit_id),
@@ -422,6 +448,7 @@ function ProfileWorkspaceBody({
               credit,
               project,
               primaryLink: primaryLinkByProjectId.get(c.project_id),
+              payout: payoutByCreditId.get(c.id),
             };
           })
           .filter((item): item is NonNullable<typeof item> => item !== null)
@@ -645,7 +672,9 @@ function ProfileWorkspaceBody({
         .filter((x): x is NonNullable<typeof x> => x !== null)
     : [];
 
-  const creditItems = isGuestDemo ? demoCreditItems : memberWorkspace.creditItems;
+  const creditItems: LiveMemberWorkspaceState["creditItems"] = isGuestDemo
+    ? demoCreditItems
+    : memberWorkspace.creditItems;
   const collaborators = isGuestDemo
     ? getCollaboratorsForPerson(demoPerson.id)
     : memberWorkspace.collaborators;
@@ -1152,7 +1181,7 @@ function ProfileWorkspaceBody({
                 ) : null}
 
                 <div className="divide-y divide-rule">
-                  {creditItems.map(({ credit, project, primaryLink }, idx) => {
+                  {creditItems.map(({ credit, project, primaryLink, payout }, idx) => {
                     const statusDisplay = resolveCreditStatusDisplay(
                       {
                         status: credit.dbStatus ?? credit.acceptanceState,
@@ -1205,9 +1234,17 @@ function ProfileWorkspaceBody({
                             {credit.roleTitle}
                           </p>
                         </Link>
-                        <p className="sm:col-span-3 text-xs leading-relaxed text-ink-secondary">
-                          {credit.contributionNote}
-                        </p>
+                        <div className="sm:col-span-3 text-xs leading-relaxed text-ink-secondary space-y-1">
+                          <p>{credit.contributionNote}</p>
+                          {payout && payout.amount ? (
+                            <p className="inline-flex items-center gap-1 rounded-full border border-positive/30 bg-positive-tint/60 px-2 py-0.5 font-mono text-[10px] font-medium text-positive">
+                              <span>
+                                Payout: {payout.currencyCode} {payout.amount}
+                                {payout.rateUnit ? ` · ${payout.rateUnit}` : ""}
+                              </span>
+                            </p>
+                          ) : null}
+                        </div>
                         <div className="sm:col-span-4 flex flex-wrap items-center gap-1.5 sm:justify-end">
                           <span
                             className={cn(
@@ -1233,6 +1270,8 @@ function ProfileWorkspaceBody({
                               initialDepartment={credit.department}
                               initialContributionNote={credit.contributionNote}
                               initialVisibility={credit.visibility}
+                              initialPayout={payout}
+                              triggerLabel={payout?.amount ? "Edit Credit & Payout" : "Edit Credit / Payout"}
                               isConfirmed={statusDisplay.isIndependentlyConfirmed}
                               compact
                               onSaved={refreshLiveWorkspace}

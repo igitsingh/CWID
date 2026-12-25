@@ -47,3 +47,23 @@ export const ENGAGEMENT_FORMAT_LABELS: Record<EngagementFormat, string> = {
   production_crew_call: "Production Crew Call",
   creator_collaboration: "Creator Collaboration",
 };
+
+export const EXPERIENCE_CATEGORY_LABELS = {
+  art_craft: "Art & Craft",
+  food_beverage: "Food & Beverage",
+  culture_learning: "Culture & Learning",
+  personal_growth: "Personal Growth",
+  community_networking: "Community & Networking",
+  lifestyle: "Lifestyle",
+} as const;
+
+export const EXPERIENCE_FORMAT_LABELS = {
+  offline: "In-Person",
+  online: "Online",
+  hybrid: "Hybrid",
+} as const;
+
+export const EXPERIENCE_PRICING_LABELS = {
+  free: "Free RSVP",
+  host_managed: "Host-managed payment",
+} as const;

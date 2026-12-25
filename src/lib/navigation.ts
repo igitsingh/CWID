@@ -7,6 +7,7 @@ export interface NavSectionItem {
     | "projects"
     | "organisations"
     | "opportunities"
+    | "experiences"
     | "messages"
     | "notifications"
     | "profile"
@@ -54,6 +55,13 @@ export const WIP_SECTIONS: readonly NavSectionItem[] = [
     summary: "Project commissions, crew calls, and collaborative engagements.",
   },
   {
+    id: "experiences",
+    label: "Experiences",
+    href: "/experiences",
+    group: "directory",
+    summary: "Curated workshops, sessions, and community gatherings.",
+  },
+  {
     id: "messages",
     label: "Messages",
     href: "/messages",
@@ -88,7 +96,8 @@ export const PRIMARY_DISCOVERY_NAV = WIP_SECTIONS.filter(
     section.id === "people" ||
     section.id === "projects" ||
     section.id === "organisations" ||
-    section.id === "opportunities",
+    section.id === "opportunities" ||
+    section.id === "experiences",
 );
 
 export const DIRECTORY_SECTIONS = WIP_SECTIONS.filter(

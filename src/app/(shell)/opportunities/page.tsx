@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OpportunitiesView } from "@/components/domain/OpportunitiesView";
+import { WipPageBanner } from "@/components/domain/WipPageBanner";
 import { Surface } from "@/components/ui";
 import { getPublicOpportunitiesDirectory } from "@/modules/opportunities/queries";
 
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
 
 async function OpportunitiesContent() {
   const { source, opportunities } = await getPublicOpportunitiesDirectory();
-  return <OpportunitiesView initialOpportunities={opportunities} dataSource={source} />;
+  return (
+    <div className="space-y-8">
+      <WipPageBanner variant="opportunities" />
+      <OpportunitiesView initialOpportunities={opportunities} dataSource={source} />
+    </div>
+  );
 }
 
 export default function OpportunitiesPage() {

@@ -25,6 +25,7 @@ import { SignedInHeroSection } from "@/components/domain/SignedInHeroSection";
 import { SlateBuilderModal } from "@/components/domain/SlateBuilderModal";
 import { WipProjectsBanner } from "@/components/domain/WipProjectsBanner";
 import { Badge, buttonClasses, CopyLinkButton } from "@/components/ui";
+import { WipWordmark } from "@/components/ui/WipWordmark";
 import {
   AVAILABILITY_LABELS,
   ENGAGEMENT_FORMAT_LABELS,
@@ -132,15 +133,25 @@ export function SignedInHomeView({
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl space-y-2.5">
-            <span className="inline-block rounded-[8px] border border-[#DFA092] bg-[#F7DDD6] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A2819]">
-              wip slates
+            <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#DFA092] bg-[#F7DDD6] px-2.5 py-1 text-[11px] font-semibold text-[#7A2819]">
+              <WipWordmark
+                size="xs"
+                className="inline-flex [&_svg]:h-2.5 [&_svg]:text-current"
+              />
+              <span>slates</span>
             </span>
 
             <h2 className="text-2xl sm:text-[1.7rem] font-semibold leading-[1.16] tracking-tight text-[#24130F]">
               Sending the same portfolio to every client?
               <br />
               Pitch smarter with{" "}
-              <span className="font-display italic font-normal">WIP Slates.</span>
+              <span className="inline-flex items-baseline gap-1.5">
+                <WipWordmark
+                  size="sm"
+                  className="inline-flex translate-y-[1px] [&_svg]:h-[1.05rem] [&_svg]:text-current"
+                />
+                <span className="font-display italic font-normal">Slates.</span>
+              </span>
             </h2>
 
             <p className="text-xs sm:text-sm text-[#5C3128]">

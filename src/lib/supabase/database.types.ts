@@ -1299,7 +1299,7 @@ export interface Database {
         Row: {
           id: string;
           reporter_id: string;
-          target_kind: "profile" | "organisation" | "project" | "credit" | "opportunity" | "message";
+          target_kind: "profile" | "organisation" | "project" | "credit" | "opportunity" | "message" | "experience";
           target_id: string;
           reason: string;
           details: string;
@@ -1310,7 +1310,7 @@ export interface Database {
         Insert: {
           id?: string;
           reporter_id: string;
-          target_kind: "profile" | "organisation" | "project" | "credit" | "opportunity" | "message";
+          target_kind: "profile" | "organisation" | "project" | "credit" | "opportunity" | "message" | "experience";
           target_id: string;
           reason: string;
           details?: string;
@@ -1341,6 +1341,114 @@ export interface Database {
           action_type: string;
           rationale: string;
           created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      experiences: {
+        Row: {
+          id: string;
+          slug: string;
+          title: string;
+          description: string;
+          category: string;
+          cover_storage_path: string;
+          host_kind: string;
+          host_profile_id: string | null;
+          host_organisation_id: string | null;
+          created_by: string;
+          starts_at: string | null;
+          duration_minutes: number | null;
+          timezone: string;
+          format: string;
+          city_label: string;
+          public_location_summary: string;
+          capacity: number | null;
+          pricing_kind: string;
+          price_display: string;
+          requirements: string;
+          cancellation_policy: string;
+          visibility: string;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          title: string;
+          description: string;
+          category: string;
+          cover_storage_path?: string;
+          host_kind: string;
+          host_profile_id?: string | null;
+          host_organisation_id?: string | null;
+          created_by: string;
+          starts_at?: string | null;
+          duration_minutes?: number | null;
+          timezone?: string;
+          format: string;
+          city_label?: string;
+          public_location_summary?: string;
+          capacity?: number | null;
+          pricing_kind?: string;
+          price_display?: string;
+          requirements?: string;
+          cancellation_policy?: string;
+          visibility?: string;
+          status?: string;
+        };
+        Update: Partial<{
+          title: string;
+          description: string;
+          category: string;
+          cover_storage_path: string;
+          starts_at: string | null;
+          duration_minutes: number | null;
+          timezone: string;
+          format: string;
+          city_label: string;
+          public_location_summary: string;
+          capacity: number | null;
+          pricing_kind: string;
+          price_display: string;
+          requirements: string;
+          cancellation_policy: string;
+          status: string;
+        }>;
+        Relationships: [];
+      };
+      experience_access_details: {
+        Row: {
+          experience_id: string;
+          venue_address: string;
+          online_joining_url: string;
+          access_notes: string;
+          updated_at: string;
+        };
+        Insert: {
+          experience_id: string;
+          venue_address?: string;
+          online_joining_url?: string;
+          access_notes?: string;
+        };
+        Update: Partial<{
+          venue_address: string;
+          online_joining_url: string;
+          access_notes: string;
+        }>;
+        Relationships: [];
+      };
+      experience_bookings: {
+        Row: {
+          id: string;
+          experience_id: string;
+          participant_id: string;
+          status: string;
+          note: string;
+          created_at: string;
+          updated_at: string;
         };
         Insert: never;
         Update: never;
@@ -1438,6 +1546,62 @@ export interface Database {
           p_reason?: string;
         };
         Returns: string;
+      };
+      is_experience_host: {
+        Args: {
+          p_experience_id: string;
+          p_uid: string;
+        };
+        Returns: boolean;
+      };
+      reserve_experience_spot: {
+        Args: {
+          p_experience_id: string;
+          p_note?: string;
+        };
+        Returns: string;
+      };
+      cancel_experience_booking: {
+        Args: {
+          p_booking_id: string;
+        };
+        Returns: string;
+      };
+      cancel_experience: {
+        Args: {
+          p_experience_id: string;
+          p_reason?: string;
+        };
+        Returns: number;
+      };
+      get_experience_participants: {
+        Args: {
+          p_experience_id: string;
+        };
+        Returns: {
+          booking_id: string;
+          display_name: string;
+          handle: string | null;
+          status: string;
+          note: string;
+          created_at: string;
+        }[];
+      };
+      host_cancel_experience_booking: {
+        Args: {
+          p_booking_id: string;
+          p_reason?: string;
+        };
+        Returns: string;
+      };
+      get_experience_confirmed_counts: {
+        Args: {
+          p_experience_ids: string[];
+        };
+        Returns: {
+          experience_id: string;
+          confirmed_count: number;
+        }[];
       };
     };
     Enums: {

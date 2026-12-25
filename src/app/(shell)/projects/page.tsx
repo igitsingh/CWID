@@ -18,12 +18,6 @@ async function ProjectsDirectoryContent() {
   return (
     <div className="space-y-8">
       <WipProjectsBanner showDirectoryCta={false} />
-      <SectionHeader
-        indexCode="WIP Projects"
-        title="Projects"
-        lead="Canonical project records across film, documentary, advertising, digital series, YouTube productions, podcasts, photography, and print—each linking independent WIP Credits."
-        statusLabel={source === "supabase" ? "Live Database (RLS)" : "Demonstration Records"}
-      />
       <ProjectsDirectoryView
         initialProjects={projects}
         creditsByProjectId={creditsByProjectId}

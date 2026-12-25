@@ -6,6 +6,16 @@ import { AlertCircle, CheckCircle2, PencilLine, X } from "lucide-react";
 import { updateSelfCreditAction, type ActionSaveState } from "@/app/profile/actions";
 import { buttonClasses } from "@/components/ui";
 import type { CreditVisibility } from "@/modules/projects";
+import type { CompensationArrangement, VisibilityLevel } from "@/lib/supabase/database.types";
+
+export interface CreditPayoutInitial {
+  readonly arrangement: CompensationArrangement;
+  readonly currencyCode: string;
+  readonly amount: string;
+  readonly rateUnit: string;
+  readonly visibility: VisibilityLevel;
+  readonly privateNote: string;
+}
 
 export interface EditCreditModalProps {
   readonly creditId: string;
@@ -15,6 +25,8 @@ export interface EditCreditModalProps {
   readonly initialDepartment: string;
   readonly initialContributionNote: string;
   readonly initialVisibility: CreditVisibility;
+  readonly initialPayout?: CreditPayoutInitial;
+  readonly triggerLabel?: string;
   readonly isConfirmed?: boolean;
   readonly compact?: boolean;
   readonly onSaved?: () => void;
@@ -30,6 +42,8 @@ export function EditCreditModal({
   initialDepartment,
   initialContributionNote,
   initialVisibility,
+  initialPayout,
+  triggerLabel = "Edit Credit",
   isConfirmed = false,
   compact = true,
   onSaved,
@@ -65,7 +79,7 @@ export function EditCreditModal({
         }
       >
         <PencilLine aria-hidden="true" className="size-3 text-accent" />
-        <span>Edit Credit</span>
+        <span>{triggerLabel}</span>
       </button>
 
       <dialog
@@ -179,7 +193,7 @@ export function EditCreditModal({
 
           <div className="space-y-1.5">
             <label htmlFor={`credit-vis-${creditId}`} className="block text-xs font-semibold text-ink">
-              Visibility
+              Credit visibility
             </label>
             <select
               id={`credit-vis-${creditId}`}
@@ -191,6 +205,122 @@ export function EditCreditModal({
               <option value="network_only">Network only (connected peers)</option>
               <option value="private">Private (only you)</option>
             </select>
+          </div>
+
+          <div className="rounded-[12px] border border-rule bg-canvas/70 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold text-ink">
+                  Payout Received (Optional)
+                </p>
+                <p className="text-[11px] text-ink-secondary">
+                  Private by default unless you choose to share it publicly.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label
+                  htmlFor={`payout-arrangement-${creditId}`}
+                  className="block text-[11px] font-semibold text-ink"
+                >
+                  Arrangement
+                </label>
+                <select
+                  id={`payout-arrangement-${creditId}`}
+                  name="payoutArrangement"
+                  defaultValue={initialPayout?.arrangement ?? "undisclosed"}
+                  className="w-full rounded-[10px] border border-rule-strong bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                >
+                  <option value="undisclosed">Undisclosed / Skip</option>
+                  <option value="paid_commission">Paid Commission / Fee</option>
+                  <option value="salaried_staff">Salaried / Retainer</option>
+                  <option value="revenue_share">Revenue Share</option>
+                  <option value="pro_bono_collaborative">Pro Bono / Collab</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor={`payout-visibility-${creditId}`}
+                  className="block text-[11px] font-semibold text-ink"
+                >
+                  Payout visibility
+                </label>
+                <select
+                  id={`payout-visibility-${creditId}`}
+                  name="payoutVisibility"
+                  defaultValue={initialPayout?.visibility ?? "private"}
+                  className="w-full rounded-[10px] border border-rule-strong bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                >
+                  <option value="private">Private (only you)</option>
+                  <option value="network_only">Network only (connected peers)</option>
+                  <option value="public">Public (helps rate benchmarks)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor={`payout-currency-${creditId}`}
+                  className="block text-[11px] font-semibold text-ink"
+                >
+                  Currency
+                </label>
+                <select
+                  id={`payout-currency-${creditId}`}
+                  name="payoutCurrency"
+                  defaultValue={initialPayout?.currencyCode || "INR"}
+                  className="w-full rounded-[10px] border border-rule-strong bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                >
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="AED">AED</option>
+                  <option value="SGD">SGD</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor={`payout-amount-${creditId}`}
+                  className="block text-[11px] font-semibold text-ink"
+                >
+                  Amount received
+                </label>
+                <input
+                  id={`payout-amount-${creditId}`}
+                  name="payoutAmount"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder="e.g. 45000"
+                  defaultValue={initialPayout?.amount ?? ""}
+                  className="w-full rounded-[10px] border border-rule-strong bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor={`payout-unit-${creditId}`}
+                  className="block text-[11px] font-semibold text-ink"
+                >
+                  Rate unit
+                </label>
+                <input
+                  id={`payout-unit-${creditId}`}
+                  name="payoutRateUnit"
+                  type="text"
+                  maxLength={40}
+                  placeholder="fixed / per day"
+                  defaultValue={initialPayout?.rateUnit ?? ""}
+                  className="w-full rounded-[10px] border border-rule-strong bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-rule pt-4">
